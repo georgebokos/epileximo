@@ -26,6 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Εργαλεία ανάγνωσης PDF
+        run: pip install --quiet pypdf
+
       - name: Συλλογή προσκλήσεων
         env:
           FEED_DAYS: ${{ github.event.inputs.days || '21' }}
@@ -43,18 +46,21 @@ jobs:
           print('| Πηγή | Κατάσταση | Σημείωση |'); print('|---|---|---|')
           for s in d['sources']:
               print(f"| {s['name']} | {'✅' if s['ok'] else '⛔'} | {s['note']} |")
+          n = len([i for i in d['items'] if i.get('hasText')])
+          print(f"\n**Έτοιμες για άμεση ανάλυση (κατέβηκε το κείμενο): {n}**\n")
           print('\n### Τελευταίες\n')
           for i in d['items'][:15]:
-              print(f"- `{i['date']}` **{i['title'][:110]}** — {i['org'][:60]}")
+              m = '📄' if i.get('hasText') else '·'
+              print(f"- {m} `{i['date']}` **{i['title'][:110]}** — {i['org'][:60]}")
           PY
 
       - name: Commit αν άλλαξε
         run: |
-          if [ -n "$(git status --porcelain feed.json)" ]; then
+          if [ -n "$(git status --porcelain feed.json calls)" ]; then
             git config user.name  'github-actions[bot]'
             git config user.email 'github-actions[bot]@users.noreply.github.com'
-            git add feed.json
-            git commit -m "ΕΣΠΑ: ημερήσια ενημέρωση προσκλήσεων"
+            git add feed.json calls
+            git commit -m "Επιλέξιμο: ημερήσια ενημέρωση προσκλήσεων"
             git push
           else
             echo 'Καμία αλλαγή στο feed.'

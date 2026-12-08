@@ -13,24 +13,38 @@
 <meta name="apple-mobile-web-app-title" content="Επιλέξιμο">
 <style>
 :root{
-  --blue:#0b3d68; --blue2:#14568f; --acc:#1a73c7; --acc-soft:#e7f0fa;
+  --blue:#1a4f7a; --blue2:#2a6ca8; --acc:#1f6fd1; --acc-soft:#eaf2fd;
   --eu:#003399; --gold:#f2b705;
-  --ok:#0f7b46; --ok-bg:#e6f5ec;
-  --warn:#9a6400; --warn-bg:#fdf3dc;
-  --bad:#a52222; --bad-bg:#fbeaea;
-  --bg:#f2f5f8; --card:#ffffff; --ink:#17222e; --ink2:#5a6b7c;
-  --line:#dbe3ec; --line2:#eef2f6;
-  --r:14px; --sh:0 1px 2px rgba(16,38,60,.06),0 6px 18px rgba(16,38,60,.07);
+  --ok:#0f7b46; --ok-bg:#e8f6ee;
+  --warn:#8a5a00; --warn-bg:#fdf4e0;
+  --bad:#a52222; --bad-bg:#fcecec;
+  --bg:#f5f7fa; --card:#ffffff; --ink:#1b2733; --ink2:#64748b;
+  --line:#e3e9f0; --line2:#f1f5f9;
+  --hdr1:#15466f; --hdr2:#2a6ca8; --hdr-ink:#ffffff;
+  --r:16px; --sh:0 1px 2px rgba(20,40,70,.05),0 8px 24px rgba(20,40,70,.06);
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+/* Το σκοτεινό θέμα ορίζεται μία φορά και εφαρμόζεται σε δύο περιπτώσεις:
+   όταν το ζητά ρητά ο χρήστης, και όταν το ζητά το σύστημά του και ο
+   χρήστης δεν έχει επιλέξει κάτι άλλο. */
+:root[data-theme="dark"]{
+  --blue:#8fbce9; --blue2:#6fa5db; --acc:#6aaef0; --acc-soft:#15293d;
+  --ok:#5fd39a; --ok-bg:#102c20; --warn:#f0c264; --warn-bg:#2f2614;
+  --bad:#f08a8a; --bad-bg:#341919;
+  --bg:#121820; --card:#1a222c; --ink:#e8eef5; --ink2:#94a6b8;
+  --line:#2a3542; --line2:#1f2833;
+  --hdr1:#101a26; --hdr2:#1d3550; --hdr-ink:#eaf1f8;
+  --sh:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.4);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --blue:#7fb4e6; --blue2:#5f9bd6; --acc:#63a9ec; --acc-soft:#12283d;
-    --ok:#5fd39a; --ok-bg:#0f2b1f; --warn:#f0c264; --warn-bg:#2e2513;
-    --bad:#f08a8a; --bad-bg:#331818;
-    --bg:#0f151c; --card:#161f29; --ink:#e6edf4; --ink2:#9dadbd;
-    --line:#28323e; --line2:#1e2731;
-    --sh:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35);
+    --blue:#8fbce9; --blue2:#6fa5db; --acc:#6aaef0; --acc-soft:#15293d;
+    --ok:#5fd39a; --ok-bg:#102c20; --warn:#f0c264; --warn-bg:#2f2614;
+    --bad:#f08a8a; --bad-bg:#341919;
+    --bg:#121820; --card:#1a222c; --ink:#e8eef5; --ink2:#94a6b8;
+    --line:#2a3542; --line2:#1f2833;
+    --hdr1:#101a26; --hdr2:#1d3550; --hdr-ink:#eaf1f8;
+    --sh:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.4);
   }
 }
 *{box-sizing:border-box}
@@ -47,12 +61,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ── Κεφαλίδα ───────────────────────────────────────────── */
 header.top{
-  background:linear-gradient(135deg,var(--eu),#0b3d68 60%,#14568f);
-  color:#fff;padding:18px 16px 14px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--hdr1),var(--hdr2));
+  color:var(--hdr-ink);padding:16px 16px 14px;position:relative;overflow:hidden;
 }
 header.top::after{
-  content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;
-  border-radius:50%;background:rgba(255,204,0,.10);
+  content:"";position:absolute;inset:auto -40px -70px auto;width:230px;height:230px;
+  border-radius:50%;background:rgba(255,204,0,.08);pointer-events:none;
 }
 .brand{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;position:relative}
 .brand .logo{
@@ -241,7 +255,7 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
 /* ── Πύλη εισόδου ───────────────────────────────────────── */
 #gate{
   position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;
-  background:linear-gradient(135deg,#003399,#0b3d68 55%,#14568f)
+  background:linear-gradient(135deg,var(--hdr1),var(--hdr2))
 }
 #gate.off{display:none}
 .gatebox{
@@ -290,6 +304,23 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
 .feeditem .t{font-weight:600;font-size:13.5px;line-height:1.45;margin-bottom:4px}
 .feeditem .m{font-size:11.5px;color:var(--ink2);display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .feeditem .acts{margin-top:9px;display:flex;gap:7px;flex-wrap:wrap}
+.feeditem .rdy{margin-top:7px;font-size:11.5px;color:var(--ok);font-weight:600}
+.rq{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;background:var(--card)}
+.rq.crit{border-left:4px solid var(--bad)}
+.rq.sc{border-left:4px solid var(--acc)}
+.rq.done{border-left-color:var(--ok)}
+.rq-h{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.rq-h .t{flex:1;font-size:13px;font-weight:600;line-height:1.45}
+.rq-c{font-family:var(--mono);font-size:11px;color:var(--ink2);min-width:34px}
+.rq-yn{display:flex;gap:6px;flex-wrap:wrap}
+.rq-yn button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer;font-weight:600}
+.rq-yn button.on[data-v="y"]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.rq-yn button.on[data-v="n"]{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.rq-yn button.on[data-v="na"]{background:var(--line2);border-color:var(--ink2);color:var(--ink2)}
+.rq textarea{width:100%;margin-top:8px;min-height:56px;font:inherit;font-size:12.5px;
+  padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical}
+.rq .stage{font-size:11px;color:var(--ink2);margin-bottom:5px}
 .tagbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tagbar .chip{cursor:pointer;user-select:none}
 
@@ -313,11 +344,14 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
 .live .b{flex:1;min-width:0}
 .live .b b{font-size:13.5px}
 .live .b small{display:block;color:var(--ink2);font-size:11.5px;margin-top:2px;line-height:1.5}
-.hdr-out{
-  position:absolute;right:0;top:0;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
-  color:#fff;border-radius:9px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer
+.hdr-acts{position:absolute;right:0;top:0;z-index:2;display:flex;gap:7px;align-items:center}
+.hdr-out,.hdr-theme{
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  color:var(--hdr-ink);border-radius:10px;padding:6px 11px;font-size:12px;
+  font-weight:600;cursor:pointer;line-height:1
 }
-.hdr-out:hover{background:rgba(255,255,255,.24)}
+.hdr-theme{padding:6px 10px;font-size:15px}
+.hdr-out:hover,.hdr-theme:hover{background:rgba(255,255,255,.26)}
 
 /* ── Σύμβουλος βαθμολογίας ──────────────────────────────── */
 .adv{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
@@ -430,7 +464,10 @@ footer.foot{
       <h1>Επιλέξιμο</h1>
       <div class="sub">Σύστημα επιδοτούμενων προγραμμάτων</div>
     </div>
-    <button class="hdr-out" id="btnLogout" title="Αποσύνδεση">Έξοδος</button>
+    <div class="hdr-acts">
+      <button class="hdr-theme" id="btnTheme" title="Εναλλαγή φωτεινού / σκοτεινού">🌙</button>
+      <button class="hdr-out" id="btnLogout" title="Αποσύνδεση">Έξοδος</button>
+    </div>
   </div>
 </header>
 
@@ -496,8 +533,8 @@ footer.foot{
     <div class="drop" id="dropMulti">
       <div class="big">📥</div>
       <b>Σύρε εδώ ένα ή περισσότερα αρχεία</b>
-      <span>PDF · DOCX · TXT · HTML — η ανάγνωση γίνεται στη συσκευή σου</span>
-      <input type="file" id="fileMulti" multiple accept=".pdf,.docx,.doc,.txt,.text,.html,.htm,.rtf,.md" hidden>
+      <span>PDF · DOCX · TXT · HTML · <b>ZIP</b> — η ανάγνωση γίνεται στη συσκευή σου</span>
+      <input type="file" id="fileMulti" multiple accept=".pdf,.docx,.doc,.txt,.text,.html,.htm,.rtf,.md,.zip" hidden>
     </div>
     <div id="fileList" style="margin-top:12px"></div>
     <div class="btnrow">
@@ -750,6 +787,14 @@ footer.foot{
 <!-- ══════════════ 4. ΕΠΙΛΕΞΙΜΟΤΗΤΑ ══════════════ -->
 <section class="pane" id="p4">
   <div class="card">
+    <h2>📋 Τι ζητά αυτή η πρόσκληση</h2>
+    <p class="hint">Τα πεδία παρακάτω <b>φτιάχνονται από την ίδια την πρόσκληση</b> — δεν είναι τυποποιημένη λίστα.
+      Με <span class="tag bad">ΚΡΙΣΙΜΟ</span> όσα απορρίπτουν την αίτηση αν δεν ικανοποιούνται,
+      με <span class="tag acc">ΒΑΘΜΟΙ</span> όσα δίνουν μόρια.</p>
+    <div class="kpis" id="reqKpis"></div>
+    <div id="reqFields" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
     <h2>✅ Έλεγχος επιλεξιμότητας</h2>
     <p class="hint">Κάθε κανόνας ελέγχεται χωριστά, με βάση όσα εντοπίστηκαν στην πρόσκληση και όσα δήλωσες.</p>
     <div class="kpis" id="elKpis"></div>
@@ -869,6 +914,33 @@ function cleanupServiceWorker(){
     .then(ks=>Promise.all(ks.filter(k=>k.startsWith('espa-')||k.startsWith('epileximo-'))
                             .map(k=>caches.delete(k)))).catch(()=>{});
 }
+
+/* ── 0α. Θέμα: φωτεινό / σκοτεινό ─────────────────────────────────────────
+   Τρεις καταστάσεις: «αυτόματο» (ακολουθεί τη συσκευή) και οι δύο ρητές.
+   Εφαρμόζεται πριν τη ζωγραφική της σελίδας, αλλιώς αναβοσβήνει. */
+const THEME_KEY='espa_theme';
+function sysDark(){ return window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches; }
+function themeNow(){
+  const t=document.documentElement.getAttribute('data-theme');
+  return t || (sysDark()?'dark':'light');
+}
+function applyTheme(t){
+  const r=document.documentElement;
+  if(t==='auto'){ r.removeAttribute('data-theme'); try{localStorage.removeItem(THEME_KEY);}catch(e){} }
+  else { r.setAttribute('data-theme',t); try{localStorage.setItem(THEME_KEY,t);}catch(e){} }
+  const b=document.getElementById('btnTheme');
+  if(b){
+    const dark = themeNow()==='dark';
+    b.textContent = dark ? '☀️' : '🌙';
+    b.title = dark ? 'Φωτεινό περιβάλλον' : 'Σκοτεινό περιβάλλον';
+  }
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', themeNow()==='dark' ? '#101a26' : '#15466f');
+}
+(function initTheme(){
+  let t=null; try{ t=localStorage.getItem(THEME_KEY); }catch(e){}
+  if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
+})();
 
 /* ── 0. Πύλη εισόδου ──────────────────────────────────────────────────────
    ΣΗΜΑΝΤΙΚΟ, και γραμμένο εδώ για να μην ξεχαστεί: αυτό είναι στατικό site.
@@ -1153,7 +1225,8 @@ function load(){
 const CDN = {
   pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
   pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-  docx:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'
+  docx:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
+  zip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
 };
 function loadScript(src){
   return new Promise((res,rej)=>{
@@ -1194,9 +1267,32 @@ async function readDocx(file){
   const r = await window.mammoth.extractRawText({arrayBuffer: await file.arrayBuffer()});
   return r.value||'';
 }
+/** Ανοίγει ένα .zip και επιστρέφει τα αναγνώσιμα αρχεία του ως ψευδο-File.
+    Οι φορείς δίνουν συχνά πρόσκληση και παραρτήματα σε ένα συμπιεσμένο αρχείο. */
+async function readZip(file){
+  await loadScript(CDN.zip);
+  if(!window.JSZip) throw new Error('jszip');
+  const z = await window.JSZip.loadAsync(await file.arrayBuffer());
+  const out = [];
+  const names = Object.keys(z.files).sort();
+  for(const n of names){
+    const e = z.files[n];
+    if(e.dir) continue;
+    const base = n.split('/').pop();
+    if(!base || base.startsWith('.') || base.startsWith('__MACOSX')) continue;
+    if(!/\.(pdf|docx?|txt|text|html?|rtf|md)$/i.test(base)) continue;
+    const blob = await e.async('blob');
+    // Μικρό περιτύλιγμα ώστε να περάσει από την ίδια διαδρομή με τα κανονικά αρχεία
+    const f = new File([blob], base, {type:''});
+    out.push(f);
+  }
+  return out;
+}
+
 async function readAny(file){
   const n = file.name.toLowerCase();
   if(n.endsWith('.pdf'))  return readPdf(file);
+  if(n.endsWith('.zip'))  throw new Error('τα .zip ανοίγουν πριν φτάσουν εδώ');
   if(n.endsWith('.docx')) return readDocx(file);
   const t = await file.text();
   if(/\.html?$/.test(n)){
@@ -1286,13 +1382,15 @@ function analyze(raw){
     return null;
   };
   /** Ψάχνει τιμή με regex μέσα σε παράθυρο γύρω από λέξεις-κλειδιά. */
-  function near(keys, re, win, pick){
+  function near(keys, re, win, pick, veto, need){
     win = win||280;
     for(const k of keys){
       let i=-1;
       while((i = N.indexOf(k, i+1))>=0){
         const a = i, b = Math.min(N.length, i+k.length+win);
         const seg = N.slice(a,b);
+        if(veto && veto.test(seg)) continue;      // μιλάει για άλλη ημερομηνία/ποσό
+        if(need && !need.test(seg)) continue;     // λείπει το αναγκαίο συγκείμενο
         re.lastIndex=0;
         const all=[]; let m;
         while((m=re.exec(seg))) all.push(m);
@@ -1312,11 +1410,25 @@ function analyze(raw){
   };
 
   /* — τίτλος δράσης — */
-  const head = R.slice(0, 6000);
-  const quoted = (head.match(/[«"][^«»"]{12,180}[»"]/g)||[])
-    .map(x=>x.slice(1,-1).replace(/\s+/g,' ').trim())
-    .filter(x=>x.length>=12);
-  if(quoted.length) c.title = quoted.sort((a,b)=>b.length-a.length)[0];
+  /* Κάθε απόφαση Διαύγειας ξεκινά με «Έχοντας υπόψη: τον ν. 4387/2016
+     «Ενιαίο Σύστημα Κοινωνικής Ασφάλειας…»». Ο μακρύτερος τίτλος σε
+     εισαγωγικά είναι συνήθως ΝΟΜΟΣ, όχι η δράση. Τους κόβουμε. */
+  const head = R.slice(0, 9000);
+  const LAWISH = /(διατ[άα]ξεις|ρυθμ[ίι]σεις|Κ[ύυ]ρωση|Τροποπο[ίι]ηση του ν|Κ[ώω]δικας|Σ[ύυ]σταση και|Οργανισμ[όο]ς Υπουργε[ίι]ου|Εθνικ[όο] Σ[ύυ]στημα|περ[ίι] [Α-Ωα-ω]|Διορισμ[όο]ς|Παροχ[ήη] οδηγι|Οδηγ[ίι]ες προς|Δι[άα]ρθρωση και αρμοδι|Μετεξ[έε]λιξη|Καν\.? ?\(ΕΕ\)|Ενια[ίι]ο Σ[ύυ]στημα|Δημ[όο]σια Σ[ύυ]μβαση|Αρμοδι[όο]τητες|Αν[άα]θεση καθηκ|Συγκρ[όο]τηση|Ορισμ[όο]ς μελ[ώω]ν)/i;
+  const toHit = m => {
+    const q = m[0].slice(1,-1).replace(/\s+/g,' ').trim();
+    const before = normKeep(head.slice(Math.max(0,m.index-70), m.index));
+    const lawCtx = /(^|[^Α-Ω])(Ν|ΝΟΜΟΥ|ΝΟΜΟ|Π\.?Δ|ΦΕΚ|ΚΑΝ|Υ\.?Α|ΑΡΘΡΟ|ΝΟΜΟΘΕΤΙΚΟΥ)[\.\s]{0,3}[\d\/]*\s*$/.test(before)
+                || /\d{4}\s*[\(\)Α-Ω\s]*$/.test(before);
+    const good = /(ΔΡΑΣΗ|ΠΡΟΓΡΑΜΜΑ|ΠΡΟΣΚΛΗΣ|ΥΠΟΜΕΤΡΟ|ΠΑΡΕΜΒΑΣ|ΤΙΤΛΟ|ΠΡΑΞΗ)[Α-Ω\s:«]{0,40}$/.test(before);
+    return {q, score: q.length + (good?4000:0) - (lawCtx?9000:0) - (LAWISH.test(q)?6000:0)};
+  };
+  const quoted = [...head.matchAll(/[«"“][^«»"“”]{12,200}[»"”]/g)].map(toHit)
+                   .filter(x=>x.q.length>=12 && x.score>0)
+                   .sort((a,b)=>b.score-a.score);
+  if(quoted.length) c.title = quoted[0].q;
+  // Ο τίτλος της ανάρτησης στη Διαύγεια είναι ο επίσημος — υπερισχύει.
+  if(S.titleHint && S.titleHint.length>=15) c.title = S.titleHint.slice(0,220);
   if(!c.title){
     const ln = head.split('\n').map(s=>s.trim())
       .filter(s=>s.length>18 && s.length<160 && /[Α-Ωα-ω]{6}/.test(s) && !/^\d/.test(s));
@@ -1352,9 +1464,27 @@ function analyze(raw){
     if(d>31||mo>12||y<2014||y>2040) return '';
     return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
   };
-  const dateNear = keys => {
-    for(const re of [RE_DATE, RE_DATEGR]){
-      const f = near(keys, re, 260);
+  /* Σε τροποποίηση πρόσκλησης ο πίνακας γράφει «30/01/2026 → 28/05/2026».
+     Ισχύει η μεταγενέστερη, αρκεί να μην απέχει πάνω από 2 χρόνια. */
+  const pickLatest = all => {
+    if(all.length<2) return all[0];
+    const scored = all.map(m=>({m, v: m.length===4 && MONTHS[m[2]]!==undefined
+          ? `${m[3]}-${String(MONTHS[m[2]]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`
+          : (+m[1]<=31 && +m[2]<=12 && +m[3]>=2014 && +m[3]<=2040
+             ? `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}` : '')}))
+      .filter(o=>o.v);
+    if(!scored.length) return all[0];
+    scored.sort((a,b)=> a.v<b.v?1:-1);
+    const lim = new Date(Date.now()+730*864e5).toISOString().slice(0,10);
+    return (scored.find(o=>o.v<=lim) || scored[scored.length-1]).m;
+  };
+  const dateNear = (keys, veto, need) => {
+    // Ανά λέξη-κλειδί δοκιμάζονται ΚΑΙ οι δύο μορφές ημερομηνίας, ώστε η
+    // ειδικότερη φράση να κερδίζει τη γενικότερη — αλλιώς το «31.12.2030»
+    // της επιλεξιμότητας δαπανών νικά το «4 Φεβρουαρίου 2027» της υποβολής.
+    for(const k of keys){
+      for(const re of [RE_DATE, RE_DATEGR]){
+      const f = near([k], re, 260, pickLatest||null, veto, need);
       if(f){
         const mm = f.m;
         if(re===RE_DATEGR){
@@ -1365,15 +1495,36 @@ function analyze(raw){
         const v = toDate(mm);
         if(v) return {v, src:f.raw};
       }
+      }
     }
     return null;
   };
-  const df = dateNear(['ΕΝΑΡΞΗ ΥΠΟΒΟΛΗΣ','ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ','ΕΝΑΡΞΗ ΗΛΕΚΤΡΟΝΙΚΗΣ ΥΠΟΒΟΛΗΣ',
-                      'ΑΡΧΙΖΕΙ ΤΗΝ','ΥΠΟΒΟΛΗ ΤΩΝ ΑΙΤΗΣΕΩΝ ΑΡΧΙΖΕΙ','ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ ΥΠΟΒΟΛΗΣ']);
-  const dt = dateNear(['ΚΑΤΑΛΗΚΤΙΚΗ ΗΜΕΡΟΜΗΝΙΑ','ΛΗΞΗ ΥΠΟΒΟΛΗΣ','ΗΜΕΡΟΜΗΝΙΑ ΛΗΞΗΣ',
-                      'ΛΗΓΕΙ ΤΗΝ','ΕΩΣ ΚΑΙ ΤΗΝ','ΜΕΧΡΙ ΚΑΙ ΤΗΝ','ΚΑΤΑΛΗΚΤΙΚΗ ΗΜΕΡΟΜΗΝΙΑ ΥΠΟΒΟΛΗΣ']);
+  /* Οι προσκλήσεις αναφέρουν πολλές «καταληκτικές ημερομηνίες»: της
+     υποβολής, της επιλεξιμότητας δαπανών (31.12.2030), της ολοκλήρωσης του
+     έργου, της προγραμματικής περιόδου. Μόνο η πρώτη είναι η προθεσμία. */
+  const VETO_TO = /ΕΠΙΛΕΞΙΜΟΤΗΤΑΣ (?:ΤΩΝ )?ΔΑΠΑΝ|ΠΡΟΓΡΑΜΜΑΤΙΚΗΣ ΠΕΡΙΟΔΟΥ|ΟΛΟΚΛΗΡΩΣΗΣ (?:ΤΟΥ )?(?:ΕΡΓΟΥ|ΦΥΣΙΚΟΥ|ΕΠΕΝΔΥΤΙΚ)|ΚΑΤΑΒΟΛΗΣ|ΕΠΙΛΕΞΙΜΗΣ ΔΑΠΑΝΗΣ|ΔΙΑΘΕΣΙΜΟΤΗΤΑΣ|ΕΠΙΛΕΞΙΜΟΤΗΤΑΣ ΤΗΣ ΠΕΡΙΟΔΟΥ|COOLING ?OFF|ΜΕΤΑΒΑΤΙΚΗΣ ΠΕΡΙΟΔΟΥ|ΕΞΑΡΓΥΡΩΣ|ΥΠΟΒΟΛΗΣ ΕΝΣΤΑΣ/;
+  const df = dateNear(['ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ ΗΛΕΚΤΡΟΝΙΚΗΣ ΥΠΟΒΟΛΗΣ','ΕΝΑΡΞΗ ΗΛΕΚΤΡΟΝΙΚΗΣ ΥΠΟΒΟΛΗΣ',
+                      'ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ ΥΠΟΒΟΛΗΣ','ΕΝΑΡΞΗ ΥΠΟΒΟΛΗΣ','ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ',
+                      'ΑΡΧΙΖΕΙ ΤΗΝ','ΥΠΟΒΟΛΗ ΤΩΝ ΑΙΤΗΣΕΩΝ ΑΡΧΙΖΕΙ'], VETO_TO);
+  /* Το παράθυρο πρέπει να μιλάει για υποβολή αίτησης. Οι τροποποιήσεις των
+     voucher προγραμμάτων είναι γεμάτες ορόσημα («πραγματοποίηση αγορών έως…»)
+     που δεν είναι προθεσμία υποβολής. */
+  const NEED_SUB = /ΥΠΟΒΟΛ|ΑΙΤΗΣ|ΠΡΟΤΑΣΕΩΝ|ΠΡΟΤΑΣΗΣ/;
+  const dt = dateNear(['ΚΑΤΑΛΗΚΤΙΚΗ ΗΜΕΡΟΜΗΝΙΑ ΗΛΕΚΤΡΟΝΙΚΗΣ ΥΠΟΒΟΛΗΣ',
+                      'ΚΑΤΑΛΗΚΤΙΚΗ ΗΜΕΡΟΜΗΝΙΑ ΥΠΟΒΟΛΗΣ','ΚΑΤΑΛΗΚΤΙΚΗ ΗΜΕΡΟΜΗΝΙΑ ΚΑΙ ΩΡΑ',
+                      'ΛΗΞΗ ΥΠΟΒΟΛΗΣ','ΛΗΞΗΣ ΥΠΟΒΟΛΗΣ','ΗΜΕΡΟΜΗΝΙΑ ΛΗΞΗΣ ΥΠΟΒΟΛΗΣ',
+                      'ΜΕ ΚΑΤΑΛΗΚΤΙΚΗ ΗΜΕΡΟΜΗΝΙΑ','ΚΑΤΑΛΗΚΤΙΚΗ ΗΜΕΡΟΜΗΝΙΑ',
+                      'ΗΜΕΡΟΜΗΝΙΑ ΛΗΞΗΣ','ΛΗΓΕΙ ΤΗΝ','ΕΩΣ ΚΑΙ ΤΗΝ','ΜΕΧΡΙ ΚΑΙ ΤΗΝ'], VETO_TO, NEED_SUB);
   c.dateFrom = df? df.v : ''; c._srcFrom = df? df.src:'';
   c.dateTo   = dt? dt.v : ''; c._srcTo   = dt? dt.src:'';
+  /* Πρόσκληση αναρτημένη το 2026 δεν έχει προθεσμία υποβολής το 2021 —
+     είναι αναφορά σε παλιότερη περίοδο. Το όριο είναι ένας χρόνος και όχι
+     η ημέρα ανάρτησης, ώστε μια πρόσφατα ληγμένη να φαίνεται ως ληγμένη. */
+  if(S.dateHint && c.dateTo){
+    const lim = new Date(new Date(S.dateHint).getTime()-365*864e5).toISOString().slice(0,10);
+    if(c.dateTo < lim){ c.dateTo=''; c._srcTo=''; }
+  }
+
 
   /* — προϋπολογισμός δράσης — */
   const tb = near(['ΣΥΝΟΛΙΚΟΣ ΠΡΟΥΠΟΛΟΓΙΣΜΟΣ','ΠΡΟΥΠΟΛΟΓΙΣΜΟΣ ΤΗΣ ΔΡΑΣΗΣ','ΣΥΝΟΛΙΚΗ ΔΗΜΟΣΙΑ ΔΑΠΑΝΗ',
@@ -1396,12 +1547,32 @@ function analyze(raw){
   }
 
   /* — ένταση ενίσχυσης — */
-  const it = near(['ΕΝΤΑΣΗ ΕΝΙΣΧΥΣΗΣ','ΠΟΣΟΣΤΟ ΕΝΙΣΧΥΣΗΣ','ΠΟΣΟΣΤΟ ΕΠΙΧΟΡΗΓΗΣΗΣ',
-                   'ΔΗΜΟΣΙΑΣ ΧΡΗΜΑΤΟΔΟΤΗΣΗΣ','ΠΟΣΟΣΤΟ ΔΗΜΟΣΙΑΣ ΔΑΠΑΝΗΣ','ΕΠΙΧΟΡΗΓΕΙΤΑΙ ΣΕ ΠΟΣΟΣΤΟ',
-                   'ΙΔΙΩΤΙΚΗ ΣΥΜΜΕΤΟΧΗ'], RE_PCT, 260,
-                  all=>all.map(a=>({a,v:grNum(a[1])})).filter(o=>o.v>0&&o.v<=100)
-                          .sort((x,y)=>y.v-x.v).map(o=>o.a)[0]);
-  if(it){ c.intensity = String(grNum(it.m[1])); c._srcInt = it.raw; }
+  /* Η ένταση είναι η τιμή που στέκεται ΔΙΠΛΑ στη λέξη-κλειδί. Το «πιο
+     μεγάλο ποσοστό στο παράθυρο» έδινε 100% από άσχετες αναφορές. Το
+     ποσοστό ιδιωτικής συμμετοχής είναι το συμπλήρωμα, όχι η ένταση. */
+  const VETO_INT = /ΦΠΑ|ΠΡΟΚΑΤΑΒΟΛ|ΠΑΡΑΚΡΑΤΗΣ|ΤΟΚ(?:ΟΣ|ΟΥ)|ΠΡΟΣΑΥΞΗΣ|ΠΟΙΝΙΚΗ ΡΗΤΡΑ/;
+  const intKeys = ['ΕΝΤΑΣΗ ΕΝΙΣΧΥΣΗΣ','ΕΝΤΑΣΗ ΤΗΣ ΕΝΙΣΧΥΣΗΣ','ΠΟΣΟΣΤΟ ΕΝΙΣΧΥΣΗΣ','ΠΟΣΟΣΤΟ ΕΠΙΧΟΡΗΓΗΣΗΣ',
+                   'ΠΟΣΟΣΤΟ ΔΗΜΟΣΙΑΣ ΔΑΠΑΝΗΣ','ΕΠΙΧΟΡΗΓΕΙΤΑΙ ΣΕ ΠΟΣΟΣΤΟ',
+                   'ΔΗΜΟΣΙΑ ΔΑΠΑΝΗ','ΔΗΜΟΣΙΑΣ ΔΑΠΑΝΗΣ','ΔΗΜΟΣΙΑΣ ΧΡΗΜΑΤΟΔΟΤΗΣΗΣ',
+                   'ΕΝΙΣΧΥΣΗΣ ΑΝΕΡΧΕΤΑΙ','ΧΡΗΜΑΤΟΔΟΤΗΣΗΣ ΑΝΕΡΧΕΤΑΙ'];
+  let it=null, intAll=null;
+  for(const k of intKeys){
+    it = near([k], RE_PCT, 170, all=>{
+          const vs = all.map(a=>({a,v:grNum(a[1])})).filter(o=>o.v>=10&&o.v<=100);
+          if(!vs.length) return null;
+          intAll = [...new Set(vs.map(o=>o.v))].sort((x,y)=>x-y);
+          return vs[0].a;
+        }, VETO_INT);
+    if(it) break;
+  }
+  // «50% ή 60% ή 70% ανάλογα με το μέγεθος» — μία τιμή θα ήταν παραπλανητική
+  if(it && intAll && intAll.length>1 && intAll[intAll.length-1]-intAll[0]<=40)
+    c._intRange = intAll[0]+'–'+intAll[intAll.length-1]+'%';
+  if(!it){   // μόνο ως τελευταία λύση: 100 − ιδιωτική συμμετοχή
+    const pv = near(['ΙΔΙΩΤΙΚΗ ΣΥΜΜΕΤΟΧΗ','ΙΔΙΑ ΣΥΜΜΕΤΟΧΗ'], RE_PCT, 170,
+                    all=>all.map(a=>({a,v:grNum(a[1])})).filter(o=>o.v>0&&o.v<100).map(o=>o.a)[0]);
+    if(pv){ c.intensity = String(100-grNum(pv.m[1])); c._srcInt = pv.raw; }
+  } else { c.intensity = String(grNum(it.m[1])); c._srcInt = it.raw; }
 
   /* — καθεστώς ενίσχυσης — */
   if(/DE\s*MINIMIS|ΗΣΣΟΝΟΣ ΣΗΜΑΣΙΑΣ|1407\/2013|2831\/2023/.test(N))
@@ -1516,21 +1687,74 @@ function splitSections(R,N){
   }
   return secs.slice(0,400);
 }
-function secText(R,secs,keys,maxLen){
+/** Σε αληθινά PDF ο πίνακας περιεχομένων έχει ΤΟΝ ΙΔΙΟ τίτλο με την
+    πραγματική ενότητα. Αν κρατήσουμε την πρώτη που ταιριάζει, παίρνουμε
+    τα περιεχόμενα και χάνουμε τα δεδομένα. Ξεχωρίζουν από τις τελείες
+    οδηγούς («.........  32») και από το μέγεθος του σώματος. */
+function tocLike(t){ return /\.{5,}|…{2,}|\.\s\.\s\./.test(t||''); }
+function secZones(R,secs,keys,maxLen){
+  const out=[];
   for(const s of secs){
     const n = normKeep(s.title);
-    if(keys.some(k=>n.includes(k))){
-      let body = R.slice(s.start, Math.min(s.end, s.start+(maxLen||26000)));
-      const nl = body.indexOf('\n');            // ο ίδιος ο τίτλος δεν είναι περιεχόμενο
-      if(nl>=0) body = body.slice(nl+1);
-      if(body.trim().length>60) return {body, title:s.title};
-    }
+    if(!keys.some(k=>n.includes(k))) continue;
+    let body = R.slice(s.start, Math.min(s.end, s.start+(maxLen||26000)));
+    const nl = body.indexOf('\n');              // ο ίδιος ο τίτλος δεν είναι περιεχόμενο
+    if(nl>=0) body = body.slice(nl+1);
+    if(body.trim().length<=60) continue;
+    const dots = (body.match(/\.{5,}/g)||[]).length;
+    out.push({ body, title:s.title,
+               score: body.length - (tocLike(s.title)?1e7:0) - dots*5000 });
   }
-  return null;
+  out.sort((a,b)=>b.score-a.score);
+  return out;
+}
+function secText(R,secs,keys,maxLen){
+  const z = secZones(R,secs,keys,maxLen);
+  return z.length ? z[0] : null;
+}
+/** Τρέχει τον εξαγωγέα σε κάθε υποψήφια ενότητα και κρατά το πλουσιότερο
+    αποτέλεσμα. Μία πρόσκληση 150 σελίδων έχει τον ίδιο τίτλο 5-7 φορές. */
+function bestZone(R,secs,keys,maxLen,fn){
+  let best=[];
+  for(const z of secZones(R,secs,keys,maxLen)){
+    const r = fn(z) || [];
+    if(r.length > best.length) best = r;
+    if(best.length >= 12) break;
+  }
+  return best;
 }
 
 /* — ΚΑΔ — */
+/** Το παράρτημα ΚΑΔ είναι πίνακας με γραμμές «16.24 Κατασκευή ξύλινων…».
+    Δεν αναζητείται από τίτλο ενότητας: στα αληθινά PDF ο τίτλος είναι
+    σκέτο «ΠΑΡΑΡΤΗΜΑ ΙΙ» και η λέξη ΚΑΔ βρίσκεται δεκάδες σελίδες πιο πριν.
+    Μετράμε γραμμές που ΑΡΧΙΖΟΥΝ με κωδικό και συνεχίζουν με περιγραφή. */
+const RE_KADROW = /^[\s•▪●\-–]*(\d{2})\.(\d{2})(?:\.(\d{2}))?(?:\.(\d{2}))?\s+(?!%|€)([Α-ΩΆ-Ώα-ωά-ώA-Za-z][^\n]{3,})$/;
+function kadFromTable(R){
+  const out = new Map();
+  for(const raw of R.split('\n')){
+    const m = RE_KADROW.exec(raw.replace(/\s+$/,''));
+    if(!m) continue;
+    if(!KADDIV[m[1]]) continue;
+    const desc = m[5].replace(/\s+/g,' ').trim();
+    if(/€|ΕΥΡΩ|\d\s*%|^σελ|^Σελ/i.test(desc)) continue;
+    if(!/[Α-Ωα-ωΆ-Ώά-ώ]{4}/.test(desc)) continue;      // περιγραφή, όχι αριθμοί
+    const code = m[1]+'.'+m[2]+(m[3]?'.'+m[3]:'')+(m[4]?'.'+m[4]:'');
+    if(!out.has(code)) out.set(code, desc.slice(0,90));
+  }
+  return out;
+}
+let KAD_DESC = {};
 function extractKad(R,N,secs){
+  // 1η επιλογή: ο πίνακας του παραρτήματος — η πιο αξιόπιστη πηγή
+  const tbl = kadFromTable(R);
+  if(tbl.size >= 5){
+    KAD_DESC = Object.fromEntries(tbl);
+    const list = [...tbl.keys()].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    return list.slice(0,1200);
+  }
+  KAD_DESC = {};
+  // 2η επιλογή: ελεύθερη αναφορά μέσα σε ενότητα ΚΑΔ
   const zone = secText(R,secs,['ΕΠΙΛΕΞΙΜΟΙ ΚΑΔ','ΕΠΙΛΕΞΙΜΩΝ ΚΑΔ','ΚΑΔ ΕΠΕΝΔΥΣΗΣ','ΠΙΝΑΚΑΣ ΚΑΔ',
                                'ΕΠΙΛΕΞΙΜΕΣ ΔΡΑΣΤΗΡΙΟΤΗΤΕΣ','ΕΠΙΛΕΞΙΜΟΤΗΤΑ ΚΑΔ'],60000);
   const src = zone ? zone.body : R;
@@ -1567,9 +1791,57 @@ const DEFAULT_COSTS = [
   ['Μισθολογικό κόστος νέου προσωπικού',null],
   ['Έμμεσες / λειτουργικές δαπάνες',null]
 ];
+/** Πίνακας «Α/Α | Κατηγορία δαπάνης | Ανώτατο ποσοστό». Η περιγραφή
+    απλώνεται σε 3-8 γραμμές του PDF, οπότε μαζεύουμε ώσπου να αρχίσει η
+    επόμενη αριθμημένη κατηγορία. */
+const RE_COSTHDR = /Κατηγορ[ίι]α[ςσ]?\s+[Δδ]απ[άα]νη[ςσ]|ΚΑΤΗΓΟΡΙΑ ΔΑΠΑΝΗΣ|ΚΑΤΗΓΟΡΙΕΣ ΔΑΠΑΝΩΝ|Κατηγορ[ίι]ες Δαπαν[ώω]ν/;
+const COST_JUNK = /^(ΔΕΝ |ΜΗ ΕΠΙΛΕΞΙΜ|ΟΙ ΔΑΠΑΝΕΣ|ΩΣ ΕΠΙΛΕΞΙΜΕΣ|ΣΗΜΕΙΩΝΕΤΑΙ|ΕΠΙΣΗΜΑΙΝΕΤΑΙ|ΔΙΕΥΚΡΙΝΙΖΕΤΑΙ|ΑΡΘΡΟ|ΠΑΡΑΡΤΗΜΑ|ΠΙΝΑΚΑΣ|ΣΕΛΙΔΑ|ΠΡΟΥΠΟΛΟΓΙΣΜΟΣ|ΔΙΑΡΚΕΙΑ|ΕΠΙΛΕΞΙΜΕΣ ΔΑΠΑΝΕΣ$|ΤΑ ΑΝΩΤΑΤΑ|ΩΣ ΗΜΕΡΟΜΗΝΙΑ|ΤΟ ΕΠΕΝΔΥΤΙΚΟ|ΚΑΝ |ΚΑΤΑ ΤΗΝ |ΚΑΤΑΝΟΜΗ |ΣΥΝΟΛΟ|ΑΝΩΤΑΤΟ|ΕΛΑΧΙΣΤΟ|ΕΦΟΣΟΝ|ΕΠΙ ΤΟΥ|ΣΤΟ ΠΛΑΙΣΙΟ|ΓΙΑ ΤΗΝ |ΜΕ ΤΗΝ |ΑΠΟ ΤΗΝ )/;
+function costsFromTable(raw){
+  const body = cutAtBoundary(raw);
+  if(!RE_COSTHDR.test(body)) return [];
+  const lines = body.split('\n').map(x=>x.replace(/\s+/g,' ').trim());
+  const out=[];
+  for(let i=0;i<lines.length;i++){
+    const m = /^(\d{1,2})[\.\)]?\s*(.*)$/.exec(lines[i]);
+    if(!m) continue;
+    let buf = m[2];
+    for(let k=0;k<8 && lines[i+1]!=null;k++){
+      const nx = lines[i+1];
+      if(/^\d{1,2}[\.\)]?\s/.test(nx) || /^\d{1,2}[\.\)]?$/.test(nx)) break;
+      if(/^ΠΑΡΑΡΤΗΜΑ|^ΚΕΦΑΛΑΙΟ|^ΣΤΑΔΙΟ/.test(normKeep(nx))) break;
+      if(buf.length>260) break;
+      buf = (buf+' '+nx).trim(); i++;
+    }
+    if(!buf) continue;
+    const capm = /(?:≤|ΕΩΣ|ΜΕΧΡΙ|ΑΝΩΤΑΤΟ ΠΟΣΟΣΤΟ|ΑΝΩΤΑΤΟ ΟΡΙΟ)\s*(\d{1,3}(?:,\d{1,2})?)\s*%/.exec(normKeep(buf))
+             || /(\d{1,3}(?:,\d{1,2})?)\s*%/.exec(buf);
+    // ο τίτλος είναι η πρώτη φράση, πριν το «, όπως:» ή τα παραδείγματα
+    let title = buf.split(/,\s*[όο]πως|:|·|•|\(≤|\s—\s/)[0]
+                   .replace(/^\s*\d{2}\.\d{2}\.?\s*/,'')        // κωδικός κατηγορίας
+                   .replace(/\s+\d{2}\.\d{2}\.?.*$/,'')           // κωδικός στο τέλος
+                   .replace(/\s*\(?\s*≤?\s*\d{1,3}(?:,\d{1,2})?\s*%\s*\)?/g,'')
+                   .replace(/\s*[…\.]{3,}.*$/,'')
+                   .replace(/\s{2,}/g,' ')
+                   .replace(/[\.,\:\s]+$/,'').trim();
+    const nt = normKeep(title);
+    if(title.length<10 || title.length>160) continue;
+    if(!/^[Α-ΩΆ-Ώ]/.test(title)) continue;              // υποπερίπτωση, όχι κατηγορία
+    if(COST_JUNK.test(nt)) continue;
+    if((title.match(/[Α-Ωα-ωΆ-Ώά-ώ]{3,}/g)||[]).length < 2) continue;
+    if(out.some(o=>normKeep(o.t).slice(0,20)===nt.slice(0,20))) continue;
+    out.push({t:title, cap: capm? grNum(capm[1]) : null});
+    if(out.length>=26) break;
+  }
+  return out;
+}
+const COST_KEYS = ['ΕΠΙΛΕΞΙΜΕΣ ΔΑΠΑΝΕΣ','ΚΑΤΗΓΟΡΙΕΣ ΔΑΠΑΝΩΝ','ΚΑΤΗΓΟΡΙΑ ΔΑΠΑΝΗΣ',
+                   'ΕΠΙΛΕΞΙΜΟΤΗΤΑ ΔΑΠΑΝΩΝ','ΕΙΔΗ ΕΝΙΣΧΥΣΗΣ','ΕΠΙΛΕΞΙΜΕΣ ΚΑΤΗΓΟΡΙΕΣ',
+                   'ΠΙΝΑΚΑΣ ΔΑΠΑΝΩΝ','ΑΝΑΛΥΣΗ ΠΡΟΥΠΟΛΟΓΙΣΜΟΥ'];
 function extractCosts(R,N,secs){
-  const zone = secText(R,secs,['ΕΠΙΛΕΞΙΜΕΣ ΔΑΠΑΝΕΣ','ΚΑΤΗΓΟΡΙΕΣ ΔΑΠΑΝΩΝ','ΕΠΙΛΕΞΙΜΟΤΗΤΑ ΔΑΠΑΝΩΝ',
-                               'ΕΙΔΗ ΕΝΙΣΧΥΣΗΣ','ΕΠΙΛΕΞΙΜΕΣ ΚΑΤΗΓΟΡΙΕΣ']);
+  // 1η επιλογή: ο πίνακας κατηγοριών με τα ανώτατα ποσοστά
+  const tbl = bestZone(R,secs,COST_KEYS,40000, z=>costsFromTable(z.body));
+  if(tbl.length>=3){ S.call.costsGeneric=false; return tbl; }
+  const zone = secText(R,secs,COST_KEYS);
   const out=[];
   if(zone){
     const lines = zone.body.split('\n').map(s=>s.replace(/\s+/g,' ').trim());
@@ -1586,49 +1858,258 @@ function extractCosts(R,N,secs){
       title = title.replace(/[,·]?\s*(?:έως|Έως|ΕΩΣ|μέχρι|Μέχρι|ΜΕΧΡΙ|με ανώτατο|ανώτατο όριο)\s.*$/,'')
                    .replace(/[\.\:\s]+$/,'').trim();
       const nt = normKeep(title);
-      if(title.length<6 || title.length>140) continue;
-      if(/^(ΑΡΘΡΟ|ΠΑΡΑΡΤΗΜΑ|ΠΙΝΑΚΑΣ|ΣΕΛΙΔΑ|ΣΗΜΕΙΩΝΕΤΑΙ|ΕΠΙΣΗΜΑΙΝΕΤΑΙ|ΔΕΝ ΕΙΝΑΙ|ΟΙ ΔΑΠΑΝΕΣ|ΩΣ ΕΠΙΛΕΞΙΜΕΣ)/.test(nt)) continue;
-      if(!/[Α-Ωα-ωΆ-Ώά-ώ]{5}/.test(title)) continue;
+      if(title.length<10 || title.length>160) continue;
+      if(!/^[Α-ΩΆ-Ώ]/.test(title)) continue;            // υποπερίπτωση, όχι κατηγορία
+      if(COST_JUNK.test(nt)) continue;
+      if((title.match(/[Α-Ωα-ωΆ-Ώά-ώ]{3,}/g)||[]).length < 2) continue;
       // ανώτατο όριο στην ίδια ή στην επόμενη γραμμή
       let cap=null;
       const capRe = /(?:ΕΩΣ|ΜΕΧΡΙ|ΑΝΩΤΑΤΟ ΟΡΙΟ|ΔΕΝ ΥΠΕΡΒΑΙΝΕΙ ΤΟ|ΜΕΓΙΣΤΟ)\s*(?:ΤΟ|ΤΑ)?\s*(\d{1,3}(?:,\d{1,2})?)\s*%/;
       const cm = capRe.exec(normKeep(l)) || capRe.exec(normKeep(lines[i+1]||''));
       if(cm) cap = grNum(cm[1]);
-      const short = title.replace(/\s*\(.*?\)\s*$/,'').slice(0,110);
-      if(out.some(o=>normKeep(o.t).slice(0,26)===normKeep(short).slice(0,26))) continue;
+      const short = title.replace(/\s*\(.*?\)\s*$/,'').slice(0,140);
+      if(out.some(o=>normKeep(o.t).slice(0,20)===normKeep(short).slice(0,20))) continue;
       out.push({t:short, cap});
       if(out.length>=26) break;
     }
   }
-  if(out.length<3) return DEFAULT_COSTS.map(([t,cap])=>({t,cap}));
+  if(out.length<3){
+    // Δεν βρέθηκε πίνακας. Δίνουμε γενικό υπόδειγμα, αλλά το ΔΗΛΩΝΟΥΜΕ:
+    // ο μελετητής δεν πρέπει να το περάσει για στοιχείο της πρόσκλησης.
+    S.call.costsGeneric = true;
+    return DEFAULT_COSTS.map(([t,cap])=>({t,cap}));
+  }
+  S.call.costsGeneric = false;
   return out;
 }
 
-/* — κριτήρια βαθμολόγησης — */
-function extractCrits(R,N,secs){
-  const zone = secText(R,secs,['ΚΡΙΤΗΡΙΑ ΑΞΙΟΛΟΓΗΣΗΣ','ΚΡΙΤΗΡΙΑ ΒΑΘΜΟΛΟΓΗΣΗΣ','ΒΑΘΜΟΛΟΓΟΥΜΕΝΑ ΚΡΙΤΗΡΙΑ',
-                               'ΑΞΙΟΛΟΓΗΣΗ ΑΙΤΗΣΕΩΝ','ΚΡΙΤΗΡΙΑ ΕΠΙΛΟΓΗΣ']);
+/* — κριτήρια: προϋποθέσεις αποκλεισμού ΚΑΙ βαθμολογούμενα — */
+/* Οι αληθινές προσκλήσεις έχουν τρεις μορφές γραμμής:
+     «Α1 ΝΑΙ/ΟΧΙ Προϋπόθεση Συμμετοχής Να δραστηριοποιείται…»  → αποκλεισμού
+     «Β4 Αριθμός νέων θέσεων εργασίας 15»                       → βαθμολογικό
+     «3. Καινοτομία προϊόντος 20%»                              → βαθμολογικό
+   Ό,τι είναι ΝΑΙ/ΟΧΙ ή «προϋπόθεση» είναι κρίσιμο: ένα ΟΧΙ απορρίπτει
+   την αίτηση. Τα υπόλοιπα δίνουν μόρια — εκεί κερδίζει ο μελετητής. */
+const CRIT_KEYS = ['ΚΡΙΤΗΡΙΑ ΑΞΙΟΛΟΓΗΣΗΣ','ΚΡΙΤΗΡΙΑ ΒΑΘΜΟΛΟΓΗΣΗΣ','ΒΑΘΜΟΛΟΓΟΥΜΕΝΑ ΚΡΙΤΗΡΙΑ',
+                  'ΑΞΙΟΛΟΓΗΣΗ ΑΙΤΗΣΕΩΝ','ΚΡΙΤΗΡΙΑ ΕΠΙΛΟΓΗΣ','ΠΡΟΥΠΟΘΕΣΕΙΣ ΣΥΜΜΕΤΟΧΗΣ',
+                  'ΚΡΙΤΗΡΙΑ ΕΠΙΛΕΞΙΜΟΤΗΤΑΣ','ΜΟΡΙΟΔΟΤΗΣΗ'];
+const RE_CRIT_CODE = /^([Α-Ω]{1,2}\s?\d{1,2})[\.\)\s]\s*(.+)$/;     // Α1, Β12, ΣΤ3
+const RE_CRIT_NUM  = /^(\d{1,2}(?:\.\d{1,2})?)[\.\)]\s*(.+)$/;       // 3., 3.2)
+const RE_CRIT_YN   = /^(\d{1,2})\s+([ΝN][ΑA][ΙI]\s*\/?\s*[ΟO][ΧX][ΙI]\s.*)$/;          // 1 ΝΑΙ/ΟΧΙ …
+const CRIT_JUNK = /^(ΠΙΝΑΚΑΣ|ΣΥΝΟΛΟ|ΑΡΘΡΟ|ΠΑΡΑΡΤΗΜΑ|ΣΕΛΙΔΑ|ΣΤΑΔΙΟ|ΕΙΔΟΣ ΚΑΤΗΓΟΡΙΑ|ΑΑ ΕΙΔΟΣ|ΚΩΔΙΚΟΣ|ΒΑΘΜΟΛΟΓΙΑ$|ΝΑΙ ΟΧΙ|ΜΕΓΙΣΤΗ ΒΑΘΜΟΛΟΓΙΑ)/;
+
+/** Μοιάζει η ζώνη με πίνακα κριτηρίων; Θέλει ή στήλη ΝΑΙ/ΟΧΙ, ή ρητή
+    βαθμολογία, ή σειρές προϋποθέσεων «Να …». Αλλιώς είναι κείμενο
+    διαδικασίας και ό,τι βγει από εκεί είναι σκουπίδι. */
+/* Παραρτήματα που μοιάζουν με πίνακα κριτηρίων αλλά δεν είναι: ο Χάρτης
+   Θεμελιωδών Δικαιωμάτων της ΕΕ, τα δελτία DNSH, η προσβασιμότητα ΑμεΑ,
+   ο ορισμός ΜμΕ. Όλα έχουν αριθμημένες γραμμές με ΝΑΙ/ΟΧΙ. */
+const CRIT_ZONE_VETO = /ΘΕΜΕΛΙΩΔΩΝ ΔΙΚΑΙΩΜΑΤΩΝ|ΧΑΡΤΗ ΤΗΣ ΕΥΡΩΠΑΙΚΗΣ|DNSH|ΜΗ ΠΡΟΚΛΗΣΗΣ ΣΗΜΑΝΤΙΚΗΣ ΒΛΑΒΗΣ|ΠΡΟΣΒΑΣΙΜΟΤΗΤΑΣ ΣΤΑ ΑΤΟΜΑ ΜΕ ΑΝΑΠΗΡΙΑ|ΟΡΙΣΜΟΣ ΜΜΕ|ΟΡΙΣΜΟΣ ΠΡΟΒΛΗΜΑΤΙΚΗΣ|ΥΠΟΔΕΙΓΜΑ(?:ΤΑ)? ΥΠΕΥΘΥΝ|ΠΑΡΑΔΟΤΕΑ ΠΙΣΤΟΠΟΙΗΣΗΣ/;
+function looksLikeCrits(body, title){
+  const n = normKeep(body);
+  if(CRIT_ZONE_VETO.test(normKeep(title||''))) return false;
+  if(CRIT_ZONE_VETO.test(n.slice(0,3000))) return false;
+  // Ο Χάρτης Θεμελιωδών Δικαιωμάτων απλώνεται σε δεκάδες γραμμές
+  // «Δικαίωμα …/Απαγόρευση …» — αναγνωρίζεται από την πυκνότητά τους.
+  if((n.match(/ΔΙΚΑΙΩΜΑ |ΑΠΑΓΟΡΕΥΣΗ |ΕΛΕΥΘΕΡΙΑ /g)||[]).length >= 5) return false;
+  // Ο πίνακας ΚΑΔ έχει κι αυτός εκατοντάδες αριθμημένες γραμμές. Αν η ζώνη
+  // είναι κυρίως ΚΑΔ, δεν είναι κριτήρια.
+  const ls = body.split('\n').filter(x=>x.trim().length>6);
+  if(ls.length>8 && ls.filter(x=>RE_KADROW.test(x.replace(/\s+$/,''))).length > ls.length*0.2)
+    return false;
+  const yn   = (n.match(/(?:^|[^Α-ΩA-Z])[ΝN][ΑA][ΙI](?![Α-ΩA-Z])/g)||[]).length >= 3
+            && /(?:^|[^Α-ΩA-Z])[ΟO][ΧX][ΙI](?![Α-ΩA-Z])/.test(n);
+  const pts  = (n.match(/(?:\d{1,3}\s*(?:ΒΑΘΜ|ΜΟΡΙ))|ΣΥΝΤΕΛΕΣΤ|ΜΕΓΙΣΤΗ ΒΑΘΜΟΛΟΓΙΑ|ΜΕΓΙΣΤΟΣ ΒΑΘΜΟΣ|ΠΕΡΙΓΡΑΦΗ ΚΡΙΤΗΡΙΩΝ/g)||[]).length >= 2;
+  const must = (body.match(/(?:^|\n)\s*(?:[Α-Ω]{1,2}\s?\d{1,2}[\.\)\s]\s*)?(?:Να |Να μη|Διαθέτ|Δραστηριοποι|Πληρο[ύυ]|Έχουν |Υποβ[άα]λ)/g)||[]).length >= 3;
+  const proc = /ΔΙΑΔΙΚΑΣΙΑ ΑΞΙΟΛΟΓΗΣΗΣ ΤΩΝ ΠΡΟΤΑΣΕΩΝ|ΓΡΑΦΕΙΟ Κ\.|ΕΠΙΚΟΙΝΩΝΙΑ – ΠΛΗΡΟΦΟΡΗΣΗ/.test(n);
+  return (yn || pts || must) && !(proc && !yn && !pts);
+}
+/** Κόβει στο επόμενο μεγάλο σύνορο εγγράφου. Μια ενότητα 40.000
+    χαρακτήρων διασχίζει 3-4 παραρτήματα και μαζεύει ξένο περιεχόμενο. */
+function cutAtBoundary(body, skip){
+  const rx = /(?:^|\n)\s*(?:ΠΑΡΑΡΤΗΜΑ|Παράρτημα|ANNEX|ΚΕΦΑΛΑΙΟ|Κεφάλαιο)\s+[A-ZΑ-Ω0-9IVXΙ]/g;
+  let m, n=0;
+  while((m = rx.exec(body))){
+    if(m.index < 400) continue;               // ο τίτλος της ίδιας της ζώνης
+    if(n++ < (skip||0)) continue;
+    return body.slice(0, m.index);
+  }
+  return body;
+}
+/** Πίνακας βαθμολογίας: «Α/Α | Περιγραφή Κριτηρίων | Μέγιστος Βαθμός»
+    με τον βαθμό στο ΤΕΛΟΣ της γραμμής («1 Διαθέσιμα Κεφάλαια … 30»).
+    Ο αριθμός στο τέλος είναι βαθμός ΜΟΝΟ όταν η επικεφαλίδα το λέει —
+    αλλιώς είναι αρίθμηση γραμμής και παράγει ψεύτικα βάρη. */
+const RE_SCOREHDR = /(Α\/Α[^\n]{0,60}(?:Μ[έε]γιστ|Βαθμ|Συντελεστ|Μ[οό]ρι))|(Περιγραφ[ήη] Κριτηρ[ίι]ων)|(Κριτ[ήη]ριο\s+Συντελεστ)|(Συντελεστ[ήη]ς\s+(?:Βαρ[ύυ]τητας|Στ[άα]θμισης))|(Μ[έε]γιστ[οη]ς?\s+Βαθμ)|(ΕΠΕΞΗΓΗΣΗ ΚΡΙΤΗΡΙΟΥ)/i;
+const RE_SCOREROW = /^(\d{1,2})[\.\)]?\s+(.{10,170}?)\s+(\d{1,3}(?:,\d{1,2})?)\s*%?$/;
+/** Τα παραρτήματα βαθμολογίας περιέχουν ΚΛΙΜΑΚΕΣ («Πολύ Καλή 8 έως 10
+    βαθμοί»), τύπους («= Διαθέσιμα/Π/Υ») και θραύσματα πινάκων αριθμών.
+    Κανένα δεν είναι κριτήριο — είναι ο τρόπος βαθμολόγησής του. */
+const CRIT_SCALE = /^(Πολ[ύυ] Καλ|Καλ[ήη]|Μ[έε]τρι|Ανεπαρκ|[ΆΑ]ριστ|Χαμηλ|Υψηλ|Ικανοποιητικ|Μηδενικ|Μερικ|Καν[έε]ν|Δεν περιλαμβ|Δεν ισχ[ύυ]ει)/i;
+/* Φράσεις που δηλώνουν υποχρέωση ή ερώτημα ελέγχου. Στις προσκλήσεις
+   γράφονται και ως ερώτηση («Ο δικαιούχος λειτουργεί νόμιμα…;»). */
+const REQUIRE_LIKE = /^(ΝΑ |ΝΑ Μ|ΔΙΑΘΕΤ|ΔΡΑΣΤΗΡΙΟΠΟΙ|ΠΛΗΡΟ|ΕΧΟΥΝ |ΕΙΝΑΙ |ΔΕΝ |ΥΠΟΒΑΛ|ΕΑΝ ΕΧ|Ο ΔΙΚΑΙΟΥΧΟΣ|Η ΕΠΙΧΕΙΡΗΣΗ|Ο ΦΟΡΕΑΣ|ΕΧΕΙ |ΥΠΕΒΑΛ|ΕΞΕΤΑΖΕΤΑΙ|ΤΕΚΜΗΡΙΩΝΕΤΑΙ|ΠΛΗΡΟΥΝΤΑΙ|ΣΥΜΜΟΡΦΩΣΗ|ΠΕΡΙΓΡΑΦΕΤΑΙ|ΑΠΑΙΤΕΙΤΑΙ|ΜΟΝΟ ΓΙΑ)/;
+function critTitleOk(t){
+  if(/[=≥≤*×\/]/.test(t)) return false;                   // μαθηματικός τύπος
+  if(/\([ΚΠΔΒΑ]\d/.test(t)) return false;                 // αναφορά κωδικού πίνακα
+  if(/^\d/.test(t) || /^\(/.test(t)) return false;        // θραύσμα πίνακα
+  if(/^[Α-ΩΆ-Ώ][α-ωά-ώ]+\)/.test(t)) return false;        // «Πρόσκλησης) — …»
+  if(CRIT_SCALE.test(t)) return false;
+  if(/^(ΜΕΡΙΚΟ ΑΠΟΤΕΛΕΣΜΑ|ΣΥΝΟΛΙΚΟ ΑΠΟΤΕΛΕΣΜΑ|ΤΕΛΙΚΗ ΒΑΘΜΟΛΟΓΙΑ|ΟΜΑΔΑ ΚΡΙΤΗΡΙΩΝ)/.test(normKeep(t))) return false;
+  if(/\d[\.,]\d{3}/.test(t)) return false;               // γραμμή με ποσά
+  if(/\+\s*[Α-Ω]{4}/.test(t)) return false;               // συγκολλημένα κεφαλαία
+  if((t.match(/[Α-Ωα-ωΆ-Ώά-ώ]{3,}/g)||[]).length < 3) return false;
+  if((t.match(/\d/g)||[]).length > t.length*0.18) return false;  // κυρίως αριθμοί
+  return true;
+}
+function critsScoreTable(body){
+  if(!RE_SCOREHDR.test(body)) return [];
   const out=[];
-  if(zone){
-    const lines = zone.body.split('\n').map(s=>s.replace(/\s+/g,' ').trim());
-    for(const l of lines){
-      if(l.length<8||l.length>170) continue;
-      const w = /(\d{1,3}(?:,\d{1,2})?)\s*%/.exec(l);
-      const nt = normKeep(l);
-      const looks = /^(?:\d{1,2}[\.\)]|[Α-Ω]\d?[\.\)]|[•▪●\-–])/.test(l) || w;
-      if(!looks) continue;
-      if(!/[Α-Ωα-ωΆ-Ώά-ώ]{6}/.test(l)) continue;
-      if(/^(ΠΙΝΑΚΑΣ|ΣΥΝΟΛΟ|ΑΡΘΡΟ|ΠΑΡΑΡΤΗΜΑ)/.test(nt)) continue;
-      let title = l.replace(/^(?:\d{1,2}[\.\)]\s*|\d{1,2}\s+|[Α-Ω]\d?[\.\)]\s*|[•▪●\-–]\s*)/,'')
-                   .replace(/\s*\d{1,3}(?:,\d{1,2})?\s*%\s*$/,'')
-                   .replace(/[\.\:\s]+$/,'').trim();
-      if(title.length<8||title.length>130) continue;
-      if(out.some(o=>normKeep(o.t).slice(0,24)===normKeep(title).slice(0,24))) continue;
-      out.push({t:title, w: w? grNum(w[1]) : null});
-      if(out.length>=18) break;
+  const lines = body.split('\n').map(x=>x.replace(/\s+/g,' ').trim());
+  for(let i=0;i<lines.length;i++){
+    let l = lines[i];
+    if(RE_KADROW.test(l)) continue;
+    // Οι πίνακες PDF κόβουν τη γραμμή σε 2-4 κομμάτια: «4 Αριθμός Εργαζομένων
+    // (ΕΜΕ» + «Μισθωτής Εργασίας) 10». Ενώνουμε ώσπου να βγει πλήρης γραμμή.
+    if(/^\d{1,2}[\.\)]?\s*$|^\d{1,2}[\.\)]?\s+\D/.test(l) && !RE_SCOREROW.test(l)){
+      for(let k=0;k<4 && lines[i+1]!=null;k++){
+        const nx = lines[i+1];
+        if(/^\d{1,2}[\.\)]?\s+\D/.test(nx) || RE_KADROW.test(nx)) break;
+        if(/^ΠΑΡΑΡΤΗΜΑ|^ΣΤΑΔΙΟ/.test(normKeep(nx))) break;
+        if(nx.length>170) break;
+        l = (l+' '+nx).trim(); i++;
+        if(RE_SCOREROW.test(l)) break;
+      }
     }
+    const m = RE_SCOREROW.exec(l);
+    if(!m) continue;
+    const title = m[2].replace(/[\.\:\s]+$/,'').trim();
+    const w = grNum(m[3]);
+    if(title.length<10 || !/[Α-Ωα-ωΆ-Ώά-ώ]{6}/.test(title)) continue;
+    if(/^[α-ωά-ώ,]/.test(title)) continue;
+    if(!critTitleOk(title)) continue;
+    if(w<=0 || w>1000) continue;
+    const key = normKeep(title).slice(0,30);
+    if(out.some(o=>normKeep(o.t).slice(0,30)===key)) continue;
+    const kind = REQUIRE_LIKE.test(normKeep(title)) ? 'pass' : 'score';
+    out.push({t:title.slice(0,180), w, kind, code:m[1], stage:''});
+    if(out.length>=40) break;
   }
   return out;
+}
+function critsFromZone(raw, zoneTitle){
+  const body = cutAtBoundary(raw);
+  if(CRIT_ZONE_VETO.test(normKeep(zoneTitle||''))) return [];
+  const tbl = critsScoreTable(body);
+  if(!looksLikeCrits(body, zoneTitle)) return tbl;
+  const out=[];
+  const lines = body.split('\n').map(x=>x.replace(/\s+/g,' ').trim());
+  let stage='';
+  for(let i=0;i<lines.length;i++){
+    let l = lines[i];
+    if(RE_KADROW.test(l)) continue;             // γραμμή πίνακα ΚΑΔ, όχι κριτήριο
+    const ns = normKeep(l);
+    const st = /^ΣΤΑΔΙΟ\s+([Α-Ω])\b[\.\s:–-]*(.*)$/.exec(ns);
+    if(st){ stage = 'Στάδιο '+st[1]+(st[2]?' — '+l.replace(/^\S+\s+\S+[\.\s:–-]*/,'').trim():''); continue; }
+    if(l.length<6 || l.length>260) continue;
+    if(CRIT_JUNK.test(ns)) continue;
+    let code='', rest='';
+    let m = RE_CRIT_CODE.exec(l);
+    if(m){ code=m[1].replace(/\s/g,''); rest=m[2]; }
+    else { m = RE_CRIT_YN.exec(normKeep(l));
+           if(m){ code=m[1]; rest=l.slice(l.length-m[2].length); }
+           else { m = RE_CRIT_NUM.exec(l); if(m){ code=m[1]; rest=m[2]; } } }
+    if(!m){
+      // γραμμή πίνακα χωρίς κωδικό, αλλά με βαθμούς/ποσοστό στο τέλος
+      if(!/(\d{1,3}(?:,\d{1,2})?)\s*(?:%|β[αά]θμ|μ[οό]ρι)/i.test(l)) continue;
+      rest = l;
+    }
+    // Οι πίνακες PDF κόβουν τον τίτλο σε 2-3 γραμμές. Τις ενώνουμε όσο
+    // δεν αρχίζει νέα γραμμή κριτηρίου.
+    for(let k=0; k<3; k++){
+      const nx = lines[i+1];
+      if(!nx) break;
+      const bare = rest.replace(new RegExp('(?:[ΝN][ΑA][ΙI]\\s*\\/\\s*[ΟO][ΧX][ΙI]|Προ[ϋυ]π[όο]θεση\\s+Συμμετοχ[ήη]ς|ΔΕΝ\\s+ΑΦΟΡΑ)','gi'),'').trim();
+      if(bare.length>=34) break;
+      if(RE_CRIT_CODE.test(nx) || RE_CRIT_NUM.test(nx) || RE_KADROW.test(nx)) break;
+      if(/^ΣΤΑΔΙΟ|^ΠΑΡΑΡΤΗΜΑ/.test(normKeep(nx))) break;
+      if(nx.length>170) break;
+      rest = (rest+' '+nx).trim(); i++;
+    }
+    const nr = normKeep(rest);
+    let kind = 'score', w = null;
+    if(new RegExp('[ΝN][ΑA][ΙI]\\s*\\/?\\s*[ΟO][ΧX][ΙI]|ΠΡΟΥΠΟΘΕΣΗ ΣΥΜΜΕΤΟΧΗΣ|ΔΕΝ ΑΦΟΡΑ|PASS\/?FAIL').test(nr)) kind='pass';
+    const wm = /(\d{1,3}(?:,\d{1,2})?)\s*(?:%|β[αά]θμο?[ίι]?|μ[οό]ρι[αο]|ΒΑΘΜ)/i.exec(rest);
+    if(wm){ const v=grNum(wm[1]); if(v>0&&v<=1000){ w=v; kind='score'; } }
+    // «Να …», «Διαθέτουν …», «Να μην …» = προϋπόθεση συμμετοχής, δηλαδή
+    // κρίσιμο κριτήριο αποκλεισμού: ένα ΟΧΙ απορρίπτει την αίτηση.
+    if(REQUIRE_LIKE.test(nr) || /;\s*$/.test(rest)) kind='pass';
+    if(w==null && /ΠΡΟΥΠΟΘΕΣ|ΣΤΑΔΙΟ Α/.test(normKeep(stage||''))) kind='pass';
+    let title = rest
+      .replace(new RegExp('^(?:\\s*(?:[ΝN][ΑA][ΙI]\\s*\\/\\s*[ΟO][ΧX][ΙI]|[ΝN][ΑA][ΙI]|[ΟO][ΧX][ΙI]|ΔΕΝ\\s+ΑΦΟΡΑ|PASS\\s*\\/\\s*FAIL)\\s*)+','i'),' ')
+      .replace(/^(?:\s*(?:Προ[ϋυ]π[όο]θεση\s+Συμμετοχ[ήη]ς|Κριτ[ήη]ριο|Βαθμολογο[ύυ]μενο)\s*)+/i,' ')
+      .replace(new RegExp('(?:[ΝN][ΑA][ΙI]\\s*\\/\\s*[ΟO][ΧX][ΙI]|ΔΕΝ\\s+ΑΦΟΡΑ)','gi'),' ')
+      .replace(/\s*\d{1,3}(?:,\d{1,2})?\s*(?:%|β[αά]θμο[ίι]?|μ[οό]ρια)\s*$/i,'')
+      .replace(/\s*\d{1,3}\s*$/,'')
+      .replace(/\s{2,}/g,' ').replace(/^[\s:·\-–]+|[\.\:\s·]+$/g,'').trim();
+    if(title.length<12 || title.length>200) continue;
+    if(!/[Α-Ωα-ωΆ-Ώά-ώ]{6}/.test(title)) continue;
+    if(/^[α-ωά-ώ,·\.\)]/.test(title)) continue;           // κομμένο κομμάτι πρότασης
+    if(/[,·]$/.test(title)) continue;                     // μισή πρόταση
+    if(/^(Η ελ[άα]χιστη|Το κριτ[ήη]ριο|Σημει[ώω]νεται|Επισημα[ίι]νεται|Διευκριν[ίι]ζεται|Σε περ[ίι]πτωση|Ο παραπ[άα]νω|Η παραπ[άα]νω|Τα παραπ[άα]νω|Οι παραπ[άα]νω)/.test(title)) continue;
+    if(/^(ΣΥΝΟΛΟ|ΜΕΓΙΣΤΗ|ΕΛΑΧΙΣΤΗ|ΒΑΘΜΟΛΟΓΙΑ|ΚΩΔΙΚΟΣ|ΠΕΡΙΓΡΑΦΗ)/.test(normKeep(title))) continue;
+    if(!critTitleOk(title)) continue;
+    /* Χωρίς ρητό βαθμό δεν υπάρχει βαθμολογούμενο κριτήριο. Ο αριθμός στην
+       αρχή της γραμμής είναι αρίθμηση πίνακα. Αν η γραμμή δεν μοιάζει ούτε
+       με υποχρέωση, δεν είναι κριτήριο — είναι περιεχόμενα ή σημείωση. */
+    if(kind==='score' && w==null) continue;
+    if(w===0) continue;
+    const key = normKeep(title).slice(0,30);
+    if(out.some(o=>normKeep(o.t).slice(0,30)===key)) continue;
+    out.push({t:title.slice(0,180), w, kind, code, stage});
+    if(out.length>=40) break;
+  }
+  return out.length >= tbl.length ? out : tbl;
+}
+/** Μια πρόσκληση έχει ΔΥΟ ξεχωριστούς πίνακες και χρειαζόμαστε και τους
+    δύο: τις τυπικές προϋποθέσεις (ένα «ΟΧΙ» απορρίπτει) και τα
+    βαθμολογούμενα κριτήρια (εκεί κερδίζονται μόρια). Ζουν σε διαφορετικά
+    παραρτήματα, οπότε παίρνουμε το καλύτερο εύρημα κάθε είδους. */
+function extractCrits(R,N,secs){
+  const pools = [];
+  const add = r => { if(r && r.length) pools.push(r); };
+
+  for(const z of secZones(R,secs,CRIT_KEYS,40000)) add(critsFromZone(z.body, z.title));
+  for(const z of secZones(R,secs,['ΠΑΡΑΡΤΗΜΑ III','ΠΑΡΑΡΤΗΜΑ ΙΙΙ','ΠΑΡΑΡΤΗΜΑ IV',
+                                  'ΠΑΡΑΡΤΗΜΑ ΙV','ΠΑΡΑΡΤΗΜΑ VIII','ΠΑΡΑΡΤΗΜΑ VII'],40000))
+    add(critsFromZone(z.body, z.title));
+  /* Ο πίνακας «ΣΤΑΔΙΟ Α — ΤΥΠΙΚΕΣ ΠΡΟΫΠΟΘΕΣΕΙΣ» συχνά ΔΕΝ γίνεται ξεχωριστή
+     ενότητα (ο τίτλος του είναι γραμμή πίνακα). Σαρώνουμε πάντα γύρω από
+     κάθε εμφάνιση της φράσης, όχι μόνο όταν αποτύχουν οι ενότητες. */
+  for(const k of ['ΚΡΙΤΗΡΙΑ ΑΞΙΟΛΟΓΗΣΗΣ','ΠΡΟΥΠΟΘΕΣΕΙΣ ΣΥΜΜΕΤΟΧΗΣ','ΚΡΙΤΗΡΙΑ ΕΠΙΛΟΓΗΣ',
+                  'ΒΑΘΜΟΛΟΓΟΥΜΕΝΑ ΚΡΙΤΗΡΙΑ','ΚΡΙΤΗΡΙΑ ΒΑΘΜΟΛΟΓΗΣΗΣ']){
+    let i=-1, n=0;
+    while((i=N.indexOf(k,i+1))>=0 && n++<8)
+      add(critsFromZone(R.slice(i+k.length, i+k.length+30000), k));
+  }
+  const pick = kind => {
+    let best = [], bs = -1;
+    for(const r of pools){
+      const rows = r.filter(x=>x.kind===kind);
+      // ποιότητα: πλήθος + μπόνους για κωδικό κριτηρίου και ρητό βάρος
+      const sc = rows.length + rows.filter(x=>x.code).length
+                             + (kind==='score' ? rows.filter(x=>x.w!=null).length*2 : 0);
+      if(rows.length && sc > bs){ bs = sc; best = rows; }
+    }
+    return best;
+  };
+  const out = pick('pass').concat(pick('score'));
+  const seen = new Set();
+  return out.filter(x=>{
+    const k = normKeep(x.t).slice(0,30);
+    if(seen.has(k)) return false;
+    seen.add(k); return true;
+  }).slice(0,60);
 }
 
 /* — δικαιολογητικά — */
@@ -1993,6 +2474,22 @@ function coreRules(){
   const c=S.call, co=S.co, out=[];
   const add=(t,st,msg,fix)=>out.push({t,st,msg,fix});
 
+  // 0. Οι τυπικές προϋποθέσεις της πρόσκλησης, όπως τις απάντησε ο χρήστης.
+  //    Ένα «Όχι» σημαίνει απόρριψη — γι' αυτό προηγείται όλων.
+  const crit=(c.crits||[]).map((x,i)=>({x,i})).filter(o=>o.x.kind==='pass');
+  if(crit.length){
+    const no  = crit.filter(o=>(S.critAns[o.i]||{}).ok==='n');
+    const open= crit.filter(o=>!(S.critAns[o.i]||{}).ok);
+    if(no.length) add('Τυπικές προϋποθέσεις','bad',
+      `${no.length} κρίσιμ${no.length===1?'ο κριτήριο':'α κριτήρια'} με «Όχι»: ${no.map(o=>o.x.code||'—').join(', ')}.`,
+      'Η αίτηση απορρίπτεται αν δεν αρθεί. Δες τα πεδία «Τι ζητά αυτή η πρόσκληση».');
+    else if(open.length) add('Τυπικές προϋποθέσεις','warn',
+      `${open.length} από ${crit.length} δεν έχ${open.length===1?'ει':'ουν'} απαντηθεί.`,
+      'Απάντησέ τα στα πεδία «Τι ζητά αυτή η πρόσκληση» — ένα «Όχι» μηδενίζει τον φάκελο.');
+    else add('Τυπικές προϋποθέσεις','ok',
+      `Και τα ${crit.length} κρίσιμα κριτήρια της πρόσκλησης καλύπτονται.`);
+  }
+
   // 1. Προθεσμία
   if(c.dateTo){
     const d=Math.ceil((new Date(c.dateTo+'T23:59:59')-new Date())/864e5);
@@ -2105,21 +2602,109 @@ function renderElig(){
     </div>`).join('');
   renderScore();
 }
-function renderScoreAndAdvice(){ renderScore(); renderAdvisor(); }
-function renderScore(){
+function renderScoreAndAdvice(){ renderCallFields(); renderScore(); renderAdvisor(); }
+
+/* ── Δυναμικά πεδία της συγκεκριμένης πρόσκλησης ──────────────────────────
+   Κάθε πρόσκληση ζητά άλλα πράγματα. Αντί για σταθερή φόρμα, φτιάχνουμε τα
+   πεδία από τα κριτήρια που διαβάστηκαν: οι τυπικές προϋποθέσεις γίνονται
+   ΝΑΙ/ΟΧΙ (ένα ΟΧΙ απορρίπτει), τα βαθμολογούμενα παίρνουν εκτίμηση και
+   τεκμηρίωση. Ο μελετητής βλέπει αμέσως πού κινδυνεύει και πού κερδίζει. */
+function critAns(i){ return S.critAns[i] || {}; }
+function renderCallFields(){
+  const box=$('#reqFields'), kp=$('#reqKpis');
+  if(!box) return;
+  const cr=(S.call.crits||[]);
+  if(!cr.length){
+    if(kp) kp.innerHTML='';
+    box.innerHTML = S.raw
+      ? `<div class="note warn"><b>Η πρόσκληση δεν περιέχει αναγνωρίσιμο πίνακα κριτηρίων.</b>
+          Αυτό είναι συνηθισμένο στις προσκλήσεις προς δημόσιους φορείς. Πρόσθεσε κριτήρια
+          χειροκίνητα στο βήμα <b>2. Ανάλυση</b> και θα εμφανιστούν εδώ ως πεδία.</div>`
+      : `<div class="note warn"><b>Δεν έχει αναλυθεί πρόσκληση.</b>
+          Διάλεξε πρόσκληση από τη <b>Βιβλιοθήκη</b> και πάτησε «Άμεση ανάλυση».</div>`;
+    return;
+  }
+  const crit = cr.map((x,i)=>({x,i})).filter(o=>o.x.kind==='pass');
+  const scor = cr.map((x,i)=>({x,i})).filter(o=>o.x.kind!=='pass')
+                 .sort((a,b)=>(+b.x.w||0)-(+a.x.w||0));
+  const no   = crit.filter(o=>critAns(o.i).ok==='n').length;
+  const open = crit.filter(o=>!critAns(o.i).ok).length;
+  const wTot = scor.reduce((a,o)=>a+(+o.x.w||0),0);
+  const wGot = scor.reduce((a,o)=>a+(+o.x.w||0)*((S.scores[o.i]==null?60:+S.scores[o.i])/100),0);
+
+  if(kp) kp.innerHTML = [
+    ['Κρίσιμες προϋποθέσεις', crit.length, crit.length?'από την πρόσκληση':'δεν εντοπίστηκαν', ''],
+    ['Αναπάντητες', open, open?'χρειάζονται απάντηση':'όλες απαντημένες', open?'warn':'ok'],
+    ['Αποκλεισμοί', no, no?'ΟΧΙ σε κρίσιμο κριτήριο':'κανένας', no?'bad':'ok'],
+    ['Βαθμοί που παίζονται', wTot?NF2.format(wGot)+' / '+NF2.format(wTot):'—',
+      wTot?'με βάση την εκτίμησή σου':'χωρίς βαθμολόγηση', '']
+  ].map(([l,v,sub,c])=>`<div class="kpi ${c}"><div class="l">${l}</div>
+      <div class="v">${esc(String(v))}</div><div class="s">${sub}</div></div>`).join('');
+
+  const yn = (i)=>{
+    const a=critAns(i).ok;
+    return `<div class="rq-yn">
+      ${[['y','✔ Ναι'],['n','✘ Όχι'],['na','— Δεν αφορά']].map(([v,l])=>
+        `<button data-cq="${i}" data-v="${v}" class="${a===v?'on':''}">${l}</button>`).join('')}
+    </div>`;
+  };
+  let html='';
+  if(crit.length){
+    html += `<h3 style="font-size:13.5px;margin:4px 0 9px">🚦 Κρίσιμες προϋποθέσεις — ένα «Όχι» απορρίπτει την αίτηση</h3>`;
+    html += crit.map(({x,i})=>{
+      const a=critAns(i);
+      return `<div class="rq crit ${a.ok&&a.ok!=='n'?'done':''}">
+        ${x.stage?`<div class="stage">${esc(x.stage)}</div>`:''}
+        <div class="rq-h">
+          ${x.code?`<span class="rq-c">${esc(x.code)}</span>`:''}
+          <span class="t">${esc(x.t)}</span>
+          <span class="tag bad">ΚΡΙΣΙΜΟ</span>
+        </div>
+        ${yn(i)}
+        <textarea data-cn="${i}" placeholder="Πώς τεκμηριώνεται· ποιο δικαιολογητικό του φακέλου το αποδεικνύει">${esc(a.note||'')}</textarea>
+      </div>`;
+    }).join('');
+  }
+  if(scor.length){
+    html += `<h3 style="font-size:13.5px;margin:16px 0 9px">🏅 Βαθμολογούμενα — εδώ κερδίζονται μόρια</h3>`;
+    html += scor.map(({x,i})=>{
+      const a=critAns(i), v=S.scores[i]==null?60:+S.scores[i];
+      return `<div class="rq sc ${a.note?'done':''}">
+        <div class="rq-h">
+          ${x.code?`<span class="rq-c">${esc(x.code)}</span>`:''}
+          <span class="t">${esc(x.t)}</span>
+          <span class="tag acc">${x.w!=null?'ΒΑΘΜΟΙ '+NF2.format(x.w):'ΒΑΘΜΟΛΟΓΕΙΤΑΙ'}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="range" min="0" max="100" step="5" value="${v}" data-score="${i}" style="flex:1">
+          <b style="min-width:60px;text-align:right;font-size:12px">${v}% κάλυψη</b>
+        </div>
+        <textraw></textraw>
+        <textarea data-cn="${i}" placeholder="Τι θα γράψεις για να πάρεις τα μόρια — συγκεκριμένα νούμερα, ονόματα, ημερομηνίες">${esc(a.note||'')}</textarea>
+      </div>`;
+    }).join('');
+  }
+  box.innerHTML = html.replace(/<textraw><\/textraw>/g,'');
+}
+function scoredCrits(){
   const cr=S.call.crits||[];
-  if(!cr.length){ $('#scoreBox').innerHTML='<p class="hint">Δεν υπάρχουν κριτήρια. Πρόσθεσέ τα στο βήμα 2.</p>'; return; }
+  const sc=cr.map((x,i)=>Object.assign({},x,{_i:i})).filter(x=>x.kind!=='pass');
+  return sc.length? sc : cr.map((x,i)=>Object.assign({},x,{_i:i}));
+}
+function renderScore(){
+  const cr=scoredCrits();
+  if(!cr.length){ $('#scoreBox').innerHTML='<p class="hint">Δεν εντοπίστηκαν βαθμολογούμενα κριτήρια. Αν η πρόσκληση βαθμολογεί, πρόσθεσέ τα στο βήμα 2.</p>'; return; }
   const wTot = cr.reduce((s,x)=>s+(+x.w||0),0);
   const eq = wTot<=0;
   let acc=0, wsum=0;
   const rows = cr.map((x,i)=>{
     const w = eq ? 100/cr.length : (+x.w||0);
-    const v = S.scores[i]==null?60:+S.scores[i];
+    const v = S.scores[x._i]==null?60:+S.scores[x._i];
     acc += w*v/100; wsum += w;
     return `<div class="find">
       <div class="find-h"><span class="t">${esc(x.t)}</span><span class="tag acc">βάρος ${pct(w)}</span></div>
       <div style="display:flex;align-items:center;gap:10px">
-        <input type="range" min="0" max="100" step="5" value="${v}" data-score="${i}" style="flex:1">
+        <input type="range" min="0" max="100" step="5" value="${v}" data-score="${x._i}" style="flex:1">
         <b style="min-width:46px;text-align:right">${v}/100</b>
       </div></div>`;
   }).join('');
@@ -2589,18 +3174,18 @@ function costOf(rx){
 }
 /** Ανά κριτήριο: πόσες μονάδες παίζονται και τι ακριβώς να κάνεις. */
 function advisor(){
-  const cr=S.call.crits||[];
+  const cr=scoredCrits();
   if(!cr.length) return [];
   const wTot=cr.reduce((a,x)=>a+(+x.w||0),0);
   const eq = wTot<=0;
   return cr.map((x,i)=>{
     const w = eq? 100/cr.length : (+x.w||0);
-    const sc = S.scores[i]==null?60:+S.scores[i];
+    const sc = S.scores[x._i]==null?60:+S.scores[x._i];
     const n = normKeep(x.t);
     const hit = ADVICE.filter(a=>a.rx.test(n));
     const tips = hit.flatMap(a=>a.tips);
     const flags = hit.map(a=>a.flag&&a.flag()).filter(Boolean);
-    return { i, t:x.t, w, sc, gain: w*(100-sc)/100,
+    return { i:x._i, t:x.t, w, sc, gain: w*(100-sc)/100,
              tips: tips.length? tips : [
                'Γράψε τεκμηρίωση ειδικά για αυτό το κριτήριο — οι αξιολογητές βαθμολογούν ό,τι διαβάζουν, όχι ό,τι εννοείται.',
                'Παρέπεμψε σε συγκεκριμένο δικαιολογητικό του φακέλου που το αποδεικνύει.'],
@@ -2951,7 +3536,7 @@ async function secSave(){
     created:S.sectionCreated||new Date().toISOString(),
     updated:new Date().toISOString(),
     files:S.files||[],
-    state:{ raw:S.raw, call:S.call, co:S.co, budget:S.budget, scores:S.scores,
+    state:{ raw:S.raw, call:S.call, co:S.co, budget:S.budget, scores:S.scores, critAns:S.critAns,
             goals:S.goals, docsDone:S.docsDone, docsExtra:S.docsExtra,
             parts:S.parts, unlocked:S.unlocked }
   };
@@ -2963,11 +3548,11 @@ async function secCreate(name, note){
   const id=newId();
   S.sectionId=id; S.sectionName=name||'Νέα ενότητα'; S.sectionNote=note||'';
   S.sectionCreated=new Date().toISOString();
-  S.files=[]; S.raw=''; S.unlocked=false;
+  S.files=[]; S.raw=''; S.unlocked=false; S.titleHint=''; S.dateHint='';
   S.call={title:'',code:'',authority:'',program:'',fund:'',dateFrom:'',dateTo:'',
           totalBudget:'',minBudget:'',maxBudget:'',intensity:'',regime:'',duration:'',
           system:'',kad:[],costs:[],crits:[],docs:[],secs:[],reqs:{},areas:[],regionRates:{}};
-  S.budget={}; S.scores={}; S.docsDone={}; S.docsExtra=[];
+  S.budget={}; S.scores={}; S.docsDone={}; S.docsExtra=[]; S.critAns={};
   LIB.activeId=id;
   await idbPut('meta',{k:'active',v:id});
   await secSave();
@@ -2980,6 +3565,7 @@ async function secOpen(id){
   S.sectionCreated=rec.created; S.files=rec.files||[];
   const st=rec.state||{};
   S.raw=st.raw||''; S.budget=st.budget||{}; S.scores=st.scores||{};
+  S.critAns=st.critAns||{};
   S.goals=st.goals||[]; S.docsDone=st.docsDone||{}; S.docsExtra=st.docsExtra||[];
   S.parts=st.parts||S.parts; S.unlocked=!!st.unlocked;
   S.co=Object.assign({},S.co,st.co||{});
@@ -3088,13 +3674,49 @@ function renderFeed(){
         ${(i.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}
       </div>
       <div class="acts">
-        <a class="btn sm gh" href="${esc(i.url)}" target="_blank" rel="noopener">↗ Άνοιγμα στη Διαύγεια</a>
+        ${i.hasText
+          ? `<button class="btn sm pri" data-fgo="${esc(i.id)}">⚡ Άμεση ανάλυση</button>`
+          : `<button class="btn sm pri" data-fadd="${esc(i.id)}">＋ Νέα ενότητα από αυτή</button>`}
+        <a class="btn sm gh" href="${esc(i.url)}" target="_blank" rel="noopener">↗ Διαύγεια</a>
         ${i.doc?`<a class="btn sm gh" href="${esc(i.doc)}" target="_blank" rel="noopener">⬇ Έγγραφο</a>`:''}
-        <button class="btn sm pri" data-fadd="${esc(i.id)}">＋ Νέα ενότητα από αυτή</button>
+        ${i.hasText?`<button class="btn sm gh" data-fadd="${esc(i.id)}">＋ Κενή ενότητα</button>`:''}
       </div>
+      ${i.hasText?'<div class="rdy">📄 Το κείμενο της πρόσκλησης έχει κατέβει — η ανάλυση γίνεται με ένα κλικ</div>':''}
     </div>`).join('')
     : '<p class="hint">Καμία εγγραφή με αυτή την ετικέτα.</p>';
 }
+/* Παίρνει το κείμενο της πρόσκλησης που κατέβασε ο ημερήσιος συλλέκτης,
+   φτιάχνει ενότητα και τρέχει αμέσως την ανάλυση. Ο χρήστης δεν ψάχνει,
+   δεν κατεβάζει και δεν ανεβάζει τίποτα. */
+async function feedAnalyze(it){
+  const ada = it.id.startsWith('dv:') ? it.id.slice(3) : '';
+  if(!ada) throw new Error('άγνωστος ΑΔΑ');
+  const r = await fetch('calls/'+encodeURIComponent(ada)+'.json', {cache:'default'});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const d = await r.json();
+  if(!d.text || d.text.length < 400) throw new Error('κενό κείμενο');
+
+  await secCreate(it.title.slice(0,70), it.url);
+  S.titleHint = it.title || '';
+  S.dateHint  = it.date || '';
+  S.files.push({ name:(it.title.slice(0,60)||'Πρόσκληση')+'.pdf',
+                 size:0, added:new Date().toISOString(),
+                 kind:'Πρόσκληση', chars:d.text.length, text:d.text });
+  S.files.push({ name:'Στοιχεία ανάρτησης.txt', size:0, added:new Date().toISOString(),
+                 kind:'Άλλο', chars:0,
+                 text:`${it.title}\n\nΦορέας: ${it.org||'—'}\nΗμερομηνία: ${it.date||'—'}\n`+
+                      `ΑΔΑ: ${ada}\nΔιαύγεια: ${it.url}\nΈγγραφο: ${it.doc||'—'}\n`+
+                      `Σελίδες: ${d.pages||'—'}\n`});
+  await secSave();
+  renderLib(); renderFiles();
+  await runAnalyze(mergedText(), S.sectionName);
+  const nCrit=(S.call.crits||[]).filter(x=>x.kind==='pass').length;
+  const nSc  =(S.call.crits||[]).filter(x=>x.kind!=='pass').length;
+  go('p4');
+  toast(`Αναλύθηκε: ${d.pages||'?'} σελίδες · ${nCrit} κρίσιμες προϋποθέσεις, `+
+        `${nSc} βαθμολογούμενα κριτήρια, ${(S.call.kad||[]).length} ΚΑΔ`, 7000);
+}
+
 function renderFeedSources(){
   const el=$('#feedSources'); if(!el) return;
   const f=LIB.feed||{};
@@ -3153,10 +3775,15 @@ function renderMatch(){
 const PANES=['pn','p0','p1','p2','p3','p4','p5','p6','p7'];
 /** Η βιβλιοθήκη και ο γρήγορος έλεγχος είναι πάντα ανοιχτά· τα υπόλοιπα
     ανοίγουν αφού ο χρήστης περάσει από το πόρισμα του γρήγορου ελέγχου. */
-function locked(id){ return id!=='pn' && id!=='p0' && id!=='p1' && !S.unlocked; }
+function locked(id){
+  if(id==='pn'||id==='p0'||id==='p1') return false;
+  if((id==='p2'||id==='p4') && S.raw) return false;
+  return !S.unlocked;
+}
 function go(id){
   if(locked(id)){
-    toast(S.raw ? 'Ολοκλήρωσε πρώτα τον γρήγορο έλεγχο' : 'Δώσε πρώτα την πρόσκληση στο βήμα 1', 3000);
+    toast(S.raw ? 'Ολοκλήρωσε πρώτα τον γρήγορο έλεγχο (βήμα 1)'
+                : 'Διάλεξε πρώτα πρόσκληση από τη Βιβλιοθήκη', 3000);
     const box=$('#qResult'); if(box) box.scrollIntoView({behavior:'smooth',block:'center'});
     return;
   }
@@ -3168,7 +3795,7 @@ function go(id){
   if(id==='p1') renderQuick();
   if(id==='p2') renderAnalysis();
   if(id==='p3') renderCompany();
-  if(id==='p4'){ renderElig(); renderAdvisor(); }
+  if(id==='p4'){ renderElig(); renderCallFields(); renderAdvisor(); }
   if(id==='p5') renderBudget();
   if(id==='p6'){ renderDocOpts(); renderForms(); if($('#docPrev').innerHTML.indexOf('Πάτησε')>-1) genDoc(); }
   if(id==='p7') renderDocs();
@@ -3217,12 +3844,27 @@ async function runAnalyze(text, name){
 }
 /** Προσθήκη ενός ή περισσότερων αρχείων στην ενεργή ενότητα. */
 async function addFiles(list){
-  const files=[...list];
+  let files=[...list];
   if(!files.length) return;
   if(!S.sectionId) await secCreate('Νέα ενότητα');
   const info=$('#fileInfo');
   info.style.display='';
   let ok=0, fail=[];
+
+  // Τα .zip ξετυλίγονται πρώτα: μέσα τους είναι η πρόσκληση και τα παραρτήματα.
+  const zips = files.filter(f=>/\.zip$/i.test(f.name));
+  if(zips.length){
+    info.innerHTML = `<div class="note"><b>Άνοιγμα ${zips.length} συμπιεσμένων αρχείων…</b></div>`;
+    const rest = files.filter(f=>!/\.zip$/i.test(f.name));
+    for(const z of zips){
+      try{
+        const inner = await readZip(z);
+        if(!inner.length) fail.push(z.name+' — δεν περιέχει αναγνώσιμα έγγραφα');
+        rest.push(...inner);
+      }catch(e){ fail.push(z.name+' — '+(e.message||e)); }
+    }
+    files = rest;
+  }
   for(let i=0;i<files.length;i++){
     const f=files[i];
     info.innerHTML = `<div class="note"><b>Ανάγνωση ${i+1}/${files.length}</b>${esc(f.name)}…</div>`;
@@ -3388,7 +4030,7 @@ function bind(){
   $('#btnMatch').addEventListener('click', renderMatch);
   $('#btnExportSec').addEventListener('click', ()=>{
     const rec={id:S.sectionId,name:S.sectionName,note:S.sectionNote,created:S.sectionCreated,
-      files:S.files, state:{raw:S.raw,call:S.call,co:S.co,budget:S.budget,scores:S.scores,
+      files:S.files, state:{raw:S.raw,call:S.call,co:S.co,budget:S.budget,scores:S.scores,critAns:S.critAns,
       goals:S.goals,docsDone:S.docsDone,docsExtra:S.docsExtra,parts:S.parts,unlocked:S.unlocked}};
     dlBlob(`espa-${(S.sectionName||'ενότητα').replace(/[^\wΑ-Ωα-ω]+/g,'-').slice(0,40)}.json`,
            new Blob([JSON.stringify(rec)],{type:'application/json'}));
@@ -3429,6 +4071,18 @@ function bind(){
     }
     const ft=e.target.closest('[data-ftag]');
     if(ft){ LIB.feedTag=ft.dataset.ftag; renderFeed(); return; }
+    const fg=e.target.closest('[data-fgo]');
+    if(fg){
+      const it=((LIB.feed||{}).items||[]).find(x=>x.id===fg.dataset.fgo); if(!it) return;
+      fg.disabled=true; const lbl=fg.textContent; fg.textContent='⏳ Κατέβασμα…';
+      try{
+        await feedAnalyze(it);
+      }catch(err){
+        toast('Δεν κατέβηκε το κείμενο: '+(err.message||err), 6000);
+        fg.disabled=false; fg.textContent=lbl;
+      }
+      return;
+    }
     const fa=e.target.closest('[data-fadd]');
     if(fa){
       const it=((LIB.feed||{}).items||[]).find(x=>x.id===fa.dataset.fadd); if(!it) return;
@@ -3455,6 +4109,10 @@ function bind(){
     if(c){ catFilter=c.dataset.cat; renderHome(); return; }
     const pf=e.target.closest('[data-progfeed]');
     if(pf){ showProgFeed(pf.dataset.progfeed); return; }
+  });
+  applyTheme(themeNow()==='dark'?'dark':'light');
+  $('#btnTheme').addEventListener('click', ()=>{
+    applyTheme(themeNow()==='dark' ? 'light' : 'dark');
   });
   $('#btnLogout').addEventListener('click', ()=>{
     if(confirm('Αποσύνδεση από αυτή τη συσκευή;')) gateLogout();
@@ -3537,9 +4195,31 @@ function bind(){
     save(); renderCompany();
   });
 
-  /* — βήμα 4: αυτοαξιολόγηση — */
+  /* — βήμα 4: δυναμικά πεδία & αυτοαξιολόγηση — */
   $('#p4').addEventListener('input', e=>{
-    if(e.target.dataset.score!=null){ S.scores[+e.target.dataset.score]=+e.target.value; save(); renderScore(); }
+    const t=e.target;
+    if(t.dataset.score!=null){
+      S.scores[+t.dataset.score]=+t.value; save();
+      // Ενημερώνουμε μόνο τον δείκτη και την ετικέτα: επανασχεδίαση εδώ θα
+      // έκοβε τη λαβή του δρομέα κάτω από το δάχτυλο του χρήστη.
+      const b=t.parentElement.querySelector('b'); if(b) b.textContent=t.value+'% κάλυψη';
+      clearTimeout(S._scTmr);
+      S._scTmr=setTimeout(()=>{ renderScore(); renderAdvisor(); renderCallFields(); }, 450);
+      return;
+    }
+    if(t.dataset.cn!=null){
+      const i=+t.dataset.cn;
+      S.critAns[i]=Object.assign({}, S.critAns[i], {note:t.value});
+      save();
+    }
+  });
+  $('#p4').addEventListener('click', e=>{
+    const q=e.target.closest('[data-cq]');
+    if(!q) return;
+    const i=+q.dataset.cq, v=q.dataset.v;
+    const cur=(S.critAns[i]||{}).ok;
+    S.critAns[i]=Object.assign({}, S.critAns[i], {ok: cur===v? '' : v});
+    save(); renderCallFields(); renderElig();
   });
 
   /* — βήμα 5: προϋπολογισμός — */

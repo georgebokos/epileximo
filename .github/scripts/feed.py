@@ -21,6 +21,10 @@ from xml.etree import ElementTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT  = os.path.normpath(os.path.join(HERE, '..', '..', 'feed.json'))
 PROGRAMS = os.path.normpath(os.path.join(HERE, '..', '..', 'programs.json'))
+DOCS = os.path.normpath(os.path.join(HERE, '..', '..', 'calls'))
+DOC_MAX   = int(os.environ.get('FEED_DOCS', '30'))    # πόσα έγγραφα κρατάμε φρέσκα
+DOC_KEEP  = 120                                       # ημέρες πριν σβηστούν
+TEXT_CAP  = 900_000                                   # χαρακτήρες ανά έγγραφο
 UA   = 'epileximo-feed/1.0 (+https://epileximo.gr)'
 DAYS = int(os.environ.get('FEED_DAYS', '21'))     # πόσο πίσω κοιτάμε κάθε μέρα
 KEEP = 500                                        # πόσα κρατάμε συνολικά
@@ -223,6 +227,69 @@ def check_links():
     log(f'✓ σύνδεσμοι καταλόγου: {ok}/{len(out)} απαντούν')
     return out
 
+def fetch_docs(items):
+    """Κατεβάζει το PDF κάθε πρόσκλησης από τη Διαύγεια και αποθηκεύει το
+       κείμενό του. Έτσι ο χρήστης πατάει «Ανάλυση» και η πρόσκληση είναι ήδη
+       εκεί — δεν χρειάζεται να ψάξει, να κατεβάσει και να ανεβάσει αρχεία.
+       Μόνο ο διακομιστής μπορεί να το κάνει: ο browser το εμποδίζει το CORS."""
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        log('! pypdf δεν είναι εγκατεστημένο — παράλειψη εγγράφων')
+        return 0
+    os.makedirs(DOCS, exist_ok=True)
+    got = 0
+    for it in items[:DOC_MAX]:
+        ada = it['id'][3:] if it['id'].startswith('dv:') else None
+        if not ada or not it.get('doc'):
+            continue
+        out = os.path.join(DOCS, ada + '.json')
+        if os.path.exists(out):
+            it['hasText'] = True
+            continue
+        try:
+            # Το documentUrl της Διαύγειας έχει ελληνικό ΑΔΑ — χρειάζεται
+            # ποσοστιαία κωδικοποίηση, αλλιώς η urllib σκάει σε ascii
+            u = urllib.parse.urlsplit(it['doc'])
+            url = urllib.parse.urlunsplit((u.scheme, u.netloc,
+                      urllib.parse.quote(u.path), u.query, ''))
+            raw = get(url, timeout=60)
+            if not raw.startswith(b'%PDF'):
+                continue
+            import io as _io
+            rd = PdfReader(_io.BytesIO(raw))
+            txt = '\n'.join((pg.extract_text() or '') for pg in rd.pages)
+            if len(txt.strip()) < 400:          # σαρωμένο PDF: εικόνα, όχι κείμενο
+                continue
+            json.dump({'ada': ada, 'title': it['title'], 'org': it.get('org', ''),
+                       'date': it.get('date', ''), 'url': it['url'],
+                       'pages': len(rd.pages), 'text': txt[:TEXT_CAP]},
+                      open(out, 'w', encoding='utf-8'), ensure_ascii=False)
+            it['hasText'] = True
+            got += 1
+        except Exception as e:
+            log(f'  ! {ada}: {str(e)[:70]}')
+        time.sleep(0.5)
+
+    # Καθάρισμα: ό,τι είναι παλαιότερο από DOC_KEEP ημέρες φεύγει
+    cut = (datetime.date.today() - datetime.timedelta(days=DOC_KEEP)).isoformat()
+    for f in os.listdir(DOCS):
+        if not f.endswith('.json'):
+            continue
+        try:
+            d = json.load(open(os.path.join(DOCS, f), encoding='utf-8'))
+            if (d.get('date') or '9999') < cut:
+                os.remove(os.path.join(DOCS, f))
+        except Exception:
+            pass
+    have = {f[:-5] for f in os.listdir(DOCS) if f.endswith('.json')}
+    for it in items:
+        if it['id'].startswith('dv:') and it['id'][3:] in have:
+            it['hasText'] = True
+    log(f'✓ έγγραφα: {got} νέα, {len(have)} συνολικά')
+    return got
+
+
 def main():
     since = (datetime.date.today() - datetime.timedelta(days=DAYS)).isoformat()
     sources, items = [], {}
@@ -272,6 +339,12 @@ def main():
     out = sorted(merged.values(),
                  key=lambda i: (i.get('date') or '', i.get('firstSeen') or ''),
                  reverse=True)[:KEEP]
+
+    # Τα κείμενα των προσκλήσεων, ώστε η ανάλυση να γίνεται με ένα κλικ
+    if not os.environ.get('FEED_SKIP_DOCS'):
+        fetch_docs(out)
+    else:
+        log('— έγγραφα: παραλείφθηκαν')
     # Σε περιορισμένο δίκτυο ο έλεγχος δίνει ψευδή αρνητικά· παραλείπεται ρητά.
     if os.environ.get('FEED_SKIP_LINKS'):
         links = {}
