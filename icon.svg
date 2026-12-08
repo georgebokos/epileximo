@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Επιλέξιμο">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#003399"/>
+      <stop offset=".6" stop-color="#0b3d68"/>
+      <stop offset="1" stop-color="#14568f"/>
+    </linearGradient>
+    <clipPath id="gr"><rect x="150" y="300" width="96" height="64" rx="5"/></clipPath>
+    <clipPath id="eu"><rect x="266" y="300" width="96" height="64" rx="5"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <rect x="132" y="86" width="248" height="300" rx="22" fill="#ffffff"/>
+  <g fill="#c9d6e4">
+    <rect x="168" y="134" width="176" height="18" rx="9"/>
+    <rect x="168" y="180" width="176" height="18" rx="9"/>
+    <rect x="168" y="226" width="120" height="18" rx="9"/>
+  </g>
+
+  <!-- Ελληνική σημαία πρώτη, ευρωπαϊκή δεύτερη -->
+  <g clip-path="url(#gr)">
+    <rect x="150" y="300" width="96" height="64" fill="#0d5eaf"/>
+    <g fill="#ffffff">
+      <rect x="150" y="307.1" width="96" height="7.1"/>
+      <rect x="150" y="321.3" width="96" height="7.1"/>
+      <rect x="150" y="335.6" width="96" height="7.1"/>
+      <rect x="150" y="349.8" width="96" height="7.1"/>
+    </g>
+    <rect x="150" y="300" width="36" height="36" fill="#0d5eaf"/>
+    <g fill="#ffffff">
+      <rect x="164.6" y="300" width="6.8" height="36"/>
+      <rect x="150" y="314.6" width="36" height="6.8"/>
+    </g>
+  </g>
+  <rect x="150" y="300" width="96" height="64" rx="5" fill="none" stroke="#c9d6e4" stroke-width="2"/>
+
+  <g clip-path="url(#eu)">
+    <rect x="266" y="300" width="96" height="64" fill="#003399"/>
+    <g fill="#ffcc00">
+      <circle cx="314" cy="314.5" r="3.4"/><circle cx="322.5" cy="316.6" r="3.4"/>
+      <circle cx="328.7" cy="322.8" r="3.4"/><circle cx="330.8" cy="331.3" r="3.4"/>
+      <circle cx="328.7" cy="339.8" r="3.4"/><circle cx="322.5" cy="346" r="3.4"/>
+      <circle cx="314" cy="348.1" r="3.4"/><circle cx="305.5" cy="346" r="3.4"/>
+      <circle cx="299.3" cy="339.8" r="3.4"/><circle cx="297.2" cy="331.3" r="3.4"/>
+      <circle cx="299.3" cy="322.8" r="3.4"/><circle cx="305.5" cy="316.6" r="3.4"/>
+    </g>
+  </g>
+  <rect x="266" y="300" width="96" height="64" rx="5" fill="none" stroke="#c9d6e4" stroke-width="2"/>
+
+  <circle cx="364" cy="372" r="74" fill="#ffcc00"/>
+  <path d="M333 372l22 24 46-52" fill="none" stroke="#0b3d68" stroke-width="24"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
