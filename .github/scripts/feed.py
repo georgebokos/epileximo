@@ -190,9 +190,8 @@ def rss(name, url):
 # στο feed.json — δεν ρίχνει το τρέξιμο και φαίνεται στη διεπαφή.
 RSS_SOURCES = [
     ('ΕΣΠΑ',                 'https://www.espa.gr/el/_layouts/15/feed.aspx?xsl=1&web=%2Fel&page=0ac1f1b1-1f5e-4b53-9c53-1a4f4c2b1f3e&wp=00000000-0000-0000-0000-000000000000'),
-    ('Ανταγωνιστικότητα',    'https://antagonistikotita.gr/feed/'),
+    ('Ανταγωνιστικότητα',    'https://www.antagonistikotita.gr/feed/'),
     ('Αγροτική Ανάπτυξη',    'https://www.agrotikianaptixi.gr/el/rss.xml'),
-    ('Ψηφιακός Μετασχηματισμός', 'https://digitaltransformation.gov.gr/feed/'),
 ]
 
 def check_links():
@@ -279,10 +278,16 @@ def main():
         log('— έλεγχος συνδέσμων: παραλείφθηκε')
     else:
         links = check_links()
-        ok = sum(1 for v in links.values() if v == 200)
+        ok   = sum(1 for v in links.values() if v == 200)
+        # Ένα timeout ή κλειστή σύνδεση σημαίνει συνήθως ότι ο ελληνικός φορέας
+        # μπλοκάρει τους runners του GitHub, όχι ότι ο σύνδεσμος είναι σπασμένος.
+        # Σπασμένος είναι μόνο ο αριθμητικός κωδικός σφάλματος.
+        broken = sum(1 for v in links.values() if isinstance(v, int) and v >= 400)
+        quiet  = len(links) - ok - broken
         sources.append({'name': 'Σύνδεσμοι καταλόγου προγραμμάτων',
-                        'ok': bool(links) and ok == len(links),
-                        'note': f'{ok}/{len(links)} απαντούν'})
+                        'ok': broken == 0,
+                        'note': f'{ok} απαντούν, {broken} σπασμένοι'
+                                + (f', {quiet} δεν απάντησαν στον έλεγχο' if quiet else '')})
 
     payload = {'updated': datetime.datetime.now(datetime.timezone.utc)
                             .replace(microsecond=0).isoformat(),
