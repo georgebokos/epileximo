@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-08T09:11:33+00:00",
- "days": 60,
- "count": 96,
+ "updated": "2026-12-08T13:12:33+00:00",
+ "days": 21,
+ "count": 98,
  "sources": [
   {
    "name": "Μητρώο φορέων Διαύγειας",
@@ -11,37 +11,37 @@
   {
    "name": "Διαύγεια: «πρόσκληση υποβολής αιτήσεων στήριξης»",
    "ok": true,
-   "note": "1 σχετικές"
+   "note": "0 σχετικές"
   },
   {
    "name": "Διαύγεια: «υποβολής αιτήσεων στήριξης»",
    "ok": true,
-   "note": "9 σχετικές"
+   "note": "1 σχετικές"
   },
   {
    "name": "Διαύγεια: «αιτήσεων στήριξης»",
    "ok": true,
-   "note": "11 σχετικές"
+   "note": "1 σχετικές"
   },
   {
    "name": "Διαύγεια: «πρόσκληση υποβολής αιτήσεων»",
    "ok": true,
-   "note": "18 σχετικές"
+   "note": "12 σχετικές"
   },
   {
    "name": "Διαύγεια: «πρόσκληση υποβολής προτάσεων»",
    "ok": true,
-   "note": "13 σχετικές"
+   "note": "3 σχετικές"
   },
   {
    "name": "Διαύγεια: «τοπικού προγράμματος LEADER»",
    "ok": true,
-   "note": "7 σχετικές"
+   "note": "1 σχετικές"
   },
   {
    "name": "Διαύγεια: «πρόσκληση LEADER»",
    "ok": true,
-   "note": "1 σχετικές"
+   "note": "0 σχετικές"
   },
   {
    "name": "Διαύγεια: «Στρατηγικού Σχεδίου ΚΑΠ»",
@@ -51,12 +51,12 @@
   {
    "name": "Διαύγεια: «πρόσκληση ενίσχυσης»",
    "ok": true,
-   "note": "1 σχετικές"
+   "note": "0 σχετικές"
   },
   {
    "name": "Διαύγεια: «πρόσκληση χρηματοδότησης»",
    "ok": true,
-   "note": "9 σχετικές"
+   "note": "3 σχετικές"
   },
   {
    "name": "Διαύγεια: «προκήρυξη προγράμματος»",
@@ -71,12 +71,12 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "38 σχετικές"
+   "note": "24 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
    "ok": true,
-   "note": "3 σχετικές"
+   "note": "4 σχετικές"
   },
   {
    "name": "RSS: ΕΣΠΑ",
@@ -96,11 +96,62 @@
   {
    "name": "RSS: Ψηφιακός Μετασχηματισμός",
    "ok": false,
-   "note": "<urlopen error Tunnel connection failed: 502 Bad Gateway>"
+   "note": "<urlopen error [Errno -2] Name or service not known>"
+  },
+  {
+   "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
+   "ok": false,
+   "note": "6/17 απαντούν"
   }
  ],
- "links": {},
+ "links": {
+  "https://antagonistikotita.gr/": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate ",
+  "https://antagonistikotita.gr/category/proskliseis/": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate ",
+  "https://digitaltransformation.gov.gr/": "<urlopen error [Errno -2] Name or service not known>",
+  "https://digitaltransformation.gov.gr/draseis/": "<urlopen error [Errno -2] Name or service not known>",
+  "https://empedu.gov.gr/": 200,
+  "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
+  "https://www.ependyseis.gr/": "<urlopen error timed out>",
+  "https://www.alieia.gr/": 200,
+  "https://www.espa.gr/el/Pages/staticOPList.aspx": "Remote end closed connection without response",
+  "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
+  "https://www.agrotikianaptixi.gr/": 200,
+  "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
+  "https://greece20.gov.gr/": 200,
+  "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
+  "https://www.dypa.gov.gr/": "<urlopen error timed out>",
+  "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
+  "https://www.hdb.gr/": "<urlopen error timed out>"
+ },
  "items": [
+  {
+   "id": "dv:Ψ5ΞΜΗ-ΛΕ4",
+   "title": "Πρόσκληση υποβολής αιτήσεων χρηματοδότησης στη Δράση «Ενδοεπιχειρησιακή κατάρτιση εργαζομένων σε Στρατηγικές Τεχνολογίες STEP και Τομείς Άμυνας & Ασφάλειας (Defence) (Επιχειρήσεις 50-99 απασχολούμενων)» του Προγράμματος «Ανταγωνιστικότητα» ΕΣΠΑ 2021 – 2027 (25ΚΕ)",
+   "org": "ΥΠΟΥΡΓΕΙΟ ΟΙΚΟΝΟΜΙΚΩΝ",
+   "date": "2026-12-08",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%A85%CE%9E%CE%9C%CE%97-%CE%9B%CE%954",
+   "doc": "https://diavgeia.gov.gr/doc/Ψ5ΞΜΗ-ΛΕ4",
+   "tags": [
+    "Απασχόληση",
+    "Επιχειρήσεις"
+   ],
+   "firstSeen": "2026-12-08"
+  },
+  {
+   "id": "dv:9ΕΥ17Λ6-Ζ87",
+   "title": "1η Τροποποίηση της αρ. πρωτ. 305459/1138/9-9-2026 Απόφασης Περιφερειάρχη με θέμα Πρόσκληση για την υποβολή αιτήσεων ενίσχυσης δράσεων για το έργο «ΕΝΙΣΧΥΣΗ ΟΜΑΔΩΝ ΠΑΡΑΓΩΓΩΝ ΣΤΙΣ ΔΙΑΔΙΚΑΣΙΕΣ ΑΝΑΓΝΩΡΙΣΗΣ ΝΕΩΝ ΠΑΡΑΔΟΣΙΑΚΩΝ ΤΟΠΙΚΩΝ ΠΡΟΪΟΝΤΩΝ ΜΕ ΚΑΤΟΧΥΡΩΣΗ ΣΗΜΑΝΣΕΩΝ ΠΟΙΟΤΗΤΑΣ ΠΟΠ/ΠΓΕ/ΕΠΙΠ ΣΤΗΝ ΠΕΡΙΦΕΡΕΙΑ",
+   "org": "ΠΕΡΙΦΕΡΕΙΑ ΔΥΤΙΚΗΣ ΕΛΛΑΔΑΣ",
+   "date": "2026-12-08",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/9%CE%95%CE%A517%CE%9B6-%CE%9687",
+   "doc": "https://diavgeia.gov.gr/doc/9ΕΥ17Λ6-Ζ87",
+   "tags": [
+    "Δημόσιοι φορείς",
+    "Τροποποίηση"
+   ],
+   "firstSeen": "2026-12-08"
+  },
   {
    "id": "dv:ΨΩΒΙ7ΛΞ-ΙΚΟ",
    "title": "3η τροποποίηση Πρόσκλησης υποβολής αιτήσεων χρηματοδότησης για την “Ενίσχυση συνεργασίας μεταξύ επιχειρήσεων και ερευνητικών φορέων στους τομείς προτεραιότητας της Περιφέρειας ”, στο πλαίσιο του Προγράμματος «Νότιο Αιγαίο» 2021-2027",
