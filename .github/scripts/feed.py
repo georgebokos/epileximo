@@ -73,10 +73,69 @@ NEG = re.compile(
     r'μελων|εγγραφη|κληρωσ|μετακινησ|φιλοξεν|σιτισ|ιατρ|φαρμακ|'
     r'διακηρυξ|διαγωνισμ|αναδοχ|μελετητ[ωη]ν μητρω)', re.I)
 
+# ── Είναι όντως ΠΡΟΣΚΛΗΣΗ, ή απόφαση που απλώς την αναφέρει; ───────────
+# Ο τίτλος μιας πρόσκλησης δεν ξεκινά ποτέ με ρήμα διοικητικής πράξης
+# («Λήψη απόφασης…», «Έγκριση όρων προγραμματικής σύμβασης…», «Υποβολή
+# αίτησης στήριξης…»). Οι αποφάσεις των δημοτικών επιτροπών, που είναι
+# και ο κύριος θόρυβος της Διαύγειας, ξεκινούν όλες έτσι.
+PRE_RX = re.compile(r'^(?:'
+    r'(?:η\s+)?(?:υπ.?\s*)?(?:αριθ|αρ)\S{0,3}\s*\S{0,16}\s*(?:αδε|αδσ|αοε)?\s*'
+      r'(?:με\s*)?θεμα\s*[:.]?|'
+    r'\d+\s*/\s*\d{2,4}\s*_?\s*[α-ω]{0,4}\s*[:.]|'
+    r'θεμα\s*[:.]?)\s*', re.I)
+NOISE_START = re.compile(r'^(?:'
+    r'ληψη αποφασ|συζητηση|αποφαση[ςσ]?\s+(?:εγκρισ|για|υποβολ)|'
+    r'υποβολη[ςσ]?\s+(?:αιτησ|προτασ|φακελ|σχετικ)|'
+    r'περι\s+εγκρισ|εγκριση[ςσ]?\b|'
+    r'συσταση|ορισμο[ςσ]|γνωμοδοτηση|αναθεση|δεσμευση|κατανομη|'
+    r'ενταξη|παραταση|δημοσιοποιηση|ανακληση|αποδοχη|ματαιωση|'
+    r'τροποποιηση[ςσ]?\s+(?:συμβασ|της\s+\d|'
+      r'της\s+υπ.{0,3}\s*αριθ\S*\s*\d+\s*/\s*\d+\s*αποφασ)|'
+    r'προσκληση\s+εκδηλωση[ςσ]?\s+ενδιαφεροντο'
+    r')', re.I)
+# Εξαίρεση: «Έγκριση 1ης πρόσκλησης…» μιας ΟΤΔ ΕΙΝΑΙ η έκδοση της πρόσκλησης.
+EGKR_OK = re.compile(r'^εγκριση[ςσ]?\s+(?:της\s+)?(?:\S{1,10}\s+){0,2}προσκλησ', re.I)
+
+def is_call(title):
+    f = strip_acc(title).lower().strip(' :.«»"\'·-–—')
+    f = PRE_RX.sub('', f).strip(' :.«»"\'·-–—')
+    f = re.sub(r'\s+', ' ', f)
+    if not POS.search(f):
+        return False
+    return not (NOISE_START.match(f) and not EGKR_OK.match(f))
+
+# ── Σε ποιον απευθύνεται η πρόσκληση ───────────────────────────────────
+# «biz»: επενδύσεις, επιχειρήσεις, ιδιώτες, άνεργοι — αυτά που αναλαμβάνει
+# ο μελετητής. «pub»: έργα δήμων και φορέων (ΤΠΑ/ΠΠΑ, ύδρευση, πλατείες).
+AUD_PUB = re.compile(
+    r'(\bτπα\b|\bππα\b|τεχνικ[οο] προγραμμα|πραξεις δημοσιου χαρακτηρα|'
+    r'δημοσιου χαρακτηρα|υδρευσ|αποχετευσ|οδικη ασφαλεια|οδοποι|'
+    r'δημοτικου φωτισμου|σχολικ|αθλητισμ|πλατει|αναπλασ|πεζοδρομ|'
+    r'μνημει|αρχαιολογ|αποκατασταση ζημιων|φυσικων καταστροφων|'
+    r'πυροπροστασ|δημοσιου χωρου|εργα υποδομων|αστεγ|'
+    r'διοικητικη υποστηριξη|υποστηριξη φορεων)', re.I)
+AUD_BIZ = re.compile(
+    r'(επιχειρησ|επενδυτικ|επενδυσ|ιδιωτικου χαρακτηρα|\bμμε\b|'
+    r'ανεργ|θεσε(?:ις|ων) εργασιας|απασχοληση|καταρτιση|εργαζομεν|'
+    r'αυτοαπασχολ|νεοφυ|startup|spin-?off|καινοτομ|μεταποιησ|'
+    r'τουρισμ|καταλυμα|αγροτ|γεωργ|κτηνοτροφ|αλιε|υδατοκαλλιεργ|'
+    r'φυσικα προσωπα|εγκατασταση γεωργων|ψηφιακ|'
+    r'κοινωνικη[ςσ]? οικονομια|κ\.?αλ\.?ο\b|ευπαθ)', re.I)
+AUD_STRONG = re.compile(r'(ιδιωτικου χαρακτηρα|επιχειρησ|ανεργ|επενδυτικ|'
+                        r'εργαζομεν|αυτοαπασχολ|νεοφυ|startup|καταρτιση)', re.I)
+
+def audience(title):
+    f = strip_acc(title).lower()
+    b, p = bool(AUD_BIZ.search(f)), bool(AUD_PUB.search(f))
+    if b and p:
+        return 'biz' if AUD_STRONG.search(f) else 'pub'
+    return 'biz' if b else 'pub'
+
 TAGRULES = [
     ('Προδημοσίευση',      r'προδημοσ|επικε[ίι]μεν|προγραμματισμ[όο]ς προσκλ|σχ[έε]διο πρ[όο]σκλησ'),
     ('Τροποποίηση',        r'τροποπο[ίι]ηση|ορθ[ήη] επαν[άα]ληψη|παρ[άα]ταση'),
-    ('Δημόσιοι φορείς',    r'\bΤΠΑ\b|\bΠΠΑ\b|τεχνικ[όο] πρ[όο]γραμμα|δ[ήη]μο[υς]|περιφ[έε]ρεια[ς]? '),
+    ('Δημόσιοι φορείς',    r'\bΤΠΑ\b|\bΠΠΑ\b|τεχνικ[όο] πρ[όο]γραμμα|'
+                           r'πρ[άα]ξεις δημοσ[ίι]ου χαρακτ[ήη]ρα|δ[ήη]μου [Α-Ω]'),
     ('Επιχειρήσεις',       r'επιχειρ[ήη]σ|\bΜΜΕ\b|ιδιωτ|επενδυτικ[όο] σχ[έε]διο'),
     ('LEADER',             r'leader|clld|τοπικ[όο] πρ[όο]γραμμα|οτδ'),
     ('Αγροτικά',           r'αγροτικ|κα[πΠ] 2023|υπομ[έε]τρο|μεταπο[ίι]ηση γεωργικ|αλιε[ίι]α'),
@@ -143,6 +202,8 @@ def diavgeia(subject, extra_tags, since, orgmap):
             continue
         if NEG.search(flat):
             continue
+        if not is_call(subj):
+            continue
         ada = x.get('ada') or ''
         ts  = x.get('issueDate') or x.get('publishTimestamp')
         day = (datetime.datetime.utcfromtimestamp(ts / 1000).strftime('%Y-%m-%d')
@@ -157,6 +218,7 @@ def diavgeia(subject, extra_tags, since, orgmap):
             'url':     'https://diavgeia.gov.gr/decision/view/' + urllib.parse.quote(ada),
             'doc':     x.get('documentUrl') or '',
             'tags':    sorted(set(tags_for(subj) + extra_tags)),
+            'aud':     audience(subj),
         })
     return items
 
@@ -187,7 +249,7 @@ def rss(name, url):
                 'id':     'rss:' + hashlib.sha1(link.encode()).hexdigest()[:16],
                 'title':  title[:300], 'org': name, 'date': day,
                 'source': name, 'url': link, 'doc': '',
-                'tags':   tags_for(title),
+                'tags':   tags_for(title), 'aud': audience(title),
             })
     return items
 
@@ -381,12 +443,18 @@ def fetch_docs(items):
             log(f'  ! {ada}: {str(e)[:70]}')
         time.sleep(0.5)
 
-    # Καθάρισμα: ό,τι είναι παλαιότερο από DOC_KEEP ημέρες φεύγει
+    # Καθάρισμα: ό,τι είναι παλαιότερο από DOC_KEEP ημέρες φεύγει, όπως και
+    # τα κείμενα αναρτήσεων που δεν είναι πια στη λίστα (π.χ. επειδή τα
+    # φίλτρα έκριναν ότι δεν ήταν προσκλήσεις).
     cut = (datetime.date.today() - datetime.timedelta(days=DOC_KEEP)).isoformat()
+    live = {i['id'][3:] for i in items if i['id'].startswith('dv:')}
     for f in os.listdir(DOCS):
         if not f.endswith('.json'):
             continue
         try:
+            if f[:-5] not in live:
+                os.remove(os.path.join(DOCS, f))
+                continue
             d = json.load(open(os.path.join(DOCS, f), encoding='utf-8'))
             if (d.get('date') or '9999') < cut:
                 os.remove(os.path.join(DOCS, f))
@@ -474,6 +542,18 @@ def main():
         v['firstSeen'] = old.get(k, {}).get('firstSeen', today)
     merged = dict(old)
     merged.update(items)
+    # Οι παλιές εγγραφές πέρασαν από παλιότερα, χαλαρότερα φίλτρα: τις
+    # ξαναελέγχουμε, ώστε ο θόρυβος να φεύγει και αναδρομικά.
+    dropped = [k for k, v in merged.items() if not is_call(v.get('title', ''))]
+    for k in dropped:
+        del merged[k]
+    if dropped:
+        log(f'— αφαιρέθηκαν {len(dropped)} παλιές εγγραφές που δεν είναι προσκλήσεις')
+    QTAGS = {'ΕΣΠΑ', 'LEADER', 'Αγροτικά', 'Επιχειρηματικότητα'}
+    for v in merged.values():
+        t = v.get('title', '')
+        v['aud'] = audience(t)
+        v['tags'] = sorted(set(tags_for(t)) | (set(v.get('tags') or []) & QTAGS))
 
     out = sorted(merged.values(),
                  key=lambda i: (i.get('date') or '', i.get('firstSeen') or ''),

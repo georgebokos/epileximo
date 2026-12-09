@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Επιλέξιμο — Σύστημα επιδοτούμενων προγραμμάτων</title>
+<title>epileximo — Σύστημα επιδοτούμενων προγραμμάτων</title>
 <meta name="description" content="Σύστημα επιδοτούμενων προγραμμάτων: ΕΣΠΑ, Αναπτυξιακός Νόμος, LEADER, Ταμείο Ανάκαμψης. Ελέγχει αν η επιχείρηση είναι επιλέξιμη και συντάσσει τον φάκελο της αίτησης στήριξης.">
 <meta name="theme-color" content="#0b3d68">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Επιλέξιμο">
+<meta name="apple-mobile-web-app-title" content="epileximo">
 <style>
 :root{
   --blue:#1a4f7a; --blue2:#2a6ca8; --acc:#1f6fd1; --acc-soft:#eaf2fd;
@@ -20,6 +20,7 @@
   --bad:#a52222; --bad-bg:#fcecec;
   --bg:#f5f7fa; --card:#ffffff; --ink:#1b2733; --ink2:#64748b;
   --line:#e3e9f0; --line2:#f1f5f9;
+  --wide:1560px;
   --hdr1:#15466f; --hdr2:#2a6ca8; --hdr-ink:#ffffff;
   --r:16px; --sh:0 1px 2px rgba(20,40,70,.05),0 8px 24px rgba(20,40,70,.06);
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -75,13 +76,13 @@ header.top::after{
   content:"";position:absolute;inset:auto -40px -70px auto;width:230px;height:230px;
   border-radius:50%;background:rgba(255,204,0,.08);pointer-events:none;
 }
-.brand{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;position:relative}
+.brand{display:flex;align-items:center;gap:12px;max-width:var(--wide);margin:0 auto;position:relative}
 .brand .logo{
   min-width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);
   display:flex;align-items:center;justify-content:center;gap:3px;padding:0 8px;
   font-size:19px;flex:0 0 auto;border:1px solid rgba(255,255,255,.25)
 }
-.brand h1{font-size:19px;margin:0;letter-spacing:1.4px;text-transform:uppercase}
+.brand h1{font-size:21px;margin:0;letter-spacing:.6px;text-transform:none;font-weight:800}
 .brand .sub{font-size:12.5px;opacity:.85;margin-top:2px}
 
 /* ── Βήματα / καρτέλες ──────────────────────────────────── */
@@ -90,7 +91,7 @@ nav.steps{
   position:sticky;top:0;z-index:40;box-shadow:0 1px 0 var(--line);
 }
 .steps-in{
-  max-width:1180px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;
+  max-width:var(--wide);margin:0 auto;display:flex;gap:4px;overflow-x:auto;
   padding:8px 10px;scrollbar-width:none
 }
 .steps-in::-webkit-scrollbar{display:none}
@@ -113,7 +114,7 @@ nav.steps{
 .step.done .num::after{content:"✓"}
 .step.done .num span{display:none}
 
-main{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+main{max-width:var(--wide);margin:0 auto;padding:18px 14px 90px}
 .pane{display:none;animation:fade .18s ease}
 .pane.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -273,7 +274,7 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
   box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center
 }
 .gatebox .em{font-size:34px;line-height:1;display:flex;gap:7px;justify-content:center}
-.gatebox h1{font-size:21px;margin:10px 0 2px;letter-spacing:1.6px;text-transform:uppercase}
+.gatebox h1{font-size:23px;margin:10px 0 2px;letter-spacing:.6px;text-transform:none;font-weight:800}
 .gatebox .sub{font-size:13px;color:var(--ink2);margin-bottom:20px}
 .gatebox input[type=password]{text-align:center;font-size:16px;letter-spacing:.5px;padding:12px}
 .gatebox .btn{width:100%;margin-top:12px;padding:12px}
@@ -433,7 +434,7 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
 .fab .btn{box-shadow:var(--sh)}
 
 footer.foot{
-  max-width:1180px;margin:0 auto;padding:20px 16px 40px;color:var(--ink2);font-size:12px;
+  max-width:var(--wide);margin:0 auto;padding:20px 16px 40px;color:var(--ink2);font-size:12px;
   display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between
 }
 footer.foot .cr{text-align:left;flex:1 1 230px;order:1}
@@ -543,6 +544,15 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 .acempty{padding:10px 11px;color:var(--ink2);font-size:12.5px}
 
 /* ── Κάθετος διαχωριστής σε σειρά κουμπιών ──────────────── */
+ol.how,ul.how{margin:10px 0 0;padding-left:22px;line-height:1.65}
+ol.how li,ul.how li{margin-bottom:9px}
+.stepdoc{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line2);align-items:flex-start}
+.stepdoc:first-child{border-top:0}
+.stepdoc .n{flex:0 0 32px;height:32px;border-radius:9px;background:var(--line2);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.stepdoc b{display:block;margin-bottom:2px}
+.stepdoc span{color:var(--ink2);font-size:13px}
+.stepdoc .go{flex:0 0 auto;align-self:center}
 .vr{width:2px;border-radius:2px;align-self:stretch;min-height:26px;background:color-mix(in srgb,var(--ink2) 45%,transparent);margin:0 7px;flex:0 0 auto}
 
 /* ── Κουμπί-σύνδεσμος (υποσέλιδο) ───────────────────────── */
@@ -581,7 +591,7 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 <div id="gate">
   <div class="gatebox">
     <div class="em">🇬🇷<span>🇪🇺</span></div>
-    <h1>Επιλέξιμο</h1>
+    <h1>epileximo</h1>
     <div class="sub">Σύστημα επιδοτούμενων προγραμμάτων</div>
     <div class="sub" style="margin-bottom:16px">Πρόσβαση συνδρομητών</div>
     <form id="gateForm" autocomplete="on">
@@ -600,7 +610,7 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
   <div class="brand">
     <div class="logo" aria-hidden="true">✔</div>
     <div class="bt">
-      <h1>Επιλέξιμο<span class="flags" role="img"
+      <h1>epileximo<span class="flags" role="img"
         aria-label="Ελλάδα και Ευρωπαϊκή Ένωση"><svg class="fl" viewBox="0 0 27 18" aria-hidden="true" focusable="false"><rect width="27" height="18" fill="#0D5EAF"/><g fill="#fff"><rect x="10" y="2" width="17" height="2"/><rect x="10" y="6" width="17" height="2"/><rect y="10" width="27" height="2"/><rect y="14" width="27" height="2"/><rect x="4" width="2" height="10"/><rect y="4" width="10" height="2"/></g></svg><svg class="fl" viewBox="0 0 27 18" aria-hidden="true" focusable="false"><rect width="27" height="18" fill="#039"/><g fill="#FC0"><polygon points="13.50,2.00 13.72,2.69 14.45,2.69 13.86,3.12 14.09,3.81 13.50,3.38 12.91,3.81 13.14,3.12 12.55,2.69 13.28,2.69"/><polygon points="16.50,2.80 16.72,3.49 17.45,3.49 16.86,3.92 17.09,4.61 16.50,4.19 15.91,4.61 16.14,3.92 15.55,3.49 16.28,3.49"/><polygon points="18.70,5.00 18.92,5.69 19.65,5.69 19.06,6.12 19.28,6.81 18.70,6.38 18.11,6.81 18.33,6.12 17.75,5.69 18.47,5.69"/><polygon points="19.50,8.00 19.72,8.69 20.45,8.69 19.86,9.12 20.09,9.81 19.50,9.38 18.91,9.81 19.14,9.12 18.55,8.69 19.28,8.69"/><polygon points="18.70,11.00 18.92,11.69 19.65,11.69 19.06,12.12 19.28,12.81 18.70,12.38 18.11,12.81 18.33,12.12 17.75,11.69 18.47,11.69"/><polygon points="16.50,13.20 16.72,13.89 17.45,13.89 16.86,14.31 17.09,15.01 16.50,14.58 15.91,15.01 16.14,14.31 15.55,13.89 16.28,13.89"/><polygon points="13.50,14.00 13.72,14.69 14.45,14.69 13.86,15.12 14.09,15.81 13.50,15.38 12.91,15.81 13.14,15.12 12.55,14.69 13.28,14.69"/><polygon points="10.50,13.20 10.72,13.89 11.45,13.89 10.86,14.31 11.09,15.01 10.50,14.58 9.91,15.01 10.14,14.31 9.55,13.89 10.28,13.89"/><polygon points="8.30,11.00 8.53,11.69 9.25,11.69 8.67,12.12 8.89,12.81 8.30,12.38 7.72,12.81 7.94,12.12 7.35,11.69 8.08,11.69"/><polygon points="7.50,8.00 7.72,8.69 8.45,8.69 7.86,9.12 8.09,9.81 7.50,9.38 6.91,9.81 7.14,9.12 6.55,8.69 7.28,8.69"/><polygon points="8.30,5.00 8.53,5.69 9.25,5.69 8.67,6.12 8.89,6.81 8.30,6.38 7.72,6.81 7.94,6.12 7.35,5.69 8.08,5.69"/><polygon points="10.50,2.80 10.72,3.49 11.45,3.49 10.86,3.92 11.09,4.61 10.50,4.19 9.91,4.61 10.14,3.92 9.55,3.49 10.28,3.49"/></g></svg></span></h1>
       <div class="sub">Σύστημα επιδοτούμενων προγραμμάτων</div>
     </div>
@@ -670,6 +680,7 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
     <button class="step" data-p="p5"><span class="num"><span>5</span></span>💶 Προϋπολογισμός</button>
     <button class="step" data-p="p6"><span class="num"><span>6</span></span>📝 Αίτηση &amp; έντυπα</button>
     <button class="step" data-p="p7"><span class="num"><span>7</span></span>📎 Δικαιολογητικά</button>
+    <button class="step" data-p="ps">⚙️ Οδηγός</button>
   </div>
 </nav>
 
@@ -680,7 +691,7 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 
   <div class="card">
     <h2>🔥 Τι τρέχει τώρα</h2>
-    <p class="hint">Προγράμματα με <b>πρόσφατη κίνηση</b> στη Διαύγεια τις τελευταίες εβδομάδες — προσκλήσεις, τροποποιήσεις και παρατάσεις. Δεν αντικαθιστά τον έλεγχο στην επίσημη σελίδα.</p>
+    <p class="hint">Προγράμματα με <b>πρόσφατη κίνηση</b>: νέες προσκλήσεις, τροποποιήσεις και παρατάσεις. Πριν υποβάλεις, επιβεβαίωσε στην επίσημη σελίδα.</p>
     <div id="homeLive"></div>
   </div>
 
@@ -692,7 +703,7 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 
   <div class="card">
     <h2>🗂️ Όλα τα επιδοτούμενα, ανά κατηγορία</h2>
-    <p class="hint">Τα πλαίσια χρηματοδότησης με παραπομπή στις <b>επίσημες σελίδες του κράτους</b>. Οι σύνδεσμοι ελέγχονται αυτόματα κάθε μέρα.</p>
+    <p class="hint">Τα πλαίσια χρηματοδότησης, με παραπομπή στις <b>επίσημες σελίδες του κράτους</b>.</p>
     <div class="tagbar" id="catBar"></div>
     <div class="progs" id="catList"></div>
   </div>
@@ -747,7 +758,12 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 
   <div class="card">
     <h2>📡 Νέες προσκλήσεις <span class="tag" id="feedWhen"></span></h2>
-    <p class="hint">Αυτόματη αναζήτηση <b>κάθε ώρα</b> στη <b>Διαύγεια</b> — εκεί αναρτώνται υποχρεωτικά οι προσκλήσεις υπουργείων, περιφερειών και των ΟΤΔ του LEADER.</p>
+    <p class="hint">Οι ανοιχτές προσκλήσεις και οι τροποποιήσεις τους. Διάλεξε μία και αναλύεται με ένα κλικ.</p>
+
+    <div class="field" style="margin-bottom:10px">
+      <label id="audLbl">👥 Σε ποιον απευθύνονται</label>
+      <div class="tagbar" id="feedAud" role="group" aria-labelledby="audLbl"></div>
+    </div>
 
     <div class="field ac" style="margin-bottom:10px">
       <label for="feedArea">📍 Δείξε μόνο ό,τι αφορά συγκεκριμένες περιοχές</label>
@@ -1102,11 +1118,101 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
   </div>
 </section>
 
+<!-- ══════════════ ΡΥΘΜΙΣΕΙΣ & ΟΔΗΓΟΣ ══════════════ -->
+<section class="pane" id="ps">
+
+  <div class="card">
+    <h2>🧭 Πώς λειτουργεί</h2>
+    <p class="hint">Τρία βήματα, από την πρόσκληση στον φάκελο.</p>
+    <ol class="how">
+      <li><b>Διάλεξε πρόσκληση.</b> Στη <b>Βιβλιοθήκη</b> βρίσκεις τις ανοιχτές
+        προσκλήσεις. Πατάς «⚡ Ανάλυση» και το κείμενο διαβάζεται αυτόματα —
+        δεν κατεβάζεις και δεν ανεβάζεις τίποτα. Αν έχεις ήδη το PDF, μπορείς
+        να το ανεβάσεις ή να επικολλήσεις το κείμενο.</li>
+      <li><b>Συμπλήρωσε τα στοιχεία.</b> Ο <b>Γρήγορος έλεγχος</b> ρωτά τα
+        ελάχιστα (μέγεθος, έδρα, ΚΑΔ, προϋπολογισμός) και λέει αμέσως αν η
+        επιχείρηση κάνει. Μετά συμπληρώνεις τον <b>Φορέα</b> και τον
+        <b>Προϋπολογισμό</b>.</li>
+      <li><b>Πάρε τον φάκελο.</b> Στην <b>Αίτηση &amp; έντυπα</b> συντάσσεται το
+        κείμενο της αίτησης και συμπληρώνονται τα υποδείγματα της πρόσκλησης.
+        Στα <b>Δικαιολογητικά</b> βλέπεις τι λείπει.</li>
+    </ol>
+    <div class="note"><b>Όλα μένουν στη συσκευή σου.</b>
+      Τίποτα δεν στέλνεται κάπου, άρα και τίποτα δεν χάνεται αν κλείσεις
+      τη σελίδα.</div>
+  </div>
+
+  <div class="card">
+    <h2>📚 Τι είναι η «ενότητα»</h2>
+    <p>Μια <b>ενότητα</b> είναι ένας φάκελος εργασίας: μία πρόσκληση και ένας
+      πελάτης. Κρατά τα αρχεία, τα στοιχεία, τον προϋπολογισμό και τα έντυπα
+      ξεχωριστά από τις υπόλοιπες δουλειές σου.</p>
+    <ul class="how">
+      <li>Φτιάχνεις ενότητα από τη λίστα προσκλήσεων, ή με το «＋ Νέα ενότητα»
+        στη Βιβλιοθήκη.</li>
+      <li><b>Ενεργή</b> είναι η ενότητα που δουλεύεις. Όλα τα βήματα 1–7
+        δείχνουν τα δικά της στοιχεία.</li>
+      <li>Μπορείς να ρίξεις <b>πολλά έγγραφα στην ίδια ενότητα</b> (πρόσκληση,
+        τροποποίηση, παραρτήματα) — αναλύονται μαζί.</li>
+      <li>Κάθε ενότητα <b>εξάγεται</b> σε αρχείο και ξαναφορτώνεται σε άλλη
+        συσκευή.</li>
+      <li>Το «🧹 Καθαρισμός» κάθε βήματος σβήνει μόνο εκείνο το βήμα, και μόνο
+        για την ενεργή ενότητα. Πάντα ρωτάει πρώτα.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🔢 Τι κάνει κάθε βήμα</h2>
+    <div id="psSteps"></div>
+  </div>
+
+  <div class="card">
+    <h2>⚙️ Ρυθμίσεις</h2>
+    <div class="vrow"><div class="i">🎨</div><div>
+      <b>Εμφάνιση</b><span>Φωτεινό ή σκοτεινό θέμα.</span></div>
+      <button class="btn gh sm" id="psTheme">Εναλλαγή</button></div>
+    <div class="vrow"><div class="i">♿</div><div>
+      <b>Προσβασιμότητα</b><span>Μέγεθος γραμμάτων, αντίθεση, λιγότερες κινήσεις.</span></div>
+      <button class="btn gh sm" id="psA11y">Άνοιγμα</button></div>
+    <div class="vrow"><div class="i">👥</div><div>
+      <b>Ποιες προσκλήσεις βλέπω</b><span id="psAudV">—</span></div>
+      <button class="btn gh sm" id="psAud">Αλλαγή</button></div>
+    <div class="vrow"><div class="i">📍</div><div>
+      <b>Περιοχές</b><span id="psAreaV">—</span></div>
+      <button class="btn gh sm" id="psArea">Αλλαγή</button></div>
+    <div class="vrow"><div class="i">💾</div><div>
+      <b>Τα δεδομένα μου</b><span id="psDataV">—</span></div>
+      <button class="btn gh sm" id="psExport">Εξαγωγή ενότητας</button></div>
+  </div>
+
+  <div class="card">
+    <h2>❓ Συχνές απορίες</h2>
+    <details class="acc"><summary>Γιατί δεν βλέπω μια πρόσκληση που ξέρω ότι τρέχει;</summary>
+      <div class="body">Η λίστα δείχνει ό,τι αναρτήθηκε πρόσφατα και, από
+        προεπιλογή, μόνο όσα απευθύνονται σε επιχειρήσεις, ιδιώτες και
+        ανέργους. Πάτησε «🔎 Όλες» στη Βιβλιοθήκη. Αν πάλι δεν είναι εκεί,
+        ανέβασε το PDF της πρόσκλησης — η ανάλυση δουλεύει το ίδιο.</div></details>
+    <details class="acc"><summary>Η ανάλυση είναι σωστή;</summary>
+      <div class="body">Διαβάζει το κείμενο της πρόσκλησης και εντοπίζει
+        προθεσμίες, ποσά, ΚΑΔ, κριτήρια και δικαιολογητικά. Κάθε πεδίο
+        <b>διορθώνεται με το χέρι</b>. Πριν υποβάλεις, επιβεβαίωσε στο επίσημο
+        κείμενο — το εργαλείο είναι βοηθός, όχι υποκατάστατο.</div></details>
+    <details class="acc"><summary>Χάνω τη δουλειά μου αν κλείσω τη σελίδα;</summary>
+      <div class="body">Όχι. Κάθε ενότητα αποθηκεύεται στη συσκευή. Χάνεται
+        μόνο αν σβήσεις τα δεδομένα του browser — γι’ αυτό υπάρχει η εξαγωγή
+        ενότητας.</div></details>
+    <details class="acc"><summary>Τα στοιχεία των πελατών μου φεύγουν κάπου;</summary>
+      <div class="body">Όχι. Δεν υπάρχει λογαριασμός και δεν υπάρχει αποστολή.
+        Ό,τι γράφεις μένει στον υπολογιστή σου.</div></details>
+  </div>
+
+</section>
+
 </main>
 
 <footer class="foot">
   <div class="cr">
-    <b>© <span id="crYear">2026</span> Επιλέξιμο</b>
+    <b>© <span id="crYear">2026</span> epileximo</b>
     Με την επιφύλαξη παντός δικαιώματος.
     <button class="lnk" id="btnA11y2">♿ Προσβασιμότητα</button>
   </div>
@@ -1124,12 +1230,12 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
-   Επιλέξιμο — Σύστημα επιδοτούμενων προγραμμάτων. Ανάλυση πρόσκλησης και σύνταξη αίτησης στήριξης.
+   epileximo — Σύστημα επιδοτούμενων προγραμμάτων. Ανάλυση πρόσκλησης και σύνταξη αίτησης στήριξης.
    Όλα τρέχουν τοπικά στον browser. Καμία αποστολή δεδομένων.
    ══════════════════════════════════════════════════════════════════════════ */
 'use strict';
 
-/** Το «Επιλέξιμο» σερβίρεται πάντα από το δίκτυο. Παλιές εκδόσεις είχαν
+/** Το epileximo σερβίρεται πάντα από το δίκτυο. Παλιές εκδόσεις είχαν
     service worker· αν έχει μείνει καταχωρημένος, ο χρήστης θα έβλεπε για πάντα
     το αποθηκευμένο αντίγραφο. Τον αφαιρούμε και σβήνουμε τα cache του. */
 function cleanupServiceWorker(){
@@ -2922,6 +3028,28 @@ async function areaSave(){
   try{ await idbPut('meta',{k:'feedAreas', v:LIB.feedAreas||[]}); }catch(e){}
 }
 
+/* Σε ποιον απευθύνονται οι προσκλήσεις που θέλει να βλέπει ο χρήστης.
+   Προεπιλογή: επιχειρήσεις, επαγγελματίες, ιδιώτες και προγράμματα
+   ανέργων — δηλαδή όσα αναλαμβάνει ο μελετητής. Τα έργα δήμων και
+   φορέων (ΤΠΑ/ΠΠΑ, ύδρευση, πλατείες) είναι άλλη δουλειά και μένουν
+   κρυμμένα, χωρίς να χάνονται. */
+const AUDS = [['biz','💼 Επιχειρήσεις, ιδιώτες, άνεργοι'],
+              ['pub','🏛️ Δημόσιοι φορείς & έργα'],
+              ['',   '🔎 Όλες']];
+async function audSave(){
+  try{ await idbPut('meta',{k:'feedAud', v:LIB.feedAud||''}); }catch(e){}
+}
+function renderFeedAud(){
+  const el=$('#feedAud'); if(!el) return;
+  const n = {};
+  for(const i of ((LIB.feed&&LIB.feed.items)||[])) n[i.aud||'pub'] = (n[i.aud||'pub']||0)+1;
+  el.innerHTML = AUDS.map(([v,l])=>{
+    const c = v? (n[v]||0) : ((n.biz||0)+(n.pub||0));
+    return `<span class="chip ${LIB.feedAud===v?'on':''}" data-faud="${v}"
+              role="button" tabindex="0">${esc(l)} <b>${c}</b></span>`;
+  }).join('');
+}
+
 /** Διαλέγει δήμο: συμπληρώνει μόνη της περιφέρεια και περιφερειακή ενότητα.
     Στο πεδίο μένει το όνομα που έγραψε ο χρήστης («Λάρισα», «Πτολεμαΐδα»),
     ενώ ο επίσημος δήμος κρατιέται χωριστά, γιατί αυτός γράφεται στα έντυπα. */
@@ -4157,7 +4285,8 @@ const idbAll = (st)  => idbDo(st,'readonly', s=>s.getAll());
 const idbDel = (st,k)=> idbDo(st,'readwrite',s=>s.delete(k));
 
 const LIB = { list:[], activeId:null, feed:null, feedTag:'', feedQuery:'', feedSeen:'',
-              feedAreas:[] };   // περιοχές που διάλεξε ο χρήστης στη ροή
+              feedAreas:[],     // περιοχές που διάλεξε ο χρήστης στη ροή
+              feedAud:'biz' };  // 'biz' επιχειρήσεις/ιδιώτες · 'pub' φορείς · '' όλες
 
 function newId(){ return 'S'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
@@ -4222,6 +4351,8 @@ async function libLoad(){
     LIB.feedSeen = fs? fs.v : '';
     const fa = await idbGet('meta','feedAreas');
     LIB.feedAreas = (fa && Array.isArray(fa.v)) ? fa.v : [];
+    const fd = await idbGet('meta','feedAud');
+    LIB.feedAud = (fd && typeof fd.v==='string') ? fd.v : 'biz';
   }catch(e){ console.error(e); }
 }
 async function secSave(){
@@ -4383,7 +4514,7 @@ function renderFeed(){
   const f=LIB.feed;
   if(!f){ el.innerHTML='<p class="hint">Φόρτωση…</p>'; return; }
   if(f.error){
-    el.innerHTML = `<div class="note warn"><b>Η ροή δεν φορτώθηκε.</b>${esc(f.error)}. Η αυτόματη αναζήτηση τρέχει στον διακομιστή του GitHub κάθε ώρα — αν μόλις ανέβηκε η εφαρμογή, το πρώτο αρχείο μπορεί να μην έχει παραχθεί ακόμη.</div>`;
+    el.innerHTML = `<div class="note warn"><b>Η λίστα δεν φόρτωσε.</b> ${esc(f.error)}. Δοκίμασε «🔄 Ανανέωση» σε λίγο.</div>`;
     if(wh) wh.textContent='';
     return;
   }
@@ -4394,7 +4525,9 @@ function renderFeed(){
   if(tb) tb.innerHTML = [['','όλες']].concat(tags.map(t=>[t,t]))
     .map(([v,l])=>`<span class="chip ${LIB.feedTag===v?'on':''}" data-ftag="${esc(v)}">${esc(l)}</span>`).join('');
   const q = normKeep(LIB.feedQuery||'');
+  renderFeedAud();
   const shown = items.filter(i=>
+    (!LIB.feedAud || (i.aud||'pub')===LIB.feedAud) &&
     (!LIB.feedTag || (i.tags||[]).includes(LIB.feedTag)) &&
     (!q || normKeep(i.title+' '+(i.org||'')).includes(q)) &&
     feedAreaMatch(i));
@@ -4404,7 +4537,8 @@ function renderFeed(){
   const nArea=(LIB.feedAreas||[]).length;
   const hasSec = !!S.sectionId;
   const secNm = (S.sectionName||'ενότητά μου').slice(0,26);
-  el.innerHTML = shown.length ? shown.slice(0,60).map(i=>{
+  const CAP = 60;
+  el.innerHTML = shown.length ? shown.slice(0,CAP).map(i=>{
     const a=i.areas||{};
     const where = a.national ? '<span class="tag ok">πανελλαδικό</span>'
       : (a.regs||[]).slice(0,4).map(r=>`<span class="tag acc">${esc(r)}</span>`).join('')+
@@ -4420,24 +4554,31 @@ function renderFeed(){
       </div>
       <div class="acts">
         ${i.hasText
-          ? `<button class="btn sm pri" data-fgo="${esc(i.id)}">⚡ Άμεση ανάλυση</button>
-             <span class="vr"></span>
-             <button class="btn sm" data-fput="${esc(i.id)}" ${hasSec?'':'disabled'}
-               title="${hasSec?'Προσθήκη στην ενεργή ενότητα, χωρίς να φτιαχτεί νέα':'Διάλεξε πρώτα ενεργή ενότητα'}">＋ Προσθήκη στην «${esc(secNm)}»</button>`
+          ? (hasSec
+              ? `<button class="btn sm pri" data-fput="${esc(i.id)}"
+                   title="Μπαίνει στην ενότητα «${esc(secNm)}» και αναλύεται αμέσως">⚡ Ανάλυση στην «${esc(secNm)}»</button>
+                 <button class="btn sm" data-fgo="${esc(i.id)}"
+                   title="Φτιάχνει καινούρια ενότητα μόνο γι’ αυτή την πρόσκληση">＋ σε νέα ενότητα</button>`
+              : `<button class="btn sm pri" data-fgo="${esc(i.id)}"
+                   title="Φτιάχνεται ενότητα με το όνομα της πρόσκλησης και αναλύεται αμέσως">⚡ Ανάλυση</button>`)
           : `<button class="btn sm pri" data-fadd="${esc(i.id)}">＋ Νέα ενότητα από αυτή</button>`}
         <span class="vr"></span>
         <a class="btn sm gh" href="${esc(i.url)}" target="_blank" rel="noopener">↗ Διαύγεια</a>
         ${i.doc?`<a class="btn sm gh" href="${esc(i.doc)}" target="_blank" rel="noopener">⬇ Έγγραφο</a>`:''}
-        ${i.hasText?`<button class="btn sm gh" data-fadd="${esc(i.id)}">＋ Κενή ενότητα</button>`:''}
       </div>
       ${i.hasText?`<div class="rdy">📄 Το κείμενο της πρόσκλησης έχει κατέβει — η ανάλυση γίνεται με ένα κλικ${
         i.nLinks?` · ${i.nLinks} σύνδεσμοι συνημμένων`:''}</div>`:''}
-    </div>`;}).join('')
+    </div>`;}).join('') +
+      (shown.length>CAP
+        ? `<div class="note">Εμφανίζονται οι <b>${CAP}</b> πιο πρόσφατες από
+             <b>${shown.length}</b>. Στένεψε με περιοχή ή ετικέτα για να δεις τις υπόλοιπες.</div>`
+        : '')
     : (nArea
         ? `<div class="note"><b>Καμία ανάρτηση για ${esc((LIB.feedAreas||[]).map(acLabel).join(' · '))}.</b>
-             Οι προσκλήσεις για μια περιοχή δεν βγαίνουν κάθε μέρα. Αφαίρεσε περιοχές ή άφησε
-             τη ροή να γεμίσει — η αναζήτηση τρέχει κάθε ώρα.</div>`
-        : '<p class="hint">Καμία εγγραφή με αυτή την ετικέτα.</p>');
+             Οι προσκλήσεις για μια περιοχή δεν βγαίνουν κάθε μέρα. Αφαίρεσε περιοχές,
+             ή ξανακοίτα αργότερα.</div>`
+        : `<div class="note"><b>Καμία πρόσκληση με αυτά τα φίλτρα.</b>
+             ${LIB.feedAud==='biz'?'Δοκίμασε «🔎 Όλες» πιο πάνω — ίσως αυτό που ψάχνεις απευθύνεται σε δημόσιους φορείς.':'Δοκίμασε άλλη ετικέτα.'}</div>`);
 }
 
 /* Παίρνει το κείμενο της πρόσκλησης που κατέβασε ο ημερήσιος συλλέκτης,
@@ -4696,11 +4837,14 @@ function renderMatch(){
 }
 
 /* ── 15. Πλοήγηση ─────────────────────────────────────────────────────── */
-const PANES=['pn','p0','p1','p2','p3','p4','p5','p6','p7'];
+const PANES=['pn','p0','p1','p2','p3','p4','p5','p6','p7','ps'];
+/* Τα βήματα που διατρέχουν τα «Προηγούμενο / Επόμενο». Ο οδηγός είναι
+   πάντα προσβάσιμος, αλλά δεν είναι βήμα της ροής. */
+const FLOW =['pn','p0','p1','p2','p3','p4','p5','p6','p7'];
 /** Η βιβλιοθήκη και ο γρήγορος έλεγχος είναι πάντα ανοιχτά· τα υπόλοιπα
     ανοίγουν αφού ο χρήστης περάσει από το πόρισμα του γρήγορου ελέγχου. */
 function locked(id){
-  if(id==='pn'||id==='p0'||id==='p1') return false;
+  if(id==='pn'||id==='p0'||id==='p1'||id==='ps') return false;
   if((id==='p2'||id==='p4') && S.raw) return false;
   return !S.unlocked;
 }
@@ -4723,11 +4867,12 @@ function go(id){
   if(id==='p5') renderBudget();
   if(id==='p6'){ renderDocOpts(); renderForms(); if($('#docPrev').innerHTML.indexOf('Πάτησε')>-1) genDoc(); }
   if(id==='p7') renderDocs();
+  if(id==='ps') renderSettings();
   markSteps();
   // Το «επόμενο» κρύβεται στα βήματα που έχουν δικό τους κουμπί συνέχειας
   // ή είναι τελευταία· το «προηγούμενο» υπάρχει όπου υπάρχει και αυτό,
   // και επιπλέον στο τελευταίο βήμα, ώστε να μη μένει αδιέξοδο.
-  const noNext = (id==='p7'||id==='p1'||id==='p0'||id==='pn');
+  const noNext = (id==='p7'||id==='p1'||id==='p0'||id==='pn'||id==='ps');
   $('#fabNext').style.display = noNext ? 'none':'';
   $('#fabPrev').style.display = (noNext && id!=='p7') ? 'none':'';
 }
@@ -4741,13 +4886,56 @@ function markSteps(){
     p4: !!S.raw && !!S.co.cName,
     p5: budTotal()>0,
     p6: $('#docPrev') && $('#docPrev').innerHTML.indexOf('Πάτησε')<0,
-    p7: Object.values(S.docsDone||{}).some(Boolean)
+    p7: Object.values(S.docsDone||{}).some(Boolean),
+    ps: false
   };
   $$('.step').forEach(b=>{
     b.classList.toggle('done', !!done[b.dataset.p] && !locked(b.dataset.p) && !b.classList.contains('on'));
     b.classList.toggle('lock', locked(b.dataset.p));
   });
 }
+/* ── Οδηγός & ρυθμίσεις ──────────────────────────────────────────────
+   Ό,τι χρειάζεται κάποιος που ανοίγει την εφαρμογή πρώτη φορά, μαζί με
+   τις λίγες ρυθμίσεις που υπάρχουν. Κάθε βήμα εξηγείται με μία φράση
+   και ένα κουμπί που πάει κατευθείαν εκεί. */
+const STEP_DOC = [
+  ['p0','📚','Βιβλιοθήκη',
+   'Οι ανοιχτές προσκλήσεις και οι ενότητές σου. Από εδώ ξεκινούν όλα: διαλέγεις πρόσκληση, ή ανεβάζεις δικό σου PDF.'],
+  ['p1','🎯','1 · Γρήγορος έλεγχος',
+   'Έξι ερωτήσεις για την επιχείρηση. Απαντά αμέσως αν είναι επιλέξιμη, τι της λείπει και πόσα μόρια παίρνει.'],
+  ['p2','🔎','2 · Ανάλυση',
+   'Ό,τι βρέθηκε στην πρόσκληση: προθεσμίες, ποσά, ένταση ενίσχυσης, ΚΑΔ, κριτήρια. Κάθε πεδίο διορθώνεται με το χέρι.'],
+  ['p3','🏢','3 · Φορέας',
+   'Τα στοιχεία του πελάτη. Συμπληρώνονται μία φορά και περνούν αυτόματα σε κάθε έντυπο.'],
+  ['p4','✅','4 · Επιλεξιμότητα',
+   'Το πόρισμα: τι πληρούται, τι εκκρεμεί, και πού κερδίζονται μόρια που τώρα χάνονται.'],
+  ['p5','💶','5 · Προϋπολογισμός',
+   'Οι δαπάνες ανά κατηγορία, με τα όρια της πρόσκλησης. Δείχνει επιχορήγηση και ίδια συμμετοχή.'],
+  ['p6','📝','6 · Αίτηση & έντυπα',
+   'Συντάσσει το κείμενο της αίτησης και συμπληρώνει τα υποδείγματα της πρόσκλησης από τα στοιχεία σου.'],
+  ['p7','📎','7 · Δικαιολογητικά',
+   'Η λίστα του φακέλου, με ό,τι ζητά η πρόσκληση και όσα ζητούνται σχεδόν πάντα.']
+];
+function renderSettings(){
+  const el=$('#psSteps');
+  if(el) el.innerHTML = STEP_DOC.map(([id,ic,t,d])=>`
+    <div class="stepdoc">
+      <div class="n" aria-hidden="true">${ic}</div>
+      <div style="flex:1"><b>${esc(t)}</b><span>${esc(d)}</span></div>
+      <button class="btn gh sm go" data-psgo="${id}">Άνοιγμα</button>
+    </div>`).join('');
+  const aud=(AUDS.find(a=>a[0]===(LIB.feedAud||''))||AUDS[0])[1];
+  const av=$('#psAudV'); if(av) av.textContent = aud;
+  const ar=$('#psAreaV');
+  if(ar) ar.textContent = (LIB.feedAreas||[]).length
+    ? (LIB.feedAreas||[]).map(acLabel).join(' · ')
+    : 'Όλη η Ελλάδα — δεν έχεις βάλει περιοχή.';
+  const dv=$('#psDataV');
+  if(dv) dv.textContent = S.sectionId
+    ? `Ενεργή ενότητα: «${S.sectionName}» · ${(S.files||[]).length} αρχεία · ${LIB.list.length} ενότητες συνολικά.`
+    : `${LIB.list.length} ενότητες. Δεν έχεις ενεργή ενότητα.`;
+}
+
 function renderDocOpts(){
   $('#docOpts').innerHTML = DOC_PARTS.map(([k,l])=>
     `<span class="chip ${S.parts[k]?'on':''}" data-part="${k}" style="cursor:pointer">${S.parts[k]?'✓ ':''}${esc(l)}</span>`).join('');
@@ -4917,11 +5105,11 @@ function bind(){
   // Προσπερνά τα κλειδωμένα βήματα: αλλιώς το «προηγούμενο» από το 4
   // θα χτυπούσε στο κλειδωμένο 3 και δεν θα πήγαινε πουθενά.
   const step = d => {
-    const cur = PANES.find(p=>$('#'+p).classList.contains('on'));
-    let i = PANES.indexOf(cur) + d;
-    while(i>=0 && i<PANES.length && locked(PANES[i])) i += d;
-    if(i<0 || i>=PANES.length) return;
-    go(PANES[i]);
+    const cur = FLOW.find(p=>$('#'+p).classList.contains('on'));
+    let i = FLOW.indexOf(cur) + d;
+    while(i>=0 && i<FLOW.length && locked(FLOW[i])) i += d;
+    if(i<0 || i>=FLOW.length) return;
+    go(FLOW[i]);
   };
   $('#fabNext').addEventListener('click', ()=>step(1));
   $('#fabPrev').addEventListener('click', ()=>step(-1));
@@ -5058,6 +5246,8 @@ function bind(){
     }
     const ft=e.target.closest('[data-ftag]');
     if(ft){ LIB.feedTag=ft.dataset.ftag; renderFeed(); return; }
+    const fa2 = e.target.closest('[data-faud]');
+    if(fa2){ LIB.feedAud=fa2.dataset.faud; audSave(); renderFeed(); return; }
     const fg=e.target.closest('[data-fgo]');
     if(fg){
       const it=((LIB.feed||{}).items||[]).find(x=>x.id===fg.dataset.fgo); if(!it) return;
@@ -5119,8 +5309,34 @@ function bind(){
   $('#btnTheme').addEventListener('click', ()=>{
     applyTheme(themeNow()==='dark' ? 'light' : 'dark');
   });
+  $('#psTheme').addEventListener('click', ()=>{
+    applyTheme(themeNow()==='dark' ? 'light' : 'dark');
+  });
+  $('#psA11y').addEventListener('click', ()=>a11yOpen(true));
+  $('#psAud').addEventListener('click', ()=>{
+    go('p0');
+    const t=$('#feedAud'); if(t) t.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  $('#psArea').addEventListener('click', ()=>{
+    go('p0');
+    const t=$('#feedArea'); if(t){ t.scrollIntoView({behavior:'smooth',block:'center'}); t.focus(); }
+  });
+  $('#psExport').addEventListener('click', ()=>{
+    if(!S.sectionId){ toast('Διάλεξε πρώτα ενεργή ενότητα από τη Βιβλιοθήκη', 4000); go('p0'); return; }
+    $('#btnExportSec').click();
+  });
+  $('#psSteps').addEventListener('click', e=>{
+    const b=e.target.closest('[data-psgo]'); if(b) go(b.dataset.psgo);
+  });
   $('#btnLogout').addEventListener('click', ()=>{
     if(confirm('Αποσύνδεση από αυτή τη συσκευή;')) gateLogout();
+  });
+  $('#feedAud').addEventListener('keydown', e=>{
+    if(e.key!=='Enter' && e.key!==' ') return;
+    const c=e.target.closest('[data-faud]'); if(!c) return;
+    e.preventDefault();
+    LIB.feedAud=c.dataset.faud; audSave(); renderFeed();
+    const again=$(`#feedAud [data-faud="${c.dataset.faud}"]`); if(again) again.focus();
   });
   $('#btnFeedRefresh').addEventListener('click', ()=>{ feedLoad(true); toast('Ανανέωση…'); });
   $('#feedTags').addEventListener('click', e=>{
@@ -5341,7 +5557,7 @@ function renderAll(){
   loadAreas();
   feedLoad(false);
 
-  // Το «Επιλέξιμο» είναι ιστοσελίδα, όχι offline εφαρμογή: οι προσκλήσεις και η
+  // Το epileximo είναι ιστοσελίδα, όχι offline εφαρμογή: οι προσκλήσεις και η
   // ροή αλλάζουν κάθε μέρα και ένα cache θα σέρβιρε παλιά δεδομένα σε συνδρομητή.
   // Καθαρίζουμε ό,τι είχε καταχωρηθεί από προηγούμενη έκδοση.
   cleanupServiceWorker();
