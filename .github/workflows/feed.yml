@@ -1,4 +1,4 @@
-# Ημερήσια αναζήτηση νέων προσκλήσεων για το «Επιλέξιμο».
+# Ωριαία αναζήτηση νέων προσκλήσεων για το «Επιλέξιμο».
 #
 # Τρέχει στους runners του GitHub (όχι στον browser) και γράφει το
 # feed.json. Η εφαρμογή το διαβάζει από το ίδιο origin, οπότε δεν
@@ -6,17 +6,27 @@
 #
 # Το commit στο main δημοσιεύεται απευθείας από το GitHub Pages.
 # Αν δεν βρεθεί τίποτα νέο, δεν γίνεται commit.
-name: Επιλέξιμο — ημερήσια αναζήτηση προσκλήσεων
+#
+# ⚠ Δύο τρεξίματα μαζί θα συγκρούονταν στο push, γι' αυτό το concurrency
+#   ακυρώνει το προηγούμενο αν δεν έχει τελειώσει.
+name: Επιλέξιμο — ωριαία αναζήτηση προσκλήσεων
 
 on:
   schedule:
-    - cron: '17 4 * * *'      # κάθε μέρα 06:17 ώρα Ελλάδας (χειμερινή)
+    # Κάθε ώρα, στο λεπτό 17: η ροή μένει ενημερωμένη μέσα στην ημέρα, όχι
+    # μόνο το πρωί. Τα PDF που έχουν κατέβει δεν ξανακατεβαίνουν, οπότε το
+    # τυπικό τρέξιμο είναι σύντομο και χωρίς commit όταν δεν άλλαξε τίποτα.
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       days:
         description: 'Πόσες ημέρες πίσω να κοιτάξει'
         required: false
         default: '21'
+
+concurrency:
+  group: epileximo-feed
+  cancel-in-progress: false
 
 jobs:
   feed:
@@ -57,6 +67,7 @@ jobs:
       - name: Commit αν άλλαξε
         run: |
           if [ -n "$(git status --porcelain feed.json calls)" ]; then
+            git pull --rebase --autostash origin main || true
             git config user.name  'github-actions[bot]'
             git config user.email 'github-actions[bot]@users.noreply.github.com'
             git add feed.json calls

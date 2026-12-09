@@ -48,7 +48,14 @@
   }
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overflow-x:hidden}
+/* Καθολική αναδίπλωση. Οι προσκλήσεις έχουν τεράστιες λέξεις — ΑΔΑ, ΚΑΔ,
+   συνδέσμους, κωδικούς κριτηρίων — που αλλιώς σπρώχνουν το πλαίσιο ή
+   κρύβονται έξω από την οθόνη. Κανένα κείμενο δεν κόβεται πλέον. */
+p,li,td,th,label,summary,h1,h2,h3,h4,b,small,
+.txt,.t,.nm,.val,.src,.hint,.fnote,.mt,.l,.s,.wh,.who,.au,.m,.note,.tag,.chip{
+  overflow-wrap:anywhere;word-break:break-word;hyphens:auto
+}
 body{
   background:var(--bg); color:var(--ink);
   font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -196,8 +203,7 @@ textarea{min-height:90px;resize:vertical;line-height:1.5}
 .find .val{font-size:14px}
 .find .src{
   font-size:11.5px;color:var(--ink2);margin-top:7px;padding-top:7px;
-  border-top:1px dashed var(--line);font-style:italic;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+  border-top:1px dashed var(--line);font-style:italic;white-space:pre-wrap
 }
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .chip{
@@ -213,7 +219,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
 th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
 th{
   font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2);
-  background:var(--line2);white-space:nowrap;font-weight:700
+  background:var(--line2);font-weight:700
 }
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tbody tr:last-child td{border-bottom:none}
@@ -240,7 +246,11 @@ table input[type=number]{text-align:right;max-width:130px}
 .chk input{width:19px;height:19px;margin-top:1px;flex:0 0 auto;accent-color:var(--ok);cursor:pointer}
 .chk .txt{flex:1;font-size:13.5px}
 .chk .txt small{display:block;color:var(--ink2);font-size:11.5px;margin-top:2px}
-.chk.done .txt{opacity:.55;text-decoration:line-through}
+/* Ένα τσεκαρισμένο δικαιολογητικό ΕΧΕΙ ετοιμαστεί — δεν ακυρώνεται.
+   Γι' αυτό τονίζεται με έντονη γραφή και τικ, χωρίς διαγραφή. */
+.chk.done .txt{font-weight:700;color:var(--ok)}
+.chk.done .txt small{font-weight:400;color:var(--ink2)}
+.chk.done .txt::after{content:" ✓";color:var(--ok);font-weight:800}
 
 details.acc{border:1px solid var(--line);border-radius:11px;margin-bottom:9px;background:var(--bg);overflow:hidden}
 details.acc>summary{
@@ -293,8 +303,8 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
 }
 .filerow:last-child{border-bottom:none}
 .filerow .ic{font-size:17px;flex:0 0 auto}
-.filerow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.filerow .mt{font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.filerow .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.filerow .mt{font-size:11.5px;color:var(--ink2)}
 
 .feeditem{
   border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:0 11px 11px 0;
@@ -423,12 +433,139 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
 .fab .btn{box-shadow:var(--sh)}
 
 footer.foot{
-  max-width:1180px;margin:0 auto;padding:20px 16px 40px;color:var(--ink2);font-size:12px;text-align:center
+  max-width:1180px;margin:0 auto;padding:20px 16px 40px;color:var(--ink2);font-size:12px;
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between
 }
+footer.foot .cr{text-align:left;flex:1 1 230px;order:1}
+footer.foot .cr b{color:var(--ink);display:block;font-size:12.5px}
+footer.foot .fdisc{text-align:right;flex:1 1 300px;order:2}
+@media (max-width:640px){
+  footer.foot{flex-direction:column;align-items:flex-start}
+  footer.foot .fdisc{text-align:left}
+}
+
+/* ══ ΠΡΟΣΒΑΣΙΜΟΤΗΤΑ (ΑΜΕΑ) ═══════════════════════════════
+   Οι ρυθμίσεις μπαίνουν ως γνωρίσματα στο <html> από το a11yApply(),
+   ώστε να ισχύουν αμέσως, πριν σχεδιαστεί οτιδήποτε. */
+
+/* Μέγεθος γραμμάτων: το zoom στη ρίζα κλιμακώνει ΤΑ ΠΑΝΤΑ — γράμματα,
+   αποστάσεις, κουμπιά — όπως το zoom του browser. Τίποτα δεν ξεμένει. */
+html{zoom:var(--fs,1)}
+
+/* Σύνδεσμος παράλειψης: αόρατος μέχρι να εστιαστεί με το πληκτρολόγιο. */
+.skip{
+  position:fixed;left:8px;top:-60px;z-index:1200;background:var(--card);color:var(--acc);
+  border:2px solid var(--acc);border-radius:9px;padding:9px 14px;font-weight:700;
+  text-decoration:none;transition:top .15s
+}
+.skip:focus{top:8px}
+
+/* Εμφανής δείκτης εστίασης σε ΟΛΑ τα διαδραστικά στοιχεία. */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--acc);outline-offset:2px;border-radius:7px
+}
+#main:focus{outline:none}
+
+/* Υψηλή αντίθεση. */
+:root[data-contrast="high"]{
+  --ink:#000;--ink2:#262f3a;--line:#55606d;--line2:#eceff3;--bg:#fff;--card:#fff;
+  --acc:#0b46a0;--ok:#065f32;--warn:#6b4300;--bad:#8c0f0f;--acc-soft:#e6eefb
+}
+:root[data-contrast="high"][data-theme="dark"],
+:root[data-contrast="high"]:not([data-theme="light"]) {
+  --line:#8a97a6
+}
+:root[data-contrast="high"] .card,:root[data-contrast="high"] .note,
+:root[data-contrast="high"] .btn{border-width:2px}
+:root[data-contrast="high"] .hint,:root[data-contrast="high"] .fnote,
+:root[data-contrast="high"] .muted{color:var(--ink2)}
+
+/* Λιγότερες κινήσεις — και η επιλογή του χρήστη και του λειτουργικού. */
+:root[data-motion="less"] *,
+:root[data-motion="less"] *::before,:root[data-motion="less"] *::after{
+  animation-duration:.001ms!important;animation-iteration-count:1!important;
+  transition-duration:.001ms!important;scroll-behavior:auto!important
+}
+@media (prefers-reduced-motion:reduce){
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) *::before,:root:not([data-motion="full"]) *::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important
+  }
+}
+/* Υπογράμμιση συνδέσμων — ο χρωματισμός μόνος δεν αρκεί. */
+:root[data-ul="1"] a:not(.btn){text-decoration:underline;text-underline-offset:2px}
+/* Αραιό κείμενο, φιλικό στη δυσλεξία. */
+:root[data-sp="1"] body{letter-spacing:.055em;word-spacing:.16em;line-height:1.9}
+:root[data-sp="1"] h1,:root[data-sp="1"] h2,:root[data-sp="1"] h3{line-height:1.45}
+/* Μεγάλοι στόχοι αφής. */
+:root[data-tap="1"] .btn,:root[data-tap="1"] .chip,:root[data-tap="1"] .step{
+  min-height:44px;display:inline-flex;align-items:center
+}
+:root[data-tap="1"] .chk input{width:24px;height:24px}
+
+/* ── Φύλλο ρυθμίσεων (προσβασιμότητα) ──────────────────── */
+.sheet{position:fixed;inset:0;z-index:1100;background:rgba(10,20,35,.55);
+  display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet.off{display:none}
+.sheet-in{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--sh);padding:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet-h h2{margin:0;font-size:17px}
+.a11y-opts{display:grid;gap:8px;margin-top:6px}
+.a11y-opt{display:flex;gap:11px;align-items:flex-start;padding:10px;border:1px solid var(--line);
+  border-radius:11px;background:var(--bg);cursor:pointer}
+.a11y-opt input{width:20px;height:20px;margin-top:1px;flex:0 0 auto;accent-color:var(--acc);cursor:pointer}
+.a11y-opt b{display:block;font-size:13.5px}
+.a11y-opt small{color:var(--ink2);font-size:11.5px}
+
+/* ── Σημαίες δίπλα στο όνομα ────────────────────────────── */
+.brand .bt{min-width:0}
+.brand h1{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.flags{display:inline-flex;gap:4px;align-items:center;flex:0 0 auto}
+.flags .fl{height:14px;width:21px;border-radius:2px;display:block;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+
+/* ── Αυτόματη συμπλήρωση (δήμος / περιοχή) ──────────────── */
+.field.ac{position:relative}
+.aclist{
+  position:absolute;left:0;right:0;top:100%;z-index:60;margin-top:4px;
+  background:var(--card);border:1px solid var(--line);border-radius:11px;
+  box-shadow:var(--sh);max-height:270px;overflow:auto
+}
+.aclist[hidden]{display:none}
+.acitem{padding:9px 11px;cursor:pointer;border-bottom:1px solid var(--line2);font-size:13.5px}
+.acitem:last-child{border-bottom:none}
+.acitem small{display:block;color:var(--ink2);font-size:11.5px;margin-top:1px}
+.acitem.on,.acitem:hover{background:var(--acc-soft)}
+.acitem mark{background:transparent;color:var(--acc);font-weight:800}
+.acempty{padding:10px 11px;color:var(--ink2);font-size:12.5px}
+
+/* ── Κάθετος διαχωριστής σε σειρά κουμπιών ──────────────── */
+.vr{width:2px;border-radius:2px;align-self:stretch;min-height:26px;background:color-mix(in srgb,var(--ink2) 45%,transparent);margin:0 7px;flex:0 0 auto}
+
+/* ── Κουμπί-σύνδεσμος (υποσέλιδο) ───────────────────────── */
+.lnk{background:none;border:none;padding:0;margin-top:4px;display:inline-block;
+  color:var(--acc);text-decoration:underline;cursor:pointer;font-size:12px}
+
+/* ── Έγγραφα πρόσκλησης ─────────────────────────────────── */
+.dl-row{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.dl-row:last-child{border-bottom:none}
+.dl-row .nm{flex:1;min-width:140px;font-size:13px}
+.dl-row .nm small{display:block;color:var(--ink2);font-size:11.5px}
+
+/* ── Έντυπα προς συμπλήρωση ─────────────────────────────── */
+.fm{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.fm-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.fm-h .t{font-weight:700;font-size:13.5px;flex:1;min-width:140px}
+.fm textarea{min-height:76px;width:100%}
+.fm .auto{font-size:11.5px;color:var(--ok);font-weight:700}
+.fm .man{font-size:11.5px;color:var(--warn);font-weight:700}
 
 @media print{
   body{background:#fff}
-  header.top,nav.steps,.fab,.btnrow,#toast,footer.foot,.noprint{display:none!important}
+  header.top,nav.steps,.fab,.btnrow,#toast,footer.foot,.noprint,.skip,.sheet,.aclist{display:none!important}
   main{max-width:none;padding:0}
   .pane{display:none!important}
   .pane.on{display:block!important}
@@ -457,19 +594,70 @@ footer.foot{
   </div>
 </div>
 
+<a class="skip" href="#main">Μετάβαση στο κύριο περιεχόμενο</a>
+
 <header class="top">
   <div class="brand">
-    <div class="logo">🇬🇷<span>🇪🇺</span></div>
-    <div>
-      <h1>Επιλέξιμο</h1>
+    <div class="logo" aria-hidden="true">✔</div>
+    <div class="bt">
+      <h1>Επιλέξιμο<span class="flags" role="img"
+        aria-label="Ελλάδα και Ευρωπαϊκή Ένωση"><svg class="fl" viewBox="0 0 27 18" aria-hidden="true" focusable="false"><rect width="27" height="18" fill="#0D5EAF"/><g fill="#fff"><rect x="10" y="2" width="17" height="2"/><rect x="10" y="6" width="17" height="2"/><rect y="10" width="27" height="2"/><rect y="14" width="27" height="2"/><rect x="4" width="2" height="10"/><rect y="4" width="10" height="2"/></g></svg><svg class="fl" viewBox="0 0 27 18" aria-hidden="true" focusable="false"><rect width="27" height="18" fill="#039"/><g fill="#FC0"><polygon points="13.50,2.00 13.72,2.69 14.45,2.69 13.86,3.12 14.09,3.81 13.50,3.38 12.91,3.81 13.14,3.12 12.55,2.69 13.28,2.69"/><polygon points="16.50,2.80 16.72,3.49 17.45,3.49 16.86,3.92 17.09,4.61 16.50,4.19 15.91,4.61 16.14,3.92 15.55,3.49 16.28,3.49"/><polygon points="18.70,5.00 18.92,5.69 19.65,5.69 19.06,6.12 19.28,6.81 18.70,6.38 18.11,6.81 18.33,6.12 17.75,5.69 18.47,5.69"/><polygon points="19.50,8.00 19.72,8.69 20.45,8.69 19.86,9.12 20.09,9.81 19.50,9.38 18.91,9.81 19.14,9.12 18.55,8.69 19.28,8.69"/><polygon points="18.70,11.00 18.92,11.69 19.65,11.69 19.06,12.12 19.28,12.81 18.70,12.38 18.11,12.81 18.33,12.12 17.75,11.69 18.47,11.69"/><polygon points="16.50,13.20 16.72,13.89 17.45,13.89 16.86,14.31 17.09,15.01 16.50,14.58 15.91,15.01 16.14,14.31 15.55,13.89 16.28,13.89"/><polygon points="13.50,14.00 13.72,14.69 14.45,14.69 13.86,15.12 14.09,15.81 13.50,15.38 12.91,15.81 13.14,15.12 12.55,14.69 13.28,14.69"/><polygon points="10.50,13.20 10.72,13.89 11.45,13.89 10.86,14.31 11.09,15.01 10.50,14.58 9.91,15.01 10.14,14.31 9.55,13.89 10.28,13.89"/><polygon points="8.30,11.00 8.53,11.69 9.25,11.69 8.67,12.12 8.89,12.81 8.30,12.38 7.72,12.81 7.94,12.12 7.35,11.69 8.08,11.69"/><polygon points="7.50,8.00 7.72,8.69 8.45,8.69 7.86,9.12 8.09,9.81 7.50,9.38 6.91,9.81 7.14,9.12 6.55,8.69 7.28,8.69"/><polygon points="8.30,5.00 8.53,5.69 9.25,5.69 8.67,6.12 8.89,6.81 8.30,6.38 7.72,6.81 7.94,6.12 7.35,5.69 8.08,5.69"/><polygon points="10.50,2.80 10.72,3.49 11.45,3.49 10.86,3.92 11.09,4.61 10.50,4.19 9.91,4.61 10.14,3.92 9.55,3.49 10.28,3.49"/></g></svg></span></h1>
       <div class="sub">Σύστημα επιδοτούμενων προγραμμάτων</div>
     </div>
     <div class="hdr-acts">
-      <button class="hdr-theme" id="btnTheme" title="Εναλλαγή φωτεινού / σκοτεινού">🌙</button>
+      <button class="hdr-theme" id="btnA11y" aria-label="Προσβασιμότητα"
+              title="Προσβασιμότητα — μέγεθος γραμμάτων, αντίθεση, κινήσεις"
+              aria-expanded="false">♿</button>
+      <button class="hdr-theme" id="btnTheme" aria-label="Εναλλαγή φωτεινού / σκοτεινού θέματος"
+              title="Εναλλαγή φωτεινού / σκοτεινού">🌙</button>
       <button class="hdr-out" id="btnLogout" title="Αποσύνδεση">Έξοδος</button>
     </div>
   </div>
 </header>
+
+<!-- ══════════════ ΠΡΟΣΒΑΣΙΜΟΤΗΤΑ (ΑΜΕΑ) ══════════════
+     Ρυθμίσεις που μένουν αποθηκευμένες στη συσκευή και εφαρμόζονται
+     πριν σχεδιαστεί η σελίδα, ώστε να μην αναβοσβήνει. -->
+<div id="a11y" class="sheet off" role="dialog" aria-modal="true"
+     aria-labelledby="a11yTtl" hidden>
+  <div class="sheet-in">
+    <div class="sheet-h">
+      <h2 id="a11yTtl">♿ Προσβασιμότητα</h2>
+      <button class="btn gh sm" id="a11yClose" aria-label="Κλείσιμο">✕</button>
+    </div>
+    <p class="hint">Οι ρυθμίσεις ισχύουν σε όλη την εφαρμογή και θυμούνται στη συσκευή σου.</p>
+
+    <div class="field">
+      <label for="a11ySize">Μέγεθος γραμμάτων — <b id="a11ySizeV">100%</b></label>
+      <input type="range" id="a11ySize" min="90" max="175" step="5" value="100"
+             aria-describedby="a11ySizeH">
+      <div class="fnote" id="a11ySizeH">Από 90% έως 175%. Η διάταξη προσαρμόζεται· τίποτα δεν κρύβεται.</div>
+    </div>
+
+    <div class="a11y-opts" id="a11yOpts"></div>
+
+    <div class="btnrow">
+      <button class="btn gh sm" id="a11yReset">↺ Επαναφορά</button>
+    </div>
+
+    <details class="acc" style="margin-top:14px">
+      <summary>Δήλωση προσβασιμότητας</summary>
+      <div class="body">
+        <p>Η εφαρμογή σχεδιάζεται σύμφωνα με τις <b>WCAG 2.1, επίπεδο ΑΑ</b>:
+          πλοήγηση αποκλειστικά με πληκτρολόγιο, εμφανής δείκτης εστίασης, κείμενο
+          που αναδιπλώνεται και μεγαλώνει χωρίς απώλεια περιεχομένου, σήμανση
+          <span class="tag">ARIA</span> στα διαδραστικά στοιχεία, αντίθεση
+          τουλάχιστον 4,5:1 και σεβασμός της ρύθμισης «λιγότερες κινήσεις» του
+          λειτουργικού σου.</p>
+        <p>Τα χρώματα <b>δεν</b> είναι η μόνη πληροφορία: κάθε κατάσταση συνοδεύεται
+          από κείμενο ή σύμβολο. Οι εικόνες είναι διακοσμητικές και αποκρύπτονται
+          από τους αναγνώστες οθόνης.</p>
+        <p><b>Βρήκες εμπόδιο;</b> Γράψε μας τι δεν μπόρεσες να κάνεις και με ποιο
+          βοήθημα — διορθώνεται κατά προτεραιότητα.</p>
+      </div>
+    </details>
+  </div>
+</div>
 
 <nav class="steps">
   <div class="steps-in" id="steps">
@@ -485,7 +673,7 @@ footer.foot{
   </div>
 </nav>
 
-<main>
+<main id="main" tabindex="-1">
 
 <!-- ══════════════ ΑΡΧΙΚΗ ══════════════ -->
 <section class="pane on" id="pn">
@@ -539,10 +727,14 @@ footer.foot{
     <div id="fileList" style="margin-top:12px"></div>
     <div class="btnrow">
       <button class="btn pri" id="btnAnalyzeSec">🔎 Ανάλυση ενότητας</button>
+      <button class="btn gh sm" id="btnDocs">📎 Έγγραφα</button>
       <button class="btn gh sm" id="btnPasteSec">✏️ Επικόλληση κειμένου</button>
       <button class="btn gh sm" id="btnDemoSec">🧪 Δοκιμαστική πρόσκληση</button>
       <button class="btn gh sm" id="btnExportSec">💾 Εξαγωγή ενότητας</button>
+      <span class="vr"></span>
+      <button class="btn gh sm" data-clear="p0">🧹 Καθαρισμός αρχείων</button>
     </div>
+    <div id="docsBox" style="margin-top:14px"></div>
     <div id="pasteWrap" style="display:none;margin-top:14px">
       <div class="field">
         <label for="rawText">Κείμενο πρόσκλησης</label>
@@ -555,7 +747,18 @@ footer.foot{
 
   <div class="card">
     <h2>📡 Νέες προσκλήσεις <span class="tag" id="feedWhen"></span></h2>
-    <p class="hint">Αυτόματη αναζήτηση κάθε πρωί στη <b>Διαύγεια</b> — εκεί αναρτώνται υποχρεωτικά οι προσκλήσεις υπουργείων, περιφερειών και των ΟΤΔ του LEADER. Βρήκες κάτι; Πάτησε «Νέα ενότητα από αυτή».</p>
+    <p class="hint">Αυτόματη αναζήτηση <b>κάθε ώρα</b> στη <b>Διαύγεια</b> — εκεί αναρτώνται υποχρεωτικά οι προσκλήσεις υπουργείων, περιφερειών και των ΟΤΔ του LEADER.</p>
+
+    <div class="field ac" style="margin-bottom:10px">
+      <label for="feedArea">📍 Δείξε μόνο ό,τι αφορά συγκεκριμένες περιοχές</label>
+      <input type="text" id="feedArea" data-ac="area" autocomplete="off"
+             placeholder="Γράψε περιφέρεια, περιφερειακή ενότητα ή δήμο — π.χ. Θεσσαλία, Λάρισα"
+             role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="feedArea_ac">
+      <div class="aclist" id="feedArea_ac" role="listbox" aria-label="Προτάσεις περιοχών" hidden></div>
+      <div class="fnote">Βάλε όσες θέλεις. Κρατούνται και οι <b>πανελλαδικές</b> δράσεις, που ισχύουν παντού.</div>
+      <div class="chips" id="feedAreaSel" style="margin-top:8px"></div>
+    </div>
+
     <div class="tagbar" id="feedTags"></div>
     <div id="feedList"></div>
     <div class="btnrow">
@@ -575,6 +778,7 @@ footer.foot{
     <p class="hint">Πριν ασχοληθείς με τον φάκελο: δώσε την πρόσκληση, πες <b>πού βρίσκεται</b> η επιχείρηση και πέντε βασικά στοιχεία. Θα δεις αμέσως αν το επενδυτικό σχέδιο ενισχύεται — και με τι ποσοστό.</p>
 
     <div id="qSource"></div>
+    <div class="btnrow"><button class="btn gh sm" data-clear="p1">🧹 Καθαρισμός γρήγορου ελέγχου</button></div>
   </div>
 
   <div class="card">
@@ -586,8 +790,12 @@ footer.foot{
       <div class="field"><label for="q_cUnitReg">Περιφερειακή ενότητα</label>
         <select id="q_cUnitReg" data-k="cUnitReg"><option value="">— επιλογή —</option></select>
         <div class="fnote" id="q_unitNote"></div></div>
-      <div class="field"><label for="q_cCity">Δήμος / πόλη</label>
-        <input type="text" id="q_cCity" data-k="cCity" placeholder="π.χ. Λάρισα"></div>
+      <div class="field ac"><label for="q_cCity">Δήμος / πόλη</label>
+        <input type="text" id="q_cCity" data-k="cCity" data-ac="1" placeholder="Γράψε και διάλεξε — π.χ. Λάρισα"
+               autocomplete="off" role="combobox" aria-expanded="false"
+               aria-autocomplete="list" aria-controls="q_cCity_ac">
+        <div class="aclist" id="q_cCity_ac" role="listbox" aria-label="Προτάσεις δήμων" hidden></div>
+        <div class="fnote" id="q_cityNote">Μόλις διαλέξεις, συμπληρώνονται μόνα τους η περιφέρεια και η περιφερειακή ενότητα.</div></div>
     </div>
     <div id="q_areaBox" style="margin-top:12px"></div>
   </div>
@@ -654,6 +862,7 @@ footer.foot{
       <h2>🔎 Τι εντόπισε η ανάλυση</h2>
       <p class="hint">Ό,τι βρέθηκε αυτόματα είναι <b>επεξεργάσιμο</b>. Διόρθωσε ή συμπλήρωσε — τα διορθωμένα στοιχεία τροφοδοτούν όλα τα επόμενα βήματα.</p>
       <div class="kpis" id="anaKpis"></div>
+      <div class="btnrow"><button class="btn gh sm" data-clear="p2">🧹 Καθαρισμός ευρημάτων</button></div>
     </div>
     <div class="card"><h2>🗂️ Ταυτότητα δράσης</h2><div class="grid g2" id="fIdent"></div></div>
     <div class="card"><h2>💰 Χρηματοδοτικά στοιχεία</h2><div class="grid g3" id="fFin"></div></div>
@@ -720,7 +929,12 @@ footer.foot{
     <h3 style="margin-top:20px">Έδρα &amp; τόπος υλοποίησης</h3>
     <div class="grid g3">
       <div class="field"><label for="cAddr">Διεύθυνση έδρας</label><input type="text" id="cAddr" data-k="cAddr"></div>
-      <div class="field"><label for="cCity">Πόλη / ΤΚ</label><input type="text" id="cCity" data-k="cCity"></div>
+      <div class="field ac"><label for="cCity">Δήμος / πόλη</label>
+        <input type="text" id="cCity" data-k="cCity" data-ac="1" placeholder="Γράψε και διάλεξε — π.χ. Λάρισα"
+               autocomplete="off" role="combobox" aria-expanded="false"
+               aria-autocomplete="list" aria-controls="cCity_ac">
+        <div class="aclist" id="cCity_ac" role="listbox" aria-label="Προτάσεις δήμων" hidden></div>
+        <div class="fnote" id="cityNote"></div></div>
       <div class="field"><label for="cRegion">Περιφέρεια υλοποίησης <span class="req">*</span></label>
         <select id="cRegion" data-k="cRegion"><option value="">— επιλογή —</option></select>
         <div class="fnote" id="regNote"></div></div>
@@ -754,6 +968,7 @@ footer.foot{
       <div class="field"><label for="rPhone">Τηλέφωνο επικοινωνίας</label><input type="tel" id="rPhone" data-k="rPhone"></div>
       <div class="field"><label for="rMail">Email επικοινωνίας</label><input type="email" id="rMail" data-k="rMail"></div>
     </div>
+    <div class="btnrow"><button class="btn gh sm" data-clear="p3">🧹 Καθαρισμός στοιχείων φορέα</button></div>
   </div>
 
   <div class="card">
@@ -793,6 +1008,7 @@ footer.foot{
       με <span class="tag acc">ΒΑΘΜΟΙ</span> όσα δίνουν μόρια.</p>
     <div class="kpis" id="reqKpis"></div>
     <div id="reqFields" style="margin-top:14px"></div>
+    <div class="btnrow"><button class="btn gh sm" data-clear="p4">🧹 Καθαρισμός απαντήσεων</button></div>
   </div>
   <div class="card">
     <h2>✅ Έλεγχος επιλεξιμότητας</h2>
@@ -826,7 +1042,7 @@ footer.foot{
     <div id="budMsgs" style="margin-top:14px"></div>
     <div class="btnrow">
       <button class="btn sm" id="btnAutoBud">✨ Αυτόματη κατανομή</button>
-      <button class="btn sm" id="btnClearBud">🧹 Μηδενισμός</button>
+      <button class="btn sm" data-clear="p5">🧹 Μηδενισμός ποσών</button>
       <button class="btn sm" id="btnCsv">📊 Εξαγωγή CSV</button>
     </div>
   </div>
@@ -848,6 +1064,8 @@ footer.foot{
       <button class="btn" id="btnDocx">📄 Λήψη Word</button>
       <button class="btn" id="btnCopy">📋 Αντιγραφή κειμένου</button>
       <button class="btn" id="btnSavePrj">💾 Αποθήκευση έργου</button>
+      <span class="vr"></span>
+      <button class="btn gh sm" data-clear="p6">🧹 Καθαρισμός αίτησης & εντύπων</button>
     </div>
     <div id="docWarn" style="margin-top:12px"></div>
   </div>
@@ -874,6 +1092,8 @@ footer.foot{
     <div class="btnrow">
       <button class="btn sm" id="btnAddDoc">＋ Προσθήκη δικαιολογητικού</button>
       <button class="btn sm" id="btnPrintDocs">🖨️ Εκτύπωση λίστας</button>
+      <span class="vr"></span>
+      <button class="btn gh sm" data-clear="p7">🧹 Καθαρισμός δικαιολογητικών</button>
     </div>
   </div>
   <div class="card">
@@ -885,14 +1105,22 @@ footer.foot{
 </main>
 
 <footer class="foot">
-  Επιλέξιμο — σύστημα επιδοτούμενων προγραμμάτων. Λειτουργεί εξ ολοκλήρου στη συσκευή σου· κανένα στοιχείο δεν αποστέλλεται σε διακομιστή.<br>
-  Ανεξάρτητο εργαλείο. Δεν αποτελεί υπηρεσία του Δημοσίου και δεν υποκαθιστά την υποβολή στο ΟΠΣΚΕ/ΠΣΚΕ.
+  <div class="cr">
+    <b>© <span id="crYear">2026</span> Επιλέξιμο</b>
+    Με την επιφύλαξη παντός δικαιώματος.
+    <button class="lnk" id="btnA11y2">♿ Προσβασιμότητα</button>
+  </div>
+  <div class="fdisc">
+    Λειτουργεί εξ ολοκλήρου στη συσκευή σου· κανένα στοιχείο δεν αποστέλλεται σε διακομιστή.<br>
+    Ανεξάρτητο εργαλείο. Δεν αποτελεί υπηρεσία του Δημοσίου και δεν υποκαθιστά την υποβολή στο ΟΠΣΚΕ/ΠΣΚΕ.
+  </div>
 </footer>
 
 <div class="fab noprint">
+  <button class="btn gh" id="fabPrev" title="Προηγούμενο βήμα">‹ Προηγούμενο</button>
   <button class="btn pri" id="fabNext" title="Επόμενο βήμα">Επόμενο ›</button>
 </div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
@@ -941,6 +1169,59 @@ function applyTheme(t){
   let t=null; try{ t=localStorage.getItem(THEME_KEY); }catch(e){}
   if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
 })();
+
+/* ── 0β. Προσβασιμότητα (ΑΜΕΑ) ────────────────────────────────────────────
+   Έξι ρυθμίσεις που μένουν στη συσκευή. Εφαρμόζονται ΠΡΙΝ σχεδιαστεί η
+   σελίδα, όπως και το θέμα, για να μην αναβοσβήνει. Καμία δεν κρύβει
+   περιεχόμενο: το κείμενο αναδιπλώνεται και η διάταξη προσαρμόζεται. */
+const A11Y_KEY='espa_a11y';
+const A11Y_OPTS=[
+  ['contrast','Υψηλή αντίθεση','Σκουρότερα γράμματα και εντονότερα περιγράμματα — αντίθεση άνω του 7:1.'],
+  ['ul','Υπογράμμιση συνδέσμων','Οι σύνδεσμοι ξεχωρίζουν χωρίς να βασίζονται στο χρώμα.'],
+  ['sp','Αραιό κείμενο','Μεγαλύτερο διάστιχο και αποστάσεις — βοηθά στη δυσλεξία.'],
+  ['tap','Μεγάλα κουμπιά','Στόχοι αφής τουλάχιστον 44×44 — για χειρισμό με τρέμουλο ή σε κίνηση.'],
+  ['motion','Χωρίς κινήσεις','Σταματά τα εφέ εμφάνισης και την ομαλή κύλιση.'],
+];
+let A11Y = {fs:100, contrast:0, ul:0, sp:0, tap:0, motion:0};
+function a11yLoad(){
+  try{
+    const r=JSON.parse(localStorage.getItem(A11Y_KEY)||'null');
+    if(r && typeof r==='object') A11Y=Object.assign(A11Y,r);
+  }catch(e){}
+  A11Y.fs = Math.min(175, Math.max(90, +A11Y.fs||100));
+}
+function a11yApply(save){
+  const r=document.documentElement;
+  r.style.setProperty('--fs', (A11Y.fs/100).toFixed(2));
+  A11Y.contrast ? r.setAttribute('data-contrast','high') : r.removeAttribute('data-contrast');
+  A11Y.ul       ? r.setAttribute('data-ul','1')          : r.removeAttribute('data-ul');
+  A11Y.sp       ? r.setAttribute('data-sp','1')          : r.removeAttribute('data-sp');
+  A11Y.tap      ? r.setAttribute('data-tap','1')         : r.removeAttribute('data-tap');
+  // «full» σημαίνει: ο χρήστης θέλει ρητά τις κινήσεις, ακόμη κι αν το
+  // λειτουργικό του ζητά λιγότερες. Αλλιώς σέβεται τη ρύθμιση του συστήματος.
+  r.setAttribute('data-motion', A11Y.motion ? 'less' : 'full');
+  if(save){ try{ localStorage.setItem(A11Y_KEY, JSON.stringify(A11Y)); }catch(e){} }
+}
+(function initA11y(){ a11yLoad(); a11yApply(false); })();
+
+function a11yRender(){
+  const v=document.getElementById('a11ySizeV'), sl=document.getElementById('a11ySize');
+  if(v) v.textContent=A11Y.fs+'%';
+  if(sl && +sl.value!==A11Y.fs) sl.value=A11Y.fs;
+  const box=document.getElementById('a11yOpts');
+  if(box) box.innerHTML=A11Y_OPTS.map(([k,t,d])=>
+    `<label class="a11y-opt"><input type="checkbox" data-a11y="${k}" ${A11Y[k]?'checked':''}>`+
+    `<span><b>${t}</b><small>${d}</small></span></label>`).join('');
+}
+function a11yOpen(on){
+  const el=document.getElementById('a11y'); if(!el) return;
+  if(on){ a11yRender(); el.hidden=false; el.classList.remove('off');
+          const c=document.getElementById('a11yClose'); if(c) c.focus(); }
+  else  { el.classList.add('off'); el.hidden=true;
+          const b=document.getElementById('btnA11y'); if(b) b.focus(); }
+  const b=document.getElementById('btnA11y');
+  if(b) b.setAttribute('aria-expanded', on?'true':'false');
+}
 
 /* ── 0. Πύλη εισόδου ──────────────────────────────────────────────────────
    ΣΗΜΑΝΤΙΚΟ, και γραμμένο εδώ για να μην ξεχαστεί: αυτό είναι στατικό site.
@@ -1034,9 +1315,25 @@ function toast(msg,ms){
   const t=$('#toast'); t.textContent=msg; t.classList.add('on');
   clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'), ms||2600);
 }
+const TRANSLIT = {
+  Α:'A',Β:'V',Γ:'G',Δ:'D',Ε:'E',Ζ:'Z',Η:'I',Θ:'TH',Ι:'I',Κ:'K',Λ:'L',Μ:'M',Ν:'N',
+  Ξ:'X',Ο:'O',Π:'P',Ρ:'R',Σ:'S',Τ:'T',Υ:'Y',Φ:'F',Χ:'CH',Ψ:'PS',Ω:'O',
+  α:'a',β:'v',γ:'g',δ:'d',ε:'e',ζ:'z',η:'i',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',
+  ξ:'x',ο:'o',π:'p',ρ:'r',σ:'s',ς:'s',τ:'t',υ:'y',φ:'f',χ:'ch',ψ:'ps',ω:'o'
+};
+/** Όνομα αρχείου που το κατεβάζει σωστά κάθε browser και κάθε σύστημα. */
+function safeName(name){
+  const src = String(name||'αρχείο').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  let out='';
+  for(const ch of src) out += (TRANSLIT[ch] !== undefined ? TRANSLIT[ch] : ch);
+  out = out.replace(/[^A-Za-z0-9._-]+/g,'-').replace(/-{2,}/g,'-').replace(/^[-.]+/,'');
+  const m = /^(.*?)(\.[A-Za-z0-9]{1,5})?$/.exec(out) || [];
+  const base = (m[1]||'file').slice(0,70).replace(/[-.]+$/,'') || 'file';
+  return base + (m[2]||'');
+}
 function dlBlob(name, blob){
   const u=URL.createObjectURL(blob), a=document.createElement('a');
-  a.href=u; a.download=name; document.body.appendChild(a); a.click();
+  a.href=u; a.download=safeName(name); document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(u); a.remove();},400);
 }
 const todayISO = ()=> new Date().toISOString().slice(0,10);
@@ -1191,6 +1488,9 @@ const S = {
     kad:[], costs:[], crits:[], docs:[], secs:[], reqs:{}, areas:[], regionRates:{}
   },
   co:{}, budget:{}, scores:{}, goals:[], docsDone:{}, docsExtra:[], unlocked:false,
+  critAns:{},                  // απαντήσεις στα κρίσιμα κριτήρια της πρόσκλησης
+  formAns:{},                  // ό,τι έγραψε ο χρήστης στα έντυπα, ανά ενότητα εντύπου
+  callSrc:null,                // από πού ήρθε η πρόσκληση: ΑΔΑ, Διαύγεια, σύνδεσμοι
   parts:Object.fromEntries(DOC_PARTS.map(p=>[p[0],true]))
 };
 
@@ -2416,6 +2716,256 @@ function fillRegionSelects(){
     sel.disabled = !units.length;
   });
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   ΓΕΩΓΡΑΦΙΑ: αυτόματη συμπλήρωση δήμου και φίλτρο περιοχής
+   Τα δεδομένα (333 δήμοι με την ΠΕ καθενός, 262 λαϊκά ονόματα πόλεων)
+   φορτώνονται από το areas.json, που παράγεται από τους ίδιους πίνακες
+   αυτού του αρχείου — δεν υπάρχουν δύο πηγές αλήθειας.
+   Αν δεν φορτωθεί, τα πεδία δουλεύουν ως απλό κείμενο· τίποτα δεν σπάει.
+   ══════════════════════════════════════════════════════════════════════ */
+let AREAS = null;      // ό,τι ήρθε από το areas.json
+let AC = [];           // ευρετήριο αναζήτησης: δήμοι + ΠΕ + περιφέρειες
+
+/** Κόβει την κατάληξη, ώστε «Λάρισα» να βρίσκει «Λαρισαίων». */
+function acCut(w){
+  return w.replace(/(ΕΩΝ|ΩΝ|ΟΥΣ|ΟΥ|ΑΣ|ΗΣ|ΟΣ|ΕΣ|ΑΙ|Α|Η|Ο|Σ)$/,'');
+}
+function acWords(t){
+  return normKeep(t).replace(/[^Α-Ω0-9]+/g,' ').trim().split(' ').filter(w=>w.length>1);
+}
+function acBuild(){
+  AC = [];
+  if(!AREAS) return;
+  const pe2reg = {};
+  Object.keys(AREAS.units||{}).forEach(r=>(AREAS.units[r]||[]).forEach(u=>{ pe2reg[u]=r; }));
+  const skipped = [];
+  // Οι δήμοι. Όποιος έχει ΠΕ που δεν γνωρίζει αυτό το αρχείο αγνοείται —
+  // καλύτερα να λείπει μια γραμμή, παρά να προταθεί λάθος περιφέρεια.
+  Object.keys(AREAS.munis||{}).forEach(pe=>{
+    const reg = pe2reg[pe];
+    if(!reg){ skipped.push(pe); return; }
+    (AREAS.munis[pe]||[]).forEach(n=>{
+      AC.push({ t:'mu', n:n, pe:pe, reg:reg, alts:[],
+                W:acWords(n+' '+pe+' '+reg), KW:acWords(n) });
+    });
+  });
+  const byName = {};
+  AC.forEach(x=>{ byName[x.n]=x; });
+  Object.keys(AREAS.alias||{}).forEach(a=>{
+    const x = byName[AREAS.alias[a]];
+    if(!x) return;
+    x.alts.push(a);
+    x.AN = (x.AN||[]).concat(normKeep(a).replace(/\s+/g,' ').trim());
+  });
+  // Περιφερειακές ενότητες και περιφέρειες: χρησιμεύουν στο φίλτρο περιοχής.
+  Object.keys(AREAS.munis||{}).forEach(pe=>{
+    const reg = pe2reg[pe]; if(!reg) return;
+    AC.push({ t:'pe', n:pe, pe:pe, reg:reg, alts:[],
+              W:acWords(pe+' '+reg), KW:acWords(pe) });
+  });
+  (AREAS.regions||[]).forEach(r=>{
+    AC.push({ t:'reg', n:r, pe:'', reg:r, alts:[], W:acWords(r), KW:acWords(r) });
+  });
+  if(skipped.length) console.warn('areas.json: άγνωστες ΠΕ', skipped);
+}
+async function loadAreas(){
+  try{
+    const r = await fetch('areas.json');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    AREAS = await r.json();
+    acBuild();
+  }catch(e){
+    AREAS=null; AC=[];
+    console.warn('areas.json δεν φορτώθηκε:', e.message||e);
+  }
+  // Τα πεδία που εξαρτώνται από τη γεωγραφία ξανασχεδιάζονται μόλις έρθει.
+  if($('#p0') && $('#p0').classList.contains('on')) renderFeed();
+}
+
+/** Αναζήτηση περιοχής. types: ποιοι τύποι επιτρέπονται. */
+function acFind(q, types, lim){
+  if(!AC.length) return [];
+  const toks = acWords(q);
+  if(!toks.length) return [];
+  const Q = normKeep(q).replace(/\s+/g,' ').trim();
+  const out = [];
+  for(const x of AC){
+    if(types && types.indexOf(x.t)<0) continue;
+    // Ψευδώνυμο πόλης: μετράει μόνο ως ολόκληρη φράση («Λάρισα»,
+    // «Πτολεμαΐδα»), ώστε το «Νέο Ηράκλειο» να μη πιάνει το «Ηράκλειο».
+    let alias = 0;
+    for(const a of (x.AN||[])){
+      if(a===Q) alias = Math.max(alias, 7);
+      else if(a.startsWith(Q)) alias = Math.max(alias, 6);
+    }
+    if(alias){
+      out.push({x:x, sc:alias, byName:true});
+      continue;
+    }
+    let sc = 0, miss = false;
+    for(const t of toks){
+      let best = 0;
+      for(const w of x.W){
+        if(w === t){ best = Math.max(best, 5); continue; }
+        if(w.startsWith(t)){ best = Math.max(best, 4); continue; }
+        const ct = acCut(t);
+        if(ct.length>=3 && acCut(w).startsWith(ct)){ best = Math.max(best, 3); continue; }
+        if(w.indexOf(t)>=0) best = Math.max(best, 1);
+      }
+      if(!best){ miss = true; break; }
+      // Ό,τι ταιριάζει στο ΟΝΟΜΑ μετράει περισσότερο από ό,τι ταιριάζει
+      // μόνο στην ΠΕ ή στην περιφέρεια.
+      if(x.KW.some(w=>w.startsWith(t))) best += 2;
+      sc += best;
+    }
+    if(miss) continue;
+    if(x.t==='reg') sc += 1.5;        // οι περιφέρειες πρώτες σε ισοπαλία
+    else if(x.t==='pe') sc += 0.5;
+    // Ταίριαξε στο ίδιο το όνομα, ή μόνο στην ΠΕ / περιφέρεια του;
+    const byName = toks.every(t=>x.KW.some(w=>w.startsWith(t) ||
+                     (acCut(t).length>=3 && acCut(w).startsWith(acCut(t)))));
+    out.push({x:x, sc:sc, byName:byName});
+  }
+  // «Λάρισα» πρέπει να δίνει τη Λάρισα, όχι και τους επτά δήμους της ΠΕ
+  // Λάρισας. Οι έμμεσες αντιστοιχίες κρατιούνται μόνο όταν δεν υπάρχει
+  // καμία άμεση — τότε είναι χρήσιμες («Θεσσαλία» → οι δήμοι της).
+  const direct = out.filter(o=>o.byName);
+  const use = direct.length ? direct : out;
+  use.sort((a,b)=> b.sc-a.sc || a.x.n.localeCompare(b.x.n,'el'));
+  return use.slice(0, lim||8).map(o=>o.x);
+}
+/** Τονίζει το κομμάτι που πληκτρολόγησε ο χρήστης. */
+function acMark(text, q){
+  const toks = acWords(q); if(!toks.length) return esc(text);
+  const N = normKeep(text);
+  let hit = -1, len = 0;
+  for(const t of toks){
+    const i = N.indexOf(t);
+    if(i>=0 && (hit<0 || i<hit)){ hit=i; len=t.length; }
+  }
+  if(hit<0) return esc(text);
+  return esc(text.slice(0,hit))+'<mark>'+esc(text.slice(hit,hit+len))+'</mark>'+esc(text.slice(hit+len));
+}
+/** Πώς λέγεται μια περιοχή στη διεπαφή. */
+function acLabel(x){
+  return x.t==='reg' ? 'Περιφέρεια '+x.n : x.t==='pe' ? 'ΠΕ '+x.pe : 'Δήμος '+x.n;
+}
+
+/* ── Αυτόματη συμπλήρωση στο πεδίο «Δήμος / πόλη» ───────────────────── */
+let acOpenEl = null, acIdx = -1, acHits = [];
+function acListEl(inp){ return $('#'+inp.id+'_ac'); }
+function acClose(){
+  if(acOpenEl){
+    const l=acListEl(acOpenEl); if(l){ l.hidden=true; l.innerHTML=''; }
+    acOpenEl.setAttribute('aria-expanded','false');
+  }
+  acOpenEl=null; acIdx=-1; acHits=[];
+}
+function acShow(inp){
+  const l = acListEl(inp); if(!l) return;
+  const q = inp.value.trim();
+  if(q.length<2){ acClose(); return; }
+  const area = inp.dataset.ac==='area';
+  acHits = acFind(q, area? ['reg','pe','mu'] : ['mu'], area? 9 : 8);
+  acOpenEl = inp; acIdx = -1;
+  if(!acHits.length){
+    l.innerHTML = AC.length
+      ? ('<div class="acempty">Καμία '+(area?'περιοχή':'δήμος')+' δεν ταιριάζει.'+
+         (area?'':' Μπορείς να το γράψεις ελεύθερα.')+'</div>')
+      : '<div class="acempty">Η λίστα περιοχών δεν φόρτωσε — γράψε το όνομα ελεύθερα.</div>';
+  } else {
+    const t0 = acWords(q)[0]||'';
+    l.innerHTML = acHits.map((x,i)=>{
+      const alt = x.t==='mu' && x.alts.find(a=>normKeep(a).indexOf(t0)===0);
+      const head = alt ? alt+' — '+acLabel(x) : acLabel(x);
+      const sub  = x.t==='reg' ? ((AREAS&&(AREAS.units[x.n]||[]).length)||0)+' περιφερειακές ενότητες'
+                 : x.t==='pe'  ? x.reg+' · '+((AREAS&&(AREAS.munis[x.n]||[]).length)||0)+' δήμοι'
+                 : 'ΠΕ '+x.pe+' · '+x.reg;
+      return '<div class="acitem" role="option" aria-selected="false" data-aci="'+i+'">'+
+             acMark(head,q)+'<small>'+esc(sub)+'</small></div>';
+    }).join('');
+  }
+  l.hidden=false;
+  inp.setAttribute('aria-expanded','true');
+}
+function acMove(d){
+  const l=acOpenEl?acListEl(acOpenEl):null; if(!l||!acHits.length) return;
+  acIdx = (acIdx + d + acHits.length + 1) % (acHits.length + 1);
+  $$('.acitem', l).forEach((el,i)=>{
+    const on = i===acIdx;
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-selected', on?'true':'false');
+    if(on) el.scrollIntoView({block:'nearest'});
+  });
+}
+/** Προσθέτει περιοχή στο φίλτρο της ροής. */
+async function areaAdd(x){
+  const sel = LIB.feedAreas||(LIB.feedAreas=[]);
+  if(!sel.some(y=>y.t===x.t && y.n===x.n))
+    sel.push({t:x.t, n:x.n, pe:x.pe, reg:x.reg});
+  await areaSave();
+  renderFeed();
+}
+async function areaSave(){
+  try{ await idbPut('meta',{k:'feedAreas', v:LIB.feedAreas||[]}); }catch(e){}
+}
+
+/** Διαλέγει δήμο: συμπληρώνει μόνη της περιφέρεια και περιφερειακή ενότητα.
+    Στο πεδίο μένει το όνομα που έγραψε ο χρήστης («Λάρισα», «Πτολεμαΐδα»),
+    ενώ ο επίσημος δήμος κρατιέται χωριστά, γιατί αυτός γράφεται στα έντυπα. */
+function acPick(i){
+  const x = acHits[i]; if(!x) return;
+  if(acOpenEl && acOpenEl.dataset.ac==='area'){
+    const inp = acOpenEl;
+    acClose();
+    inp.value = '';
+    areaAdd(x);
+    toast('Φίλτρο: '+acLabel(x), 2600);
+    return;
+  }
+  const typed = acWords(acOpenEl ? acOpenEl.value : '')[0] || '';
+  const alias = (x.alts||[]).find(a=>normKeep(a).indexOf(typed)===0);
+  S.co.cCity    = alias || x.n;
+  S.co.cMuni    = x.n;
+  S.co.cRegion  = x.reg;
+  S.co.cUnitReg = x.pe;
+  save();
+  acClose();
+  fillRegionSelects();
+  renderCompany();
+  if($('#p1').classList.contains('on')) renderQuick();
+  markSteps();
+  setNote(['q_cityNote','cityNote'],
+          'Δήμος '+x.n+' · ΠΕ '+x.pe+' · '+x.reg+' — συμπληρώθηκαν αυτόματα.', 'ok');
+  toast(x.reg+(x.pe?' · ΠΕ '+x.pe:''), 2600);
+}
+function acBind(){
+  document.addEventListener('input', e=>{
+    if(e.target.dataset && e.target.dataset.ac) acShow(e.target);
+  });
+  document.addEventListener('keydown', e=>{
+    const inp=e.target;
+    if(!(inp.dataset && inp.dataset.ac)) return;
+    if(e.key==='ArrowDown'){ e.preventDefault(); if(acOpenEl!==inp) acShow(inp); acMove(1); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); acMove(-1); }
+    else if(e.key==='Enter'){
+      if(acOpenEl===inp && acIdx>=0 && acIdx<acHits.length){ e.preventDefault(); acPick(acIdx); }
+    }
+    else if(e.key==='Escape'){ if(acOpenEl===inp){ e.stopPropagation(); acClose(); } }
+    else if(e.key==='Tab'){ acClose(); }
+  });
+  // mousedown, όχι click: το click θα χανόταν γιατί το blur κλείνει πρώτο τη λίστα.
+  document.addEventListener('mousedown', e=>{
+    const it = e.target.closest ? e.target.closest('.acitem') : null;
+    if(it){ e.preventDefault(); acPick(+it.dataset.aci); return; }
+    if(!(e.target.dataset && e.target.dataset.ac)) acClose();
+  });
+  document.addEventListener('focusout', e=>{
+    if(e.target.dataset && e.target.dataset.ac) setTimeout(()=>{ if(acOpenEl===e.target) acClose(); }, 160);
+  });
+}
+
 /** Γράφει το ίδιο σχόλιο σε όσα σημεία υπάρχουν (βήμα 1 και βήμα 3). */
 function setNote(ids, text, cls){
   ids.forEach(id=>{
@@ -3003,7 +3553,6 @@ function buildDoc(){
       <div>Σφραγίδα επιχείρησης<br><br><br><br>__________________________<br>${esc(co.cName||'')}</div></div>`);
   }
 
-  out.push(`<p class="muted" style="margin-top:26px;font-size:11px">Το παρόν συντάχθηκε με το «Επιλέξιμο» και αποτελεί σχέδιο προς έλεγχο. Η επίσημη υποβολή γίνεται στο ${esc(c.system||'ΟΠΣΚΕ')}.</p>`);
   return out.join('\n');
 }
 function genDoc(){
@@ -3223,8 +3772,70 @@ function renderAdvisor(){
    και παράγει συμπληρωμένο κείμενο με την ΙΔΙΑ δομή — για αντιγραφή στο
    επίσημο έντυπο ή στο ΟΠΣΚΕ.
    ══════════════════════════════════════════════════════════════════════ */
+/* Ένα αρχείο θέλει συμπλήρωση όταν έχει κενά προς γέμισμα: σειρές από
+   τελείες ή κάτω παύλες, πεδία «…: ______», ή ρητή αυτοπεριγραφή ως
+   έντυπο / υπόδειγμα / αίτηση / υπεύθυνη δήλωση. Έτσι πιάνονται και τα
+   αρχεία που ο χρήστης δεν σήμανε μόνος του. */
+function looksFillable(text){
+  const t=(text||'').slice(0,60000);
+  if(t.length<120) return false;
+  const dots  = (t.match(/[.·]{6,}|_{5,}/g)||[]).length;
+  const colons= (t.match(/[^\n]{3,60}:\s*(?:\n|[.·_]{3,})/g)||[]).length;
+  const boxes = (t.match(/[☐□■▢]/g)||[]).length;
+  const N=normKeep(t.slice(0,3000));
+  const says = /ΥΠΟΔΕΙΓΜΑ|ΕΝΤΥΠΟ|ΑΙΤΗΣΗ ΣΤΗΡΙΞΗΣ|ΑΙΤΗΣΗ ΧΡΗΜΑΤΟΔΟΤΗΣΗΣ|ΥΠΕΥΘΥΝΗ ΔΗΛΩΣΗ|ΔΗΛΩΣΗ ΤΟΥ Ν\. ?1599|ΠΑΡΑΡΤΗΜΑ ΥΠΟΔΕΙΓΜΑΤΩΝ/.test(N);
+  return says || dots>=4 || colons>=8 || boxes>=4;
+}
 function formFiles(){
-  return (S.files||[]).filter(f=>['Έντυπο','Υπεύθυνη δήλωση'].includes(f.kind));
+  return (S.files||[]).filter(f=>
+    ['Έντυπο','Υπεύθυνη δήλωση'].includes(f.kind) ||
+    (f.kind!=='Πρόσκληση' && looksFillable(f.text)));
+}
+/* Οι τίτλοι με τους οποίους μια πρόσκληση ονομάζει τα έντυπά της. */
+const FORM_TITLE = /ΥΠΟΔΕΙΓΜΑ|ΕΝΤΥΠΟ|ΑΙΤΗΣΗ ΣΤΗΡΙΞΗΣ|ΑΙΤΗΣΗ ΧΡΗΜΑΤΟΔΟΤΗΣΗΣ|ΑΙΤΗΣΗ ΥΠΟΒΟΛΗΣ|ΥΠΕΥΘΥΝΗ ΔΗΛΩΣΗ|ΔΗΛΩΣΗ ΜΜΕ|ΔΗΛΩΣΗ ΣΩΡΕΥΣΗΣ|ΔΗΛΩΣΗ DE ?MINIMIS|ΠΙΝΑΚΑΣ ΣΥΜΜΟΡΦΩΣΗΣ|ΦΥΛΛΟ ΣΥΜΜΟΡΦΩΣΗΣ/;
+/* Τι πρέπει να συμπληρωθεί: τα αρχεία που ανέβηκαν ΚΑΙ τα υποδείγματα που
+   κρύβονται στα παραρτήματα της πρόσκλησης — εκεί βρίσκονται συνήθως,
+   μέσα στο ίδιο PDF, χωρίς χωριστό αρχείο. */
+function formTargets(){
+  const out = formFiles().map(f=>({name:f.name, text:f.text, kind:f.kind, from:'file'}));
+  const R = S.raw||'';
+  const cand = [];
+  for(const sc of (S.call.secs||[])){
+    const n = normKeep(sc.title);
+    if(!FORM_TITLE.test(n) || tocLike(sc.title)) continue;
+    const body = R.slice(sc.start, Math.min(sc.end, sc.start+30000));
+    if(body.replace(/\s/g,'').length < 150) continue;
+    const name = sc.title.replace(/\s+/g,' ').trim().slice(0,90);
+    // Χρειάζονται τουλάχιστον δύο πεδία: αλλιώς είναι απλός τίτλος
+    // παραρτήματος («Α. ΥΠΟΔΕΙΓΜΑΤΑ») και δεν έχει τι να συμπληρωθεί.
+    const heads = formSections(body);
+    if(heads.length < 2) continue;
+    cand.push({name:name, text:body, kind:'Έντυπο', from:'call',
+               a:sc.start, b:Math.min(sc.end, sc.start+30000)});
+  }
+  // Αν ένα παράρτημα περιέχει άλλο, κρατάμε το ΕΣΩΤΕΡΙΚΟ: αυτό είναι το
+  // συγκεκριμένο υπόδειγμα, το εξωτερικό είναι το περιτύλιγμα.
+  const keep = cand.filter(x=>!cand.some(y=>y!==x && y.a>=x.a && y.b<=x.b && (y.b-y.a)<(x.b-x.a)));
+  for(const x of keep){
+    if(out.length>=14) break;
+    const key = normKeep(x.name).slice(0,26);
+    if(out.some(o=>normKeep(o.name).slice(0,26)===key)) continue;
+    out.push({name:x.name, text:x.text, kind:x.kind, from:x.from});
+  }
+  return out;
+}
+/** Κλειδί αποθήκευσης των απαντήσεων ενός εντύπου. */
+function formKey(f){ return (f.name||'έντυπο').slice(0,80); }
+function formGet(f, h){
+  const o=(S.formAns||{})[formKey(f)]||{};
+  return o[h.slice(0,120)];
+}
+function formSet(f, h, v){
+  if(!S.formAns) S.formAns={};
+  const k=formKey(f);
+  if(!S.formAns[k]) S.formAns[k]={};
+  if(v==null) delete S.formAns[k][h.slice(0,120)];
+  else S.formAns[k][h.slice(0,120)]=v;
 }
 /** Οι ενότητες/ερωτήσεις ενός εντύπου. */
 function formSections(text){
@@ -3243,7 +3854,24 @@ function formSections(text){
   const firstNum = out.findIndex(t=>/^\d{1,2}[\.\)]/.test(t));
   const numbered = out.filter(t=>/^\d{1,2}[\.\)]/.test(t));
   if(numbered.length>=3) return out.slice(firstNum);
-  return out;
+  if(out.length>=2) return out;
+  // Έντυπα και υποδείγματα δεν έχουν «ενότητες»: έχουν ΠΕΔΙΑ — γραμμές που
+  // τελειώνουν σε άνω κάτω τελεία ή σε τελείες προς συμπλήρωση.
+  const fields=[];
+  for(const ln of String(text||'').split('\n')){
+    const t = ln.trim();
+    if(t.length<4 || t.length>120) continue;
+    const m = /^(.{3,110}?)\s*[:]\s*[.·_…\s]*$/.exec(t) || /^(.{3,110}?)\s*[.·_]{4,}\s*$/.exec(t);
+    if(!m) continue;
+    const lbl = m[1].trim().replace(/\s+/g,' ');
+    if(!/[Α-Ωα-ωΆ-Ώά-ώ]{3}/.test(lbl)) continue;
+    if(/^\d+[\.\)]?$/.test(lbl)) continue;
+    const k = normKeep(lbl).slice(0,22);
+    if(fields.some(x=>normKeep(x).slice(0,22)===k)) continue;
+    fields.push(lbl);
+    if(fields.length>=40) break;
+  }
+  return fields.length>=2 ? fields : out;
 }
 /** Τι κείμενο ταιριάζει σε κάθε ενότητα εντύπου. */
 function fillFor(heading){
@@ -3254,7 +3882,8 @@ function fillFor(heading){
             `κύριος ΚΑΔ ${co.cKad||'—'}, έδρα ${[co.cAddr,co.cCity].filter(Boolean).join(', ')||'—'}, `+
             `νόμιμος εκπρόσωπος ${co.rName||'—'}.`];
   if(/ΤΟΠΟΣ|ΕΓΚΑΤΑΣΤΑΣ|ΧΩΡΟΘΕΤΗΣ|ΠΕΡΙΦΕΡΕΙ/.test(n))
-    return [`Τόπος υλοποίησης: ${[co.cUnit||co.cAddr, co.cCity].filter(Boolean).join(', ')||'—'}. `+
+    return [`Τόπος υλοποίησης: ${[co.cUnit||co.cAddr, co.cCity].filter(Boolean).join(', ')||'—'}`+
+            `${co.cMuni?', Δήμος '+co.cMuni:''}. `+
             `Περιφέρεια ${co.cRegion||'—'}${co.cUnitReg?', ΠΕ '+co.cUnitReg:''}.`];
   if(/ΦΥΣΙΚΟ ΑΝΤΙΚΕΙΜΕΝ|ΠΕΡΙΓΡΑΦΗ (ΤΟΥ )?(ΕΡΓΟΥ|ΣΧΕΔΙΟΥ|ΕΠΕΝΔΥΣ)|ΣΚΟΠΟΣ|ΑΝΤΙΚΕΙΜΕΝΟ/.test(n))
     return P.slice(1,5);
@@ -3285,39 +3914,91 @@ function fillFor(heading){
             `κύκλος εργασιών ${co.cTurn1?eur2(+co.cTurn1):'—'}, ενεργητικό ${co.cAssets?eur2(+co.cAssets):'—'}.`];
   return null;
 }
+/** Το αυτόματο κείμενο για μια ενότητα εντύπου, ως απλό κείμενο. */
+function formAuto(h){
+  const b = fillFor(h);
+  return b ? b.join('\n') : '';
+}
+/** Το τελικό κείμενο μιας ενότητας: ό,τι έγραψε ο χρήστης, αλλιώς το αυτόματο. */
+function formVal(f, h){
+  const u = formGet(f, h);
+  return (u!=null && u!=='') ? u : formAuto(h);
+}
+/* Το παραγόμενο έγγραφο ακολουθεί ΑΚΡΙΒΩΣ τη δομή του εντύπου της
+   πρόσκλησης. Δεν μπαίνει πάνω του καμία σημείωση της εφαρμογής: ό,τι
+   τυπωθεί ή κατεβεί είναι το έντυπο του φορέα, συμπληρωμένο. */
 function buildForm(file){
   const heads = formSections(file.text);
   const out = [`<h1>${esc(file.name.replace(/\.[^.]+$/,''))}</h1>`,
-               `<p class="cen"><b>${esc(S.co.cName||'')}</b> — ΑΦΜ ${esc(S.co.cAfm||'')} · ${esc(grDate(todayISO()))}</p>`,
-               `<p class="muted">Συμπληρωμένο κείμενο με τη δομή του εντύπου «${esc(file.name)}» της πρόσκλησης. Αντίγραψέ το στο επίσημο έντυπο ή στο ${esc(S.call.system||'ΟΠΣΚΕ')}.</p>`];
+               `<p class="cen"><b>${esc(S.co.cName||'')}</b>${S.co.cAfm?' — ΑΦΜ '+esc(S.co.cAfm):''} · ${esc(grDate(todayISO()))}</p>`];
   if(!heads.length){
-    out.push('<p class="muted">Δεν αναγνωρίστηκαν ενότητες στο έντυπο. Χρησιμοποίησε την πλήρη αίτηση.</p>');
+    out.push('<p>Δεν αναγνωρίστηκαν ενότητες στο έντυπο. Χρησιμοποίησε την πλήρη αίτηση.</p>');
   }
-  let filled=0;
   heads.forEach(h=>{
-    const body = fillFor(h);
+    const v = formVal(file, h);
     out.push(`<h2>${esc(h)}</h2>`);
-    if(body){
-      filled++;
-      out.push(body.length>1 ? `<ul>${body.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`
-                             : `<p>${esc(body[0])}</p>`);
+    if(v){
+      const ls = v.split('\n').filter(x=>x.trim());
+      out.push(ls.length>1 ? `<ul>${ls.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`
+                           : `<p>${esc(ls[0]||'')}</p>`);
     } else {
-      out.push(`<p class="muted">[Συμπληρώνεται — δεν αντιστοιχεί σε δεδομένο της μελέτης]</p>`);
+      out.push('<p>&nbsp;</p>');
     }
   });
-  out.push(`<p class="muted" style="margin-top:22px;font-size:11px">${filled} από ${heads.length} ενότητες συμπληρώθηκαν αυτόματα. Παρήχθη με το «Επιλέξιμο» — έλεγξέ το πριν την υποβολή.</p>`);
+  out.push(`<p class="sig cen">${esc(S.co.cCity||'')}${S.co.cCity?', ':''}${esc(grDate(todayISO()))}<br><br>`+
+           `Ο/Η νόμιμος εκπρόσωπος<br><br>${esc(S.co.rName||'')}</p>`);
   return out.join('\n');
 }
+/* ── Πίνακας συμπλήρωσης: αυτόματα από τη μελέτη + χειροκίνητη γραφή ── */
+let formOpen = -1;
 function renderForms(){
   const el=$('#formsBox'); if(!el) return;
-  const fs=formFiles();
-  el.innerHTML = fs.length
-    ? fs.map((f,i)=>`<div class="filerow">
-        <span class="ic">${KIND_ICON[f.kind]}</span>
-        <span class="nm">${esc(f.name)}<br><span class="mt">${formSections(f.text).length} ενότητες</span></span>
-        <button class="btn sm" data-form="${i}">📝 Σύνταξη</button>
-      </div>`).join('')
-    : `<div class="note"><b>Δεν εντοπίστηκαν έντυπα στα συνημμένα.</b>Ανέβασε στη βιβλιοθήκη τα υποδείγματα της πρόσκλησης (έντυπο υποβολής, υπεύθυνες δηλώσεις) και σήμανέ τα ως «Έντυπο».</div>`;
+  const fs=formTargets();
+  if(!fs.length){
+    el.innerHTML = `<div class="note"><b>Δεν εντοπίστηκαν αρχεία προς συμπλήρωση.</b>Ψάχτηκαν τα αρχεία της ενότητας <b>και τα παραρτήματα της πρόσκλησης</b>. Ανέβασε τα υποδείγματα του φορέα (έντυπο υποβολής, υπεύθυνες δηλώσεις, πίνακες) — αναγνωρίζονται μόνα τους, αλλιώς σήμανέ τα ως «Έντυπο».</div>`;
+    return;
+  }
+  if(formOpen>=fs.length) formOpen=-1;
+  el.innerHTML = fs.map((f,i)=>{
+    const heads = formSections(f.text);
+    const auto  = heads.filter(h=>formAuto(h)).length;
+    const mine  = heads.filter(h=>{const v=formGet(f,h); return v!=null && v!=='';}).length;
+    return `<div class="filerow">
+      <span class="ic">${KIND_ICON[f.kind]||'📝'}</span>
+      <span class="nm">${esc(f.name)}${f.from==='call'?' <span class="tag acc">από την πρόσκληση</span>':''}<br><span class="mt">${heads.length} πεδία · `+
+      `<b class="auto">${auto} συμπληρώνονται αυτόματα</b>${mine?` · <b class="man">${mine} γραμμένα από εσένα</b>`:''}</span></span>
+      <button class="btn sm ${formOpen===i?'pri':''}" data-form="${i}">${formOpen===i?'▾ Κλείσιμο':'📝 Συμπλήρωση'}</button>
+    </div>`;
+  }).join('') + (formOpen>=0 ? formEditHtml(fs[formOpen], formOpen) : '');
+}
+function formEditHtml(f, idx){
+  const heads = formSections(f.text);
+  if(!heads.length)
+    return `<div class="note warn" style="margin-top:12px"><b>Δεν αναγνωρίστηκαν πεδία σε αυτό το αρχείο.</b>Αν είναι σαρωμένο PDF (εικόνα) δεν περιέχει κείμενο. Χρησιμοποίησε την πλήρη αίτηση του βήματος 6.</div>`;
+  return `<div class="card" style="margin:12px 0 0;background:var(--bg)">
+    <h3>📝 ${esc(f.name)}</h3>
+    <p class="hint">Κάθε πεδίο συμπληρώνεται <b>από τα στοιχεία της μελέτης</b> όπου μπορεί.
+      Ό,τι γράψεις εσύ υπερισχύει και αποθηκεύεται. Το <span class="auto">αυτόματο</span> το βρήκε
+      η εφαρμογή· το <span class="man">δικό σου</span> το έγραψες εσύ.</p>
+    ${heads.map((h,j)=>{
+      const a=formAuto(h), u=formGet(f,h), mine=(u!=null&&u!=='');
+      return `<div class="fm">
+        <div class="fm-h">
+          <span class="t">${esc(h)}</span>
+          ${mine ? '<span class="man">δικό σου</span>'
+                 : (a ? '<span class="auto">αυτόματο</span>'
+                      : '<span class="tag warn">συμπλήρωσε</span>')}
+          ${mine && a ? `<button class="btn gh sm" data-fmrst="${j}">↺ Επαναφορά αυτόματου</button>`:''}
+        </div>
+        <textarea data-fmi="${j}" placeholder="${a?'':'Γράψε εδώ — δεν βρέθηκε αντίστοιχο στοιχείο στη μελέτη'}"
+          >${esc(mine? u : a)}</textarea>
+      </div>`;
+    }).join('')}
+    <div class="btnrow">
+      <button class="btn pri" data-fmbuild="${idx}">📄 Σύνταξη εντύπου</button>
+      <button class="btn gh sm" data-fmauto="${idx}">✨ Επαναφορά όλων στα αυτόματα</button>
+    </div>
+  </div>`;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -3464,7 +4145,8 @@ const idbGet = (st,k)=> idbDo(st,'readonly', s=>s.get(k));
 const idbAll = (st)  => idbDo(st,'readonly', s=>s.getAll());
 const idbDel = (st,k)=> idbDo(st,'readwrite',s=>s.delete(k));
 
-const LIB = { list:[], activeId:null, feed:null, feedTag:'', feedQuery:'', feedSeen:'' };
+const LIB = { list:[], activeId:null, feed:null, feedTag:'', feedQuery:'', feedSeen:'',
+              feedAreas:[] };   // περιοχές που διάλεξε ο χρήστης στη ροή
 
 function newId(){ return 'S'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
@@ -3527,6 +4209,8 @@ async function libLoad(){
     LIB.activeId = m? m.v : (LIB.list[0]? LIB.list[0].id : null);
     const fs = await idbGet('meta','feedSeen');
     LIB.feedSeen = fs? fs.v : '';
+    const fa = await idbGet('meta','feedAreas');
+    LIB.feedAreas = (fa && Array.isArray(fa.v)) ? fa.v : [];
   }catch(e){ console.error(e); }
 }
 async function secSave(){
@@ -3538,7 +4222,9 @@ async function secSave(){
     files:S.files||[],
     state:{ raw:S.raw, call:S.call, co:S.co, budget:S.budget, scores:S.scores, critAns:S.critAns,
             goals:S.goals, docsDone:S.docsDone, docsExtra:S.docsExtra,
-            parts:S.parts, unlocked:S.unlocked }
+            parts:S.parts, unlocked:S.unlocked,
+            formAns:S.formAns, callSrc:S.callSrc,
+            titleHint:S.titleHint, dateHint:S.dateHint }
   };
   try{ await idbPut('sections',rec); }catch(e){ console.error(e); }
   const i=LIB.list.findIndex(x=>x.id===rec.id);
@@ -3553,6 +4239,8 @@ async function secCreate(name, note){
           totalBudget:'',minBudget:'',maxBudget:'',intensity:'',regime:'',duration:'',
           system:'',kad:[],costs:[],crits:[],docs:[],secs:[],reqs:{},areas:[],regionRates:{}};
   S.budget={}; S.scores={}; S.docsDone={}; S.docsExtra=[]; S.critAns={};
+  S.formAns={}; S.callSrc=null;
+  formOpen=-1;
   LIB.activeId=id;
   await idbPut('meta',{k:'active',v:id});
   await secSave();
@@ -3566,6 +4254,8 @@ async function secOpen(id){
   const st=rec.state||{};
   S.raw=st.raw||''; S.budget=st.budget||{}; S.scores=st.scores||{};
   S.critAns=st.critAns||{};
+  S.formAns=st.formAns||{}; S.callSrc=st.callSrc||null;
+  S.titleHint=st.titleHint||''; S.dateHint=st.dateHint||'';
   S.goals=st.goals||[]; S.docsDone=st.docsDone||{}; S.docsExtra=st.docsExtra||[];
   S.parts=st.parts||S.parts; S.unlocked=!!st.unlocked;
   S.co=Object.assign({},S.co,st.co||{});
@@ -3643,17 +4333,51 @@ async function feedLoad(force){
   renderFeed();
   if(CATALOG) renderHome();
 }
+/* ── Φίλτρο περιοχής στη ροή ──────────────────────────────────────────
+   Οι περιοχές κάθε ανάρτησης υπολογίζονται στον διακομιστή (feed.py), πάνω
+   στο ΠΛΗΡΕΣ κείμενο της πρόσκλησης — όχι μόνο στον τίτλο. Είναι ένδειξη
+   για το φιλτράρισμα· η τελική κρίση για το πού «πιάνει» η δράση βγαίνει
+   από την ανάλυση, στο βήμα «Περιοχές εφαρμογής». */
+function feedAreaMatch(i){
+  const sel = LIB.feedAreas||[];
+  if(!sel.length) return true;
+  const a = i.areas||{};
+  if(a.national) return true;                       // πανελλαδικό: ισχύει παντού
+  const regs=a.regs||[], units=a.units||[], munis=a.munis||[];
+  const T = normKeep(i.title+' '+(i.org||''));
+  return sel.some(x=>{
+    if(x.t==='reg'){
+      if(regs.indexOf(x.n)>=0) return true;
+      if(units.some(u=>(AREAS&&(AREAS.units[x.n]||[]).indexOf(u)>=0))) return true;
+      const st=(AREAS&&AREAS.stems&&AREAS.stems[x.n])||[];
+      return st.some(k=>T.indexOf(normKeep(k))>=0);
+    }
+    if(x.t==='pe') return units.indexOf(x.n)>=0 || T.indexOf(normKeep(x.n))>=0
+                        || munis.some(m=>(AREAS&&(AREAS.munis[x.n]||[]).indexOf(m)>=0));
+    return munis.indexOf(x.n)>=0 || T.indexOf(normKeep(x.n))>=0;
+  });
+}
+function renderFeedAreas(){
+  const el=$('#feedAreaSel'); if(!el) return;
+  const sel=LIB.feedAreas||[];
+  el.innerHTML = sel.length
+    ? sel.map((x,i)=>`<span class="chip on" data-arx="${i}" style="cursor:pointer"
+        title="Αφαίρεση">✓ ${esc(acLabel(x))} ✕</span>`).join('')+
+      `<span class="chip" data-arx="-1" style="cursor:pointer">🧹 Καθάρισε τις περιοχές</span>`
+    : '';
+}
 function renderFeed(){
   const el=$('#feedList'), tb=$('#feedTags'), wh=$('#feedWhen'), dot=$('#feedDot');
   if(!el) return;
   const f=LIB.feed;
   if(!f){ el.innerHTML='<p class="hint">Φόρτωση…</p>'; return; }
   if(f.error){
-    el.innerHTML = `<div class="note warn"><b>Η ροή δεν φορτώθηκε.</b>${esc(f.error)}. Η αυτόματη αναζήτηση τρέχει στον διακομιστή του GitHub μία φορά την ημέρα — αν μόλις ανέβηκε η εφαρμογή, το πρώτο αρχείο μπορεί να μην έχει παραχθεί ακόμη.</div>`;
+    el.innerHTML = `<div class="note warn"><b>Η ροή δεν φορτώθηκε.</b>${esc(f.error)}. Η αυτόματη αναζήτηση τρέχει στον διακομιστή του GitHub κάθε ώρα — αν μόλις ανέβηκε η εφαρμογή, το πρώτο αρχείο μπορεί να μην έχει παραχθεί ακόμη.</div>`;
     if(wh) wh.textContent='';
     return;
   }
-  if(wh) wh.textContent = f.updated? ('ενημέρωση '+grDate(f.updated.slice(0,10))) : '';
+  if(wh) wh.textContent = f.updated? ('ενημέρωση '+grDate(f.updated.slice(0,10))+' '+f.updated.slice(11,16)) : '';
+  renderFeedAreas();
   const items=(f.items||[]);
   const tags=[...new Set(items.flatMap(i=>i.tags||[]))].sort();
   if(tb) tb.innerHTML = [['','όλες']].concat(tags.map(t=>[t,t]))
@@ -3661,60 +4385,249 @@ function renderFeed(){
   const q = normKeep(LIB.feedQuery||'');
   const shown = items.filter(i=>
     (!LIB.feedTag || (i.tags||[]).includes(LIB.feedTag)) &&
-    (!q || normKeep(i.title+' '+(i.org||'')).includes(q)));
+    (!q || normKeep(i.title+' '+(i.org||'')).includes(q)) &&
+    feedAreaMatch(i));
   const isNew = i => !LIB.feedSeen || (i.firstSeen||i.date||'') > LIB.feedSeen;
   const nNew = items.filter(isNew).length;
   if(dot){ dot.style.display = nNew? '' : 'none'; dot.textContent = nNew+' νέα'; }
-  el.innerHTML = shown.length ? shown.slice(0,60).map(i=>`
+  const nArea=(LIB.feedAreas||[]).length;
+  const hasSec = !!S.sectionId;
+  const secNm = (S.sectionName||'ενότητά μου').slice(0,26);
+  el.innerHTML = shown.length ? shown.slice(0,60).map(i=>{
+    const a=i.areas||{};
+    const where = a.national ? '<span class="tag ok">πανελλαδικό</span>'
+      : (a.regs||[]).slice(0,4).map(r=>`<span class="tag acc">${esc(r)}</span>`).join('')+
+        ((a.regs||[]).length>4?`<span class="tag">+${(a.regs||[]).length-4}</span>`:'');
+    return `
     <div class="feeditem ${isNew(i)?'new':''}">
       <div class="t">${isNew(i)?'🆕 ':''}${esc(i.title)}</div>
       <div class="m">
         <span>📅 ${esc(grDate(i.date)||'—')}</span>
         ${i.org?`<span>🏛️ ${esc(i.org)}</span>`:''}
         ${(i.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}
+        ${where}
       </div>
       <div class="acts">
         ${i.hasText
-          ? `<button class="btn sm pri" data-fgo="${esc(i.id)}">⚡ Άμεση ανάλυση</button>`
+          ? `<button class="btn sm pri" data-fgo="${esc(i.id)}">⚡ Άμεση ανάλυση</button>
+             <span class="vr"></span>
+             <button class="btn sm" data-fput="${esc(i.id)}" ${hasSec?'':'disabled'}
+               title="${hasSec?'Προσθήκη στην ενεργή ενότητα, χωρίς να φτιαχτεί νέα':'Διάλεξε πρώτα ενεργή ενότητα'}">＋ Προσθήκη στην «${esc(secNm)}»</button>`
           : `<button class="btn sm pri" data-fadd="${esc(i.id)}">＋ Νέα ενότητα από αυτή</button>`}
+        <span class="vr"></span>
         <a class="btn sm gh" href="${esc(i.url)}" target="_blank" rel="noopener">↗ Διαύγεια</a>
         ${i.doc?`<a class="btn sm gh" href="${esc(i.doc)}" target="_blank" rel="noopener">⬇ Έγγραφο</a>`:''}
         ${i.hasText?`<button class="btn sm gh" data-fadd="${esc(i.id)}">＋ Κενή ενότητα</button>`:''}
       </div>
-      ${i.hasText?'<div class="rdy">📄 Το κείμενο της πρόσκλησης έχει κατέβει — η ανάλυση γίνεται με ένα κλικ</div>':''}
-    </div>`).join('')
-    : '<p class="hint">Καμία εγγραφή με αυτή την ετικέτα.</p>';
+      ${i.hasText?`<div class="rdy">📄 Το κείμενο της πρόσκλησης έχει κατέβει — η ανάλυση γίνεται με ένα κλικ${
+        i.nLinks?` · ${i.nLinks} σύνδεσμοι συνημμένων`:''}</div>`:''}
+    </div>`;}).join('')
+    : (nArea
+        ? `<div class="note"><b>Καμία ανάρτηση για ${esc((LIB.feedAreas||[]).map(acLabel).join(' · '))}.</b>
+             Οι προσκλήσεις για μια περιοχή δεν βγαίνουν κάθε μέρα. Αφαίρεσε περιοχές ή άφησε
+             τη ροή να γεμίσει — η αναζήτηση τρέχει κάθε ώρα.</div>`
+        : '<p class="hint">Καμία εγγραφή με αυτή την ετικέτα.</p>');
 }
+
 /* Παίρνει το κείμενο της πρόσκλησης που κατέβασε ο ημερήσιος συλλέκτης,
    φτιάχνει ενότητα και τρέχει αμέσως την ανάλυση. Ο χρήστης δεν ψάχνει,
    δεν κατεβάζει και δεν ανεβάζει τίποτα. */
 async function feedAnalyze(it){
+  const d = await feedDoc(it);
+  await secCreate(it.title.slice(0,70), it.url);
+  S.titleHint = it.title || '';
+  S.dateHint  = it.date || '';
+  S.callSrc = {ada:d.ada, url:it.url, doc:it.doc||d.doc||'', org:it.org||'',
+               date:it.date||'', pages:d.pages||0, links:d.links||[], areas:d.areas||{}};
+  S.files.push(...feedFiles(it, d));
+  await secSave();
+  renderLib(); renderFiles(); renderCallDocs();
+  await runAnalyze(mergedText(), S.sectionName);
+  const nCrit=(S.call.crits||[]).filter(x=>x.kind==='pass').length;
+  const nSc  =(S.call.crits||[]).filter(x=>x.kind!=='pass').length;
+  go('p4');
+  toast(`Αναλύθηκε: ${d.pages||'?'} σελίδες · ${nCrit} κρίσιμες προϋποθέσεις, `+
+        `${nSc} βαθμολογούμενα κριτήρια, ${(S.call.kad||[]).length} ΚΑΔ`+
+        ((d.links||[]).length?` · ${d.links.length} σύνδεσμοι συνημμένων`:''), 7000);
+}
+
+/* Κατεβάζει το κείμενο μιας ανάρτησης της ροής. Επιστρέφει το αρχείο
+   όπως το έγραψε ο συλλέκτης: κείμενο, σελίδες, σύνδεσμοι, περιοχές. */
+async function feedDoc(it){
   const ada = it.id.startsWith('dv:') ? it.id.slice(3) : '';
   if(!ada) throw new Error('άγνωστος ΑΔΑ');
   const r = await fetch('calls/'+encodeURIComponent(ada)+'.json', {cache:'default'});
   if(!r.ok) throw new Error('HTTP '+r.status);
   const d = await r.json();
   if(!d.text || d.text.length < 400) throw new Error('κενό κείμενο');
-
-  await secCreate(it.title.slice(0,70), it.url);
-  S.titleHint = it.title || '';
-  S.dateHint  = it.date || '';
-  S.files.push({ name:(it.title.slice(0,60)||'Πρόσκληση')+'.pdf',
-                 size:0, added:new Date().toISOString(),
-                 kind:'Πρόσκληση', chars:d.text.length, text:d.text });
-  S.files.push({ name:'Στοιχεία ανάρτησης.txt', size:0, added:new Date().toISOString(),
-                 kind:'Άλλο', chars:0,
-                 text:`${it.title}\n\nΦορέας: ${it.org||'—'}\nΗμερομηνία: ${it.date||'—'}\n`+
-                      `ΑΔΑ: ${ada}\nΔιαύγεια: ${it.url}\nΈγγραφο: ${it.doc||'—'}\n`+
-                      `Σελίδες: ${d.pages||'—'}\n`});
+  d.ada = d.ada || ada;
+  return d;
+}
+/** Τα αρχεία που φτιάχνει μια ανάρτηση της ροής μέσα σε μια ενότητα. */
+function feedFiles(it, d){
+  return [
+    { name:(it.title.slice(0,60)||'Πρόσκληση')+'.pdf', size:0,
+      added:new Date().toISOString(), kind:'Πρόσκληση',
+      chars:d.text.length, text:d.text },
+    { name:'Στοιχεία ανάρτησης.txt', size:0, added:new Date().toISOString(),
+      kind:'Άλλο', chars:0,
+      text:`${it.title}\n\nΦορέας: ${it.org||'—'}\nΗμερομηνία: ${it.date||'—'}\n`+
+           `ΑΔΑ: ${d.ada}\nΔιαύγεια: ${it.url}\nΈγγραφο: ${it.doc||d.doc||'—'}\n`+
+           `Σελίδες: ${d.pages||'—'}\n`+
+           ((d.links||[]).length? '\nΣύνδεσμοι της πρόσκλησης:\n'+d.links.join('\n')+'\n' : '') }
+  ];
+}
+/* Προσθέτει την πρόσκληση στην ΕΝΕΡΓΗ ενότητα — δεν φτιάχνει νέα. Χρησιμεύει
+   όταν ο μελετητής δουλεύει έναν φάκελο και θέλει να βάλει μέσα και μια
+   τροποποίηση ή μια δεύτερη συναφή πρόσκληση. */
+async function feedAttach(it){
+  if(!S.sectionId) throw new Error('δεν υπάρχει ενεργή ενότητα');
+  const d = await feedDoc(it);
+  const already = (S.files||[]).some(f=>(f.text||'').slice(0,300)===d.text.slice(0,300));
+  if(already){ toast('Η πρόσκληση υπάρχει ήδη σε αυτή την ενότητα', 4000); return; }
+  if(!S.titleHint) S.titleHint = it.title||'';
+  if(!S.dateHint)  S.dateHint  = it.date||'';
+  S.callSrc = {ada:d.ada, url:it.url, doc:it.doc||d.doc||'', org:it.org||'',
+               date:it.date||'', pages:d.pages||0, links:d.links||[], areas:d.areas||{}};
+  S.files.push(...feedFiles(it, d));
   await secSave();
-  renderLib(); renderFiles();
+  renderLib(); renderFiles(); renderCallDocs();
   await runAnalyze(mergedText(), S.sectionName);
-  const nCrit=(S.call.crits||[]).filter(x=>x.kind==='pass').length;
-  const nSc  =(S.call.crits||[]).filter(x=>x.kind!=='pass').length;
   go('p4');
-  toast(`Αναλύθηκε: ${d.pages||'?'} σελίδες · ${nCrit} κρίσιμες προϋποθέσεις, `+
-        `${nSc} βαθμολογούμενα κριτήρια, ${(S.call.kad||[]).length} ΚΑΔ`, 7000);
+  toast(`Προστέθηκε στην «${(S.sectionName||'').slice(0,30)}» · `+
+        `${d.pages||'?'} σελίδες · ${(d.links||[]).length} σύνδεσμοι συνημμένων`, 6000);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ΕΓΓΡΑΦΑ ΤΗΣ ΠΡΟΣΚΛΗΣΗΣ
+   Ό,τι μπορεί να κατεβάσει ή να διαβάσει ο χρήστης: το επίσημο PDF της
+   Διαύγειας, κάθε διεύθυνση που αναφέρει η ίδια η πρόσκληση (εκεί κρέμονται
+   τα παραρτήματα και τα έντυπα), και το κείμενο που κρατάει η ενότητα.
+   ══════════════════════════════════════════════════════════════════════ */
+/** Διεύθυνση σε αναγνώσιμη μορφή: οι ΑΔΑ της Διαύγειας είναι ελληνικοί και
+    έρχονται ποσοστιαία κωδικοποιημένοι. */
+function urlNice(u){
+  let t=u;
+  try{ t=decodeURIComponent(u); }catch(e){}
+  t=t.replace(/^https?:\/\//,'');
+  return t.length>92 ? t.slice(0,90)+'…' : t;
+}
+/** Οι σύνδεσμοι που αναφέρει η ενότητα — από τη ροή και από τα κείμενα. */
+function callLinks(){
+  const out=[], seen=new Set();
+  const add=(u,why)=>{
+    if(!u || !/^https?:\/\//i.test(u)) return;
+    const k=u.replace(/\/+$/,'').toLowerCase();
+    if(seen.has(k)) return;
+    seen.add(k); out.push({u, why});
+  };
+  const src=S.callSrc||{};
+  add(src.url, 'Η απόφαση στη Διαύγεια');
+  add(src.doc, 'Το επίσημο PDF της πρόσκλησης');
+  (src.links||[]).forEach(u=>add(u,'Αναφέρεται στην πρόσκληση'));
+  // Και ό,τι γράφεται μέσα στα κείμενα της ενότητας, για όσες ενότητες
+  // φτιάχτηκαν πριν υπάρξει το callSrc ή από χειροκίνητο ανέβασμα.
+  (S.files||[]).forEach(f=>{
+    const m=(f.text||'').match(/https?:\/\/[^\s<>"')\]}]+/g)||[];
+    m.slice(0,60).forEach(u=>add(u.replace(/[.,;:)\]}'"»·]+$/,''), 'Από το «'+f.name.slice(0,34)+'»'));
+  });
+  return out.slice(0,60);
+}
+function renderCallDocs(){
+  const el=$('#docsBox'); if(!el) return;
+  if(!el.dataset.on){ el.innerHTML=''; return; }
+  const ls=callLinks(), fs=(S.files||[]).filter(f=>(f.text||'').length>40);
+  if(!ls.length && !fs.length){
+    el.innerHTML = '<div class="note"><b>Δεν υπάρχει ακόμη πρόσκληση σε αυτή την ενότητα.</b>'+
+      'Διάλεξε μια ανάρτηση από τη ροή («Άμεση ανάλυση» ή «Προσθήκη στην ενότητα») ή ανέβασε αρχεία.</div>';
+    return;
+  }
+  el.innerHTML =
+    '<div class="card" style="margin:0;background:var(--bg)">'+
+    '<h3>📎 Έγγραφα &amp; συνημμένα της πρόσκλησης</h3>'+
+    (ls.length
+      ? ls.map(x=>`<div class="dl-row">
+          <span class="nm">${esc(urlNice(x.u))}<small>${esc(x.why)}</small></span>
+          <a class="btn sm" href="${esc(x.u)}" target="_blank" rel="noopener">↗ Άνοιγμα</a>
+          <a class="btn sm gh" href="${esc(x.u)}" download target="_blank" rel="noopener">⬇ Λήψη</a>
+        </div>`).join('')
+      : '<p class="hint">Η πρόσκληση δεν αναφέρει διευθύνσεις εγγράφων.</p>')+
+    '<h3 style="margin-top:16px">📄 Κείμενα που κρατάει η ενότητα</h3>'+
+    fs.map((f,i)=>`<div class="dl-row">
+        <span class="nm">${esc(f.name)}<small>${esc(f.kind||'')} · ${NF.format(f.chars||0)} χαρακτήρες</small></span>
+        <button class="btn sm gh" data-dltxt="${i}">⬇ .txt</button>
+      </div>`).join('')+
+    `<div class="btnrow">
+       <button class="btn sm pri" id="btnZipAll">🗜️ Λήψη όλων σε ZIP</button>
+       <button class="btn sm gh" id="btnDocsHide">Κλείσιμο</button>
+     </div>
+     <div class="note" style="margin-top:10px"><b>Τι κατεβαίνει και τι όχι.</b>
+       Η Διαύγεια αναρτά την πρόσκληση ως <b>ένα</b> PDF, μαζί με τα παραρτήματά της.
+       Τα τυποποιημένα έντυπα (αρχεία Word και Excel) ανεβαίνουν συνήθως
+       <b>μόνο</b> στη σελίδα του φορέα — γι' αυτό δίνονται παραπάνω οι διευθύνσεις
+       που αναφέρει το ίδιο το κείμενο. Το ZIP περιέχει ό,τι έχει διαβαστεί ως κείμενο.</div>`+
+    '</div>';
+}
+async function zipSection(){
+  const fs=(S.files||[]).filter(f=>(f.text||'').length>40);
+  if(!fs.length){ toast('Δεν υπάρχουν κείμενα για συμπίεση'); return; }
+  try{
+    await loadScript(CDN.zip);
+    if(!window.JSZip) throw new Error('jszip');
+    const z=new window.JSZip();
+    const used={};
+    fs.forEach(f=>{
+      let n=(f.name||'αρχείο').replace(/[\\/:*?"<>|]+/g,'_').replace(/\.(pdf|docx?|htm|html|rtf|md)$/i,'')+'.txt';
+      used[n]=(used[n]||0)+1;
+      if(used[n]>1) n=n.replace(/\.txt$/,'')+' ('+used[n]+').txt';
+      z.file(n, f.text);
+    });
+    const ls=callLinks();
+    if(ls.length) z.file('Σύνδεσμοι.txt', ls.map(x=>x.why+'\n'+x.u).join('\n\n')+'\n');
+    const b=await z.generateAsync({type:'blob'});
+    dlBlob(`${(S.sectionName||'ενότητα').replace(/[^\wΑ-Ωα-ωά-ώ]+/g,'-').slice(0,40)}.zip`, b);
+    toast(`Κατέβηκαν ${fs.length} κείμενα σε ZIP`);
+  }catch(e){ toast('Το ZIP δεν φτιάχτηκε: '+(e.message||e), 5000); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ΚΑΘΑΡΙΣΜΟΣ ΑΝΑ ΕΝΟΤΗΤΑ ΤΗΣ ΕΦΑΡΜΟΓΗΣ
+   Κάθε βήμα καθαρίζεται χωριστά, με ρητή επιβεβαίωση που λέει ΤΙ σβήνεται
+   και ΣΕ ΠΟΙΑ ενότητα — ώστε να μην γίνει κατά λάθος.
+   ══════════════════════════════════════════════════════════════════════ */
+const CLEARS = {
+  p0:['τα αρχεία και το κείμενο της πρόσκλησης',
+      ()=>{ S.files=[]; S.raw=''; S.fileName=''; S.titleHint=''; S.dateHint='';
+            S.callSrc=null; }],
+  p1:['τα στοιχεία του γρήγορου ελέγχου και το πόρισμα',
+      ()=>{ ['cRegion','cUnitReg','cCity','cKad','cKad2','cStart','cEme','cTurn1','qBudget']
+              .forEach(k=>{ delete S.co[k]; }); S.unlocked=false; }],
+  p2:['τα ευρήματα της ανάλυσης (η πρόσκληση και τα αρχεία παραμένουν)',
+      ()=>{ S.call={title:'',code:'',authority:'',program:'',fund:'',dateFrom:'',dateTo:'',
+                    totalBudget:'',minBudget:'',maxBudget:'',intensity:'',regime:'',
+                    duration:'',system:'',kad:[],costs:[],crits:[],docs:[],secs:[],
+                    reqs:{},areas:[],regionRates:{}}; }],
+  p3:['όλα τα στοιχεία του φορέα και του επενδυτικού σχεδίου',
+      ()=>{ S.co={}; S.goals=[]; }],
+  p4:['τις απαντήσεις στα κρίσιμα και την αυτοαξιολόγηση στα βαθμολογούμενα',
+      ()=>{ S.critAns={}; S.scores={}; }],
+  p5:['τα ποσά του προϋπολογισμού',
+      ()=>{ S.budget={}; }],
+  p6:['το κείμενο της αίτησης και ό,τι γράφτηκε στα έντυπα',
+      ()=>{ S.formAns={}; const d=$('#docPrev');
+            if(d) d.innerHTML='<p class="muted">Πάτησε «Δημιουργία» για να συνταχθεί η αίτηση.</p>'; }],
+  p7:['τα τσεκαρισμένα δικαιολογητικά και όσα πρόσθεσες',
+      ()=>{ S.docsDone={}; S.docsExtra=[]; }]
+};
+async function clearPane(id){
+  const c = CLEARS[id]; if(!c) return;
+  const nm = S.sectionName || 'ενεργή ενότητα';
+  if(!confirm('Θα σβηστούν '+c[0]+'.\n\nΑφορά την ενότητα «'+nm+'».\n'+
+              'Η ενέργεια δεν αναιρείται. Να συνεχίσω;')) return;
+  c[1]();
+  save(); await secSave();
+  renderAll();
+  toast('Καθαρίστηκε: '+c[0].split('(')[0].trim(), 4000);
 }
 
 function renderFeedSources(){
@@ -3800,7 +4713,12 @@ function go(id){
   if(id==='p6'){ renderDocOpts(); renderForms(); if($('#docPrev').innerHTML.indexOf('Πάτησε')>-1) genDoc(); }
   if(id==='p7') renderDocs();
   markSteps();
-  $('#fabNext').style.display = (id==='p7'||id==='p1'||id==='p0'||id==='pn') ? 'none':'';
+  // Το «επόμενο» κρύβεται στα βήματα που έχουν δικό τους κουμπί συνέχειας
+  // ή είναι τελευταία· το «προηγούμενο» υπάρχει όπου υπάρχει και αυτό,
+  // και επιπλέον στο τελευταίο βήμα, ώστε να μη μένει αδιέξοδο.
+  const noNext = (id==='p7'||id==='p1'||id==='p0'||id==='pn');
+  $('#fabNext').style.display = noNext ? 'none':'';
+  $('#fabPrev').style.display = (noNext && id!=='p7') ? 'none':'';
 }
 function markSteps(){
   const done = {
@@ -3985,9 +4903,66 @@ function bind(){
   $('#steps').addEventListener('click', e=>{
     const b=e.target.closest('.step'); if(b) go(b.dataset.p);
   });
-  $('#fabNext').addEventListener('click', ()=>{
+  // Προσπερνά τα κλειδωμένα βήματα: αλλιώς το «προηγούμενο» από το 4
+  // θα χτυπούσε στο κλειδωμένο 3 και δεν θα πήγαινε πουθενά.
+  const step = d => {
     const cur = PANES.find(p=>$('#'+p).classList.contains('on'));
-    go(PANES[Math.min(PANES.length-1, PANES.indexOf(cur)+1)]);
+    let i = PANES.indexOf(cur) + d;
+    while(i>=0 && i<PANES.length && locked(PANES[i])) i += d;
+    if(i<0 || i>=PANES.length) return;
+    go(PANES[i]);
+  };
+  $('#fabNext').addEventListener('click', ()=>step(1));
+  $('#fabPrev').addEventListener('click', ()=>step(-1));
+
+  /* — προσβασιμότητα (ΑΜΕΑ) — */
+  const a11yBtns = ['#btnA11y','#btnA11y2'];
+  a11yBtns.forEach(id=>{ const b=$(id); if(b) b.addEventListener('click', ()=>a11yOpen(true)); });
+  $('#a11yClose').addEventListener('click', ()=>a11yOpen(false));
+  $('#a11y').addEventListener('mousedown', e=>{ if(e.target.id==='a11y') a11yOpen(false); });
+  $('#a11ySize').addEventListener('input', e=>{
+    A11Y.fs = Math.min(175, Math.max(90, +e.target.value||100));
+    a11yApply(true);
+    const v=$('#a11ySizeV'); if(v) v.textContent=A11Y.fs+'%';
+  });
+  $('#a11yOpts').addEventListener('change', e=>{
+    const k=e.target.dataset.a11y; if(!k) return;
+    A11Y[k] = e.target.checked ? 1 : 0;
+    a11yApply(true);
+  });
+  $('#a11yReset').addEventListener('click', ()=>{
+    A11Y={fs:100,contrast:0,ul:0,sp:0,tap:0,motion:0};
+    a11yApply(true); a11yRender(); toast('Επανήλθαν οι προεπιλογές');
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape' && !$('#a11y').classList.contains('off')) a11yOpen(false);
+  });
+
+  /* — καθαρισμός ανά ενότητα, με ρητή επιβεβαίωση — */
+  document.addEventListener('click', e=>{
+    const c=e.target.closest('[data-clear]');
+    if(c) clearPane(c.dataset.clear);
+  });
+
+  /* — έγγραφα & συνημμένα της πρόσκλησης — */
+  $('#btnDocs').addEventListener('click', ()=>{
+    const el=$('#docsBox');
+    if(el.dataset.on){ delete el.dataset.on; el.innerHTML=''; return; }
+    el.dataset.on='1'; renderCallDocs();
+    el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  $('#docsBox').addEventListener('click', e=>{
+    if(e.target.id==='btnZipAll'){ zipSection(); return; }
+    if(e.target.id==='btnDocsHide'){
+      const el=$('#docsBox'); delete el.dataset.on; el.innerHTML=''; return;
+    }
+    const t=e.target.closest('[data-dltxt]');
+    if(t){
+      const fs=(S.files||[]).filter(f=>(f.text||'').length>40);
+      const f=fs[+t.dataset.dltxt]; if(!f) return;
+      dlBlob((f.name||'κείμενο').replace(/\.[^.]+$/,'')+'.txt',
+             new Blob(['\ufeff'+f.text],{type:'text/plain;charset=utf-8'}));
+    }
   });
 
   /* — βιβλιοθήκη: αρχεία ενότητας — */
@@ -4031,7 +5006,8 @@ function bind(){
   $('#btnExportSec').addEventListener('click', ()=>{
     const rec={id:S.sectionId,name:S.sectionName,note:S.sectionNote,created:S.sectionCreated,
       files:S.files, state:{raw:S.raw,call:S.call,co:S.co,budget:S.budget,scores:S.scores,critAns:S.critAns,
-      goals:S.goals,docsDone:S.docsDone,docsExtra:S.docsExtra,parts:S.parts,unlocked:S.unlocked}};
+      goals:S.goals,docsDone:S.docsDone,docsExtra:S.docsExtra,parts:S.parts,unlocked:S.unlocked,
+      formAns:S.formAns,callSrc:S.callSrc,titleHint:S.titleHint,dateHint:S.dateHint}};
     dlBlob(`espa-${(S.sectionName||'ενότητα').replace(/[^\wΑ-Ωα-ω]+/g,'-').slice(0,40)}.json`,
            new Blob([JSON.stringify(rec)],{type:'application/json'}));
     toast('Η ενότητα εξήχθη');
@@ -4082,6 +5058,24 @@ function bind(){
         fg.disabled=false; fg.textContent=lbl;
       }
       return;
+    }
+    const fp=e.target.closest('[data-fput]');
+    if(fp){
+      const it=((LIB.feed||{}).items||[]).find(x=>x.id===fp.dataset.fput); if(!it) return;
+      if(!S.sectionId){ toast('Διάλεξε πρώτα ενεργή ενότητα από τη βιβλιοθήκη', 4000); return; }
+      fp.disabled=true; const lbl=fp.textContent; fp.textContent='⏳ Κατέβασμα…';
+      try{ await feedAttach(it); }
+      catch(err){
+        toast('Δεν προστέθηκε: '+(err.message||err), 6000);
+        fp.disabled=false; fp.textContent=lbl;
+      }
+      return;
+    }
+    const ar=e.target.closest('[data-arx]');
+    if(ar){
+      const i=+ar.dataset.arx;
+      if(i<0) LIB.feedAreas=[]; else (LIB.feedAreas||[]).splice(i,1);
+      await areaSave(); renderFeed(); return;
     }
     const fa=e.target.closest('[data-fadd]');
     if(fa){
@@ -4233,7 +5227,6 @@ function bind(){
     }
   });
   $('#btnAutoBud').addEventListener('click', autoBudget);
-  $('#btnClearBud').addEventListener('click', ()=>{ S.budget={}; save(); renderBudget(); });
   $('#btnCsv').addEventListener('click', exportCsv);
 
   /* — βήμα 6: έγγραφο — */
@@ -4251,11 +5244,42 @@ function bind(){
   });
   $('#btnSavePrj').addEventListener('click', saveProject);
   $('#formsBox').addEventListener('click', e=>{
-    const b=e.target.closest('[data-form]'); if(!b) return;
-    const f=formFiles()[+b.dataset.form]; if(!f) return;
-    $('#docPrev').innerHTML = buildForm(f);
-    $('#docPrev').scrollIntoView({behavior:'smooth',block:'start'});
-    toast('Συντάχθηκε — εκτύπωση ή λήψη Word από πάνω', 3500);
+    const b=e.target.closest('[data-form]');
+    if(b){ const i=+b.dataset.form; formOpen = (formOpen===i? -1 : i); renderForms(); return; }
+    const bd=e.target.closest('[data-fmbuild]');
+    if(bd){
+      const f=formTargets()[+bd.dataset.fmbuild]; if(!f) return;
+      $('#docPrev').innerHTML = buildForm(f);
+      $('#docPrev').scrollIntoView({behavior:'smooth',block:'start'});
+      toast('Συντάχθηκε — εκτύπωση ή λήψη Word από πάνω', 3500);
+      return;
+    }
+    const au=e.target.closest('[data-fmauto]');
+    if(au){
+      const f=formTargets()[+au.dataset.fmauto]; if(!f) return;
+      if(!confirm('Θα σβηστεί ό,τι έγραψες σε αυτό το έντυπο και θα μπουν τα αυτόματα κείμενα. Να συνεχίσω;')) return;
+      if(S.formAns) delete S.formAns[formKey(f)];
+      save(); renderForms(); toast('Επανήλθαν τα αυτόματα');
+      return;
+    }
+    const rs=e.target.closest('[data-fmrst]');
+    if(rs){
+      const f=formTargets()[formOpen]; if(!f) return;
+      const h=formSections(f.text)[+rs.dataset.fmrst]; if(h==null) return;
+      formSet(f, h, null); save(); renderForms();
+      return;
+    }
+  });
+  $('#formsBox').addEventListener('input', e=>{
+    const t=e.target.dataset.fmi;
+    if(t==null) return;
+    const f=formTargets()[formOpen]; if(!f) return;
+    const h=formSections(f.text)[+t]; if(h==null) return;
+    // Ίδιο με το αυτόματο ⇒ δεν το θεωρούμε «δικό του», για να μη λερώνει
+    // την αποθήκευση και να παραμένει το κουμπί επαναφοράς κρυφό.
+    formSet(f, h, e.target.value===formAuto(h) ? null : e.target.value);
+    clearTimeout(S._fmTmr);
+    S._fmTmr=setTimeout(()=>{ save(); }, 600);
   });
 
   /* — βήμα 7: δικαιολογητικά — */
@@ -4272,7 +5296,8 @@ function bind(){
 
 function renderAll(){
   renderHome(); renderLib(); renderAnalysis(); renderCompany(); renderQuick(); renderElig();
-  renderAdvisor(); renderBudget(); renderDocs(); renderDocOpts(); renderForms(); markSteps();
+  renderAdvisor(); renderBudget(); renderDocs(); renderDocOpts(); renderForms();
+  renderCallFields(); renderCallDocs(); renderFiles(); markSteps();
 }
 
 /* ── 19. Εκκίνηση ─────────────────────────────────────────────────────── */
@@ -4297,9 +5322,12 @@ function renderAll(){
     toast('Η βιβλιοθήκη δεν άνοιξε — η εφαρμογή δουλεύει χωρίς αποθήκευση ενοτήτων', 5000);
   }
 
+  const y=$('#crYear'); if(y) y.textContent=String(new Date().getFullYear());
+  acBind();
   renderAll();
   go('pn');
   loadPrograms();
+  loadAreas();
   feedLoad(false);
 
   // Το «Επιλέξιμο» είναι ιστοσελίδα, όχι offline εφαρμογή: οι προσκλήσεις και η

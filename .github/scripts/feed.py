@@ -4,7 +4,7 @@
 Ημερήσιος συλλέκτης νέων προσκλήσεων για το «Επιλέξιμο».
 
 Τρέχει στο GitHub Actions (όχι στον browser του χρήστη) και γράφει το
-espa/feed.json, το οποίο η εφαρμογή διαβάζει από το ίδιο origin — έτσι
+feed.json, το οποίο η εφαρμογή διαβάζει από το ίδιο origin — έτσι
 αποφεύγεται το CORS, χωρίς να χρειάζεται διακομιστής.
 
 Κύρια πηγή: το opendata API της Διαύγειας. Κάθε πρόσκληση δημόσιου φορέα
@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT  = os.path.normpath(os.path.join(HERE, '..', '..', 'feed.json'))
 PROGRAMS = os.path.normpath(os.path.join(HERE, '..', '..', 'programs.json'))
 DOCS = os.path.normpath(os.path.join(HERE, '..', '..', 'calls'))
+AREAS_F = os.path.normpath(os.path.join(HERE, '..', '..', 'areas.json'))
 DOC_MAX   = int(os.environ.get('FEED_DOCS', '30'))    # πόσα έγγραφα κρατάμε φρέσκα
 DOC_KEEP  = 120                                       # ημέρες πριν σβηστούν
 TEXT_CAP  = 900_000                                   # χαρακτήρες ανά έγγραφο
@@ -227,6 +228,111 @@ def check_links():
     log(f'✓ σύνδεσμοι καταλόγου: {ok}/{len(out)} απαντούν')
     return out
 
+# ── Σε ποιες περιοχές απευθύνεται μια πρόσκληση ─────────────────────────
+# Το areas.json παράγεται από τους πίνακες του index.html (areas.py), οπότε
+# η γεωγραφία γράφεται μία φορά και τη διαβάζουν και ο browser και εδώ.
+_AREAS = None
+
+
+def areas_data():
+    global _AREAS
+    if _AREAS is None:
+        try:
+            _AREAS = json.load(open(AREAS_F, encoding='utf-8'))
+        except Exception as e:
+            log(f'! areas.json: {str(e)[:60]} — χωρίς εντοπισμό περιοχών')
+            _AREAS = {}
+    return _AREAS
+
+
+NATIONAL = re.compile(
+    r'ΟΛΗ ΤΗΝ ΕΛΛΑΔΑ|ΟΛΗ ΤΗ ΧΩΡΑ|ΣΥΝΟΛΟ ΤΗΣ ΧΩΡΑΣ|ΟΛΟΚΛΗΡΗ ΤΗ ΧΩΡΑ|'
+    r'ΕΛΛΗΝΙΚΗ ΕΠΙΚΡΑΤΕΙΑ|ΟΛΗ ΤΗΝ ΕΠΙΚΡΑΤΕΙΑ|ΠΑΝΕΛΛΑΔΙΚ|ΟΛΕΣ ΤΙΣ ΠΕΡΙΦΕΡΕΙΕΣ')
+
+
+# Όριο λέξης. Το \\b της Python πιάνει και τα ελληνικά, αλλά εδώ θέλουμε
+# να μη «κολλάει» σε τελείες και παύλες ονομάτων, γι' αυτό γράφεται ρητά.
+_BL = r'(?<![Α-ΩA-Z0-9])'
+_BR = r'(?![Α-ΩA-Z0-9])'
+_CACHE = {}
+
+
+def _rx(name, right=True):
+    """Κανονική έκφραση για ένα όνομα περιοχής, με ανοχή στα κενά και στις
+       παύλες: «Άργους - Μυκηνών» βρίσκεται και ως «Άργους-Μυκηνών».
+
+       right=False για τα λεκτικά των περιφερειών: είναι επίτηδες κομμένα
+       («ΔΥΤΙΚΗΣ ΕΛΛΑΔΑ»), ώστε να πιάνουν και ονομαστική και γενική."""
+    key = (name, right)
+    r = _CACHE.get(key)
+    if r is None:
+        parts = [re.escape(p) for p in re.split(r'\s*-\s*', strip_acc(name).upper())]
+        body = r'\s*-\s*'.join(re.sub(r'\\?\s+', r'\\s+', p) for p in parts)
+        r = _CACHE[key] = re.compile(_BL + body + (_BR if right else ''))
+    return r
+
+
+def detect_areas(text):
+    """Περιφέρειες, περιφερειακές ενότητες και δήμοι που αναφέρει το κείμενο.
+
+    Είναι ΕΝΔΕΙΞΗ για το φίλτρο της ροής, όχι νομικό συμπέρασμα: η τελική
+    κρίση για το πού «πιάνει» η δράση βγαίνει από την ανάλυση της πρόσκλησης.
+    """
+    A = areas_data()
+    if not A:
+        return {}
+    N = strip_acc(text).upper()
+    regs, units, munis = [], [], []
+    for r in A.get('regions', []):
+        if any(_rx(k, False).search(N) for k in A.get('stems', {}).get(r, [])):
+            regs.append(r)
+    for pe, names in A.get('munis', {}).items():
+        if _rx(pe).search(N):
+            units.append(pe)
+        for m in names:
+            if len(m) < 5:
+                continue
+            mm = _rx(m).search(N)
+            if not mm:
+                continue
+            # Τα κοντά ονόματα («Πύλης», «Δέλτα») μετρούν μόνο όταν γράφεται
+            # δίπλα τους η λέξη ΔΗΜΟΣ — αλλιώς είναι απλή λέξη του κειμένου.
+            if len(m) >= 9 or 'ΔΗΜΟ' in N[max(0, mm.start() - 70): mm.start()]:
+                munis.append(m)
+    nat = bool(NATIONAL.search(N)) or len(regs) >= 11
+    out = {}
+    if nat:
+        out['national'] = True
+    if regs:
+        out['regs'] = sorted(regs)
+    if units:
+        out['units'] = sorted(set(units))[:30]
+    if munis:
+        out['munis'] = sorted(set(munis))[:60]
+    return out
+
+
+RE_URL = re.compile(r'https?://[^\s<>"\')\]}]+', re.I)
+
+
+def detect_links(text):
+    """Οι διευθύνσεις που αναφέρει η πρόσκληση — εκεί κρέμονται συνήθως τα
+       παραρτήματα και τα έντυπα που δεν χωρούν στο PDF της Διαύγειας."""
+    out, seen = [], set()
+    for u in RE_URL.findall(text or ''):
+        u = u.rstrip('.,;:)]}\'"»·')
+        if len(u) < 14 or len(u) > 220:
+            continue
+        k = u.lower().rstrip('/')
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(u)
+        if len(out) >= 40:
+            break
+    return out
+
+
 def fetch_docs(items):
     """Κατεβάζει το PDF κάθε πρόσκλησης από τη Διαύγεια και αποθηκεύει το
        κείμενό του. Έτσι ο χρήστης πατάει «Ανάλυση» και η πρόσκληση είναι ήδη
@@ -261,11 +367,15 @@ def fetch_docs(items):
             txt = '\n'.join((pg.extract_text() or '') for pg in rd.pages)
             if len(txt.strip()) < 400:          # σαρωμένο PDF: εικόνα, όχι κείμενο
                 continue
-            json.dump({'ada': ada, 'title': it['title'], 'org': it.get('org', ''),
-                       'date': it.get('date', ''), 'url': it['url'],
-                       'pages': len(rd.pages), 'text': txt[:TEXT_CAP]},
-                      open(out, 'w', encoding='utf-8'), ensure_ascii=False)
+            rec = {'ada': ada, 'title': it['title'], 'org': it.get('org', ''),
+                   'date': it.get('date', ''), 'url': it['url'], 'doc': it.get('doc', ''),
+                   'pages': len(rd.pages), 'text': txt[:TEXT_CAP],
+                   'links': detect_links(txt)}
+            rec['areas'] = detect_areas(it['title'] + ' ' + it.get('org', '') + ' ' + txt)
+            json.dump(rec, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
             it['hasText'] = True
+            it['areas'] = rec['areas']
+            it['nLinks'] = len(rec['links'])
             got += 1
         except Exception as e:
             log(f'  ! {ada}: {str(e)[:70]}')
@@ -282,10 +392,39 @@ def fetch_docs(items):
                 os.remove(os.path.join(DOCS, f))
         except Exception:
             pass
-    have = {f[:-5] for f in os.listdir(DOCS) if f.endswith('.json')}
+    have = {}
+    for f in os.listdir(DOCS):
+        if not f.endswith('.json'):
+            continue
+        try:
+            d = json.load(open(os.path.join(DOCS, f), encoding='utf-8'))
+        except Exception:
+            continue
+        # Παλιά αρχεία δεν έχουν περιοχές — τις υπολογίζουμε τώρα και τις
+        # γράφουμε πίσω, ώστε το φίλτρο περιοχής να δουλεύει για όλα.
+        if 'areas' not in d or 'links' not in d:
+            d.setdefault('links', detect_links(d.get('text', '')))
+            d['areas'] = detect_areas((d.get('title', '') + ' ' + d.get('org', '') +
+                                       ' ' + d.get('text', '')))
+            try:
+                json.dump(d, open(os.path.join(DOCS, f), 'w', encoding='utf-8'),
+                          ensure_ascii=False)
+            except Exception:
+                pass
+        have[f[:-5]] = d
     for it in items:
-        if it['id'].startswith('dv:') and it['id'][3:] in have:
-            it['hasText'] = True
+        ada = it['id'][3:] if it['id'].startswith('dv:') else ''
+        d = have.get(ada)
+        if d is None:
+            # Χωρίς κατεβασμένο PDF κρίνουμε από τίτλο και φορέα — λιγότερο
+            # ακριβές, αλλά καλύτερο από το τίποτα.
+            a = detect_areas(it['title'] + ' ' + it.get('org', ''))
+            if a:
+                it['areas'] = a
+            continue
+        it['hasText'] = True
+        it['areas'] = d.get('areas') or {}
+        it['nLinks'] = len(d.get('links') or [])
     log(f'✓ έγγραφα: {got} νέα, {len(have)} συνολικά')
     return got
 
