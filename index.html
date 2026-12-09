@@ -2808,15 +2808,26 @@ function acFind(q, types, lim){
       let best = 0;
       for(const w of x.W){
         if(w === t){ best = Math.max(best, 5); continue; }
-        if(w.startsWith(t)){ best = Math.max(best, 4); continue; }
+        if(w.startsWith(t)){ best = Math.max(best, 4.5); continue; }
         const ct = acCut(t);
-        if(ct.length>=3 && acCut(w).startsWith(ct)){ best = Math.max(best, 3); continue; }
+        if(ct.length>=3){
+          const cw = acCut(w);
+          // Ίδιο θέμα λέξης («Βόλος»/«Βόλου», «Ρόδος»/«Ρόδου») — είναι η
+          // ίδια λέξη σε άλλη πτώση, άρα μετράει πιο πολύ από μια απλή
+          // αρχή θέματος («Βόλβης», «Ροδόπης»). Μετράει όμως λιγότερο από
+          // το να ξεκινά η ίδια η λέξη με ό,τι πληκτρολογήθηκε, γιατί η
+          // κοπή της κατάληξης μπερδεύει διαφορετικά ονόματα
+          // («Ηράκλειο» και «Ηράκλεια» δίνουν και τα δύο «ΗΡΑΚΛΕΙ»).
+          if(cw === ct){ best = Math.max(best, 4); continue; }
+          if(cw.startsWith(ct)){ best = Math.max(best, 3); continue; }
+        }
         if(w.indexOf(t)>=0) best = Math.max(best, 1);
       }
       if(!best){ miss = true; break; }
       // Ό,τι ταιριάζει στο ΟΝΟΜΑ μετράει περισσότερο από ό,τι ταιριάζει
       // μόνο στην ΠΕ ή στην περιφέρεια.
-      if(x.KW.some(w=>w.startsWith(t))) best += 2;
+      if(x.KW.some(w=>w.startsWith(t) ||
+           (acCut(t).length>=3 && acCut(w)===acCut(t)))) best += 2;
       sc += best;
     }
     if(miss) continue;
