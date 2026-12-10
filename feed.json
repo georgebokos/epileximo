@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T07:39:03+00:00",
+ "updated": "2026-12-10T08:00:55+00:00",
  "days": 21,
  "count": 75,
  "sources": [
@@ -92,9 +92,31 @@
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
    "note": "HTTP Error 404: Not Found"
+  },
+  {
+   "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
+   "ok": false,
+   "note": "7 απαντούν, 3 σπασμένοι, 6 δεν απάντησαν στον έλεγχο"
   }
  ],
- "links": {},
+ "links": {
+  "https://www.antagonistikotita.gr/": 200,
+  "https://www.antagonistikotita.gr/category/proskliseis/": 404,
+  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": 403,
+  "https://empedu.gov.gr/": 200,
+  "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
+  "https://www.ependyseis.gr/": "<urlopen error [Errno 104] Connection reset by peer>",
+  "https://www.alieia.gr/": 200,
+  "https://www.espa.gr/el/Pages/staticOPList.aspx": 403,
+  "https://www.ependyseis.gr/mis/": "<urlopen error [Errno 104] Connection reset by peer>",
+  "https://www.agrotikianaptixi.gr/": 200,
+  "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
+  "https://greece20.gov.gr/": 200,
+  "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
+  "https://www.dypa.gov.gr/": "<urlopen error [Errno 104] Connection reset by peer>",
+  "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error [Errno 104] Connection reset by peer>",
+  "https://www.hdb.gr/": "<urlopen error [Errno 104] Connection reset by peer>"
+ },
  "items": [
   {
    "id": "dv:Ε4Ι346ΜΔΗ0-25Ο",
