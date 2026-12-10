@@ -30,6 +30,12 @@ UA   = 'epileximo-feed/1.0 (+https://epileximo.gr)'
 DAYS = int(os.environ.get('FEED_DAYS', '21'))     # πόσο πίσω κοιτάμε κάθε μέρα
 KEEP = 500                                        # πόσα κρατάμε συνολικά
 
+try:
+    from deadline import deadline as _deadline
+except ImportError:                       # τρέξιμο από άλλο φάκελο
+    sys.path.insert(0, HERE)
+    from deadline import deadline as _deadline
+
 DV = 'https://diavgeia.gov.gr/opendata'
 
 # ── Αναζητήσεις στη Διαύγεια ────────────────────────────────────────────
@@ -433,11 +439,14 @@ def fetch_docs(items):
                    'date': it.get('date', ''), 'url': it['url'], 'doc': it.get('doc', ''),
                    'pages': len(rd.pages), 'text': txt[:TEXT_CAP],
                    'links': detect_links(txt)}
+            rec['dateTo'] = _deadline(rec['text'], posted=rec['date'] or None)
             rec['areas'] = detect_areas(it['title'] + ' ' + it.get('org', '') + ' ' + txt)
             json.dump(rec, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
             it['hasText'] = True
             it['areas'] = rec['areas']
             it['nLinks'] = len(rec['links'])
+            if rec['dateTo']:
+                it['dateTo'] = rec['dateTo']
             got += 1
         except Exception as e:
             log(f'  ! {ada}: {str(e)[:70]}')
@@ -470,10 +479,11 @@ def fetch_docs(items):
             continue
         # Παλιά αρχεία δεν έχουν περιοχές — τις υπολογίζουμε τώρα και τις
         # γράφουμε πίσω, ώστε το φίλτρο περιοχής να δουλεύει για όλα.
-        if 'areas' not in d or 'links' not in d:
+        if 'areas' not in d or 'links' not in d or 'dateTo' not in d:
             d.setdefault('links', detect_links(d.get('text', '')))
             d['areas'] = detect_areas((d.get('title', '') + ' ' + d.get('org', '') +
                                        ' ' + d.get('text', '')))
+            d['dateTo'] = _deadline(d.get('text', ''), posted=d.get('date') or None)
             try:
                 json.dump(d, open(os.path.join(DOCS, f), 'w', encoding='utf-8'),
                           ensure_ascii=False)
@@ -493,6 +503,8 @@ def fetch_docs(items):
         it['hasText'] = True
         it['areas'] = d.get('areas') or {}
         it['nLinks'] = len(d.get('links') or [])
+        if d.get('dateTo'):
+            it['dateTo'] = d['dateTo']
     log(f'✓ έγγραφα: {got} νέα, {len(have)} συνολικά')
     return got
 

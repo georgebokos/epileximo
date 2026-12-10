@@ -356,6 +356,12 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
 .live .b b{font-size:13.5px}
 .live .b small{display:block;color:var(--ink2);font-size:11.5px;margin-top:2px;line-height:1.5}
 .hdr-acts{position:absolute;right:0;top:0;z-index:2;display:flex;gap:7px;align-items:center}
+/* Σε στενή οθόνη τα κουμπιά πέφτουν σε δική τους σειρά, για να μην
+   καλύπτουν τις σημαίες δίπλα στο όνομα. */
+@media (max-width:560px){
+  .brand{flex-wrap:wrap}
+  .hdr-acts{position:static;order:3;width:100%;justify-content:flex-end;margin-top:8px}
+}
 .hdr-out,.hdr-theme{
   background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
   color:var(--hdr-ink);border-radius:10px;padding:6px 11px;font-size:12px;
@@ -544,6 +550,19 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 .acempty{padding:10px 11px;color:var(--ink2);font-size:12.5px}
 
 /* ── Κάθετος διαχωριστής σε σειρά κουμπιών ──────────────── */
+.todo{display:flex;gap:10px;align-items:flex-start;padding:10px 0;
+  border-top:1px solid var(--line2)}
+.todo:first-child{border-top:0}
+.todo .ic{flex:0 0 22px;font-size:15px;line-height:1.3}
+.todo .tx{flex:1;min-width:0}
+.todo .tx b{display:block;font-size:13.5px}
+.todo .tx span{color:var(--ink2);font-size:12.5px}
+.todo .btn{flex:0 0 auto;align-self:center}
+.duebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:10px 12px;border-radius:12px;margin-bottom:12px;
+  border:1px solid var(--warn);background:var(--warn-bg);font-size:13px}
+.duebar.bad{border-color:var(--bad);background:var(--bad-bg)}
+.duebar b{font-weight:700}
 ol.how,ul.how{margin:10px 0 0;padding-left:22px;line-height:1.65}
 ol.how li,ul.how li{margin-bottom:9px}
 .stepdoc{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line2);align-items:flex-start}
@@ -715,6 +734,7 @@ ol.how li,ul.how li{margin-bottom:9px}
 
   <div class="card">
     <h2>📚 Οι ενότητές μου</h2>
+    <div id="dueAlert"></div>
     <p class="hint">Κάθε ενότητα είναι <b>ένας φάκελος προγράμματος</b> — π.χ. «Πρόσκληση LEADER Πάρνωνας» — με την πρόσκληση, τα συνημμένα της και τη μελέτη του πελάτη. Διάλεξε ενότητα και όλα τα επόμενα βήματα δουλεύουν πάνω σε αυτήν.</p>
     <div class="secs" id="secList"></div>
     <div class="btnrow">
@@ -724,6 +744,12 @@ ol.how li,ul.how li{margin-bottom:9px}
       <input type="file" id="fileSec" accept=".json" hidden>
     </div>
     <div id="matchBox" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card" id="todoCard" style="display:none">
+    <h2>🧩 Τι μου λείπει <span class="tag" id="todoN"></span></h2>
+    <p class="hint">Ό,τι εκκρεμεί σε όλα τα βήματα, μαζεμένο. Πάτα και σε πάει εκεί.</p>
+    <div id="todoList"></div>
   </div>
 
   <div class="card" id="activeCard">
@@ -739,12 +765,20 @@ ol.how li,ul.how li{margin-bottom:9px}
     <div class="btnrow">
       <button class="btn pri" id="btnAnalyzeSec">🔎 Ανάλυση ενότητας</button>
       <button class="btn gh sm" id="btnDocs">📎 Έγγραφα</button>
-      <button class="btn gh sm" id="btnPasteSec">✏️ Επικόλληση κειμένου</button>
-      <button class="btn gh sm" id="btnDemoSec">🧪 Δοκιμαστική πρόσκληση</button>
       <button class="btn gh sm" id="btnExportSec">💾 Εξαγωγή ενότητας</button>
       <span class="vr"></span>
       <button class="btn gh sm" data-clear="p0">🧹 Καθαρισμός αρχείων</button>
     </div>
+    <details class="acc" style="margin-top:10px">
+      <summary>Άλλοι τρόποι να μπει η πρόσκληση</summary>
+      <div class="body">
+        <p class="hint">Αν δεν έχεις αρχείο — ή θες απλώς να δεις πώς δουλεύει.</p>
+        <div class="btnrow">
+          <button class="btn gh sm" id="btnPasteSec">✏️ Επικόλληση κειμένου</button>
+          <button class="btn gh sm" id="btnDemoSec">🧪 Δοκιμαστική πρόσκληση</button>
+        </div>
+      </div>
+    </details>
     <div id="docsBox" style="margin-top:14px"></div>
     <div id="pasteWrap" style="display:none;margin-top:14px">
       <div class="field">
@@ -763,6 +797,20 @@ ol.how li,ul.how li{margin-bottom:9px}
     <div class="field" style="margin-bottom:10px">
       <label id="audLbl">👥 Σε ποιον απευθύνονται</label>
       <div class="tagbar" id="feedAud" role="group" aria-labelledby="audLbl"></div>
+    </div>
+
+    <div class="field" style="margin-bottom:10px">
+      <label for="feedQ">🔍 Αναζήτηση</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input type="search" id="feedQ" autocomplete="off" style="flex:1;min-width:220px"
+               placeholder="Λέξη στον τίτλο ή στον φορέα — π.χ. τουρισμός, μεταποίηση, Π3-77">
+        <button class="btn gh sm" id="feedQClear" type="button">✕ Καθάρισμα</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:10px">
+      <label id="sortLbl">↕️ Σειρά</label>
+      <div class="tagbar" id="feedSort" role="group" aria-labelledby="sortLbl"></div>
     </div>
 
     <div class="field ac" style="margin-bottom:10px">
@@ -1118,6 +1166,16 @@ ol.how li,ul.how li{margin-bottom:9px}
   </div>
 </section>
 
+<!-- ══════════════ ΚΛΕΙΔΩΜΕΝΟ ΒΗΜΑ ══════════════
+     Αντί για ένα μήνυμα που φεύγει, το ίδιο το βήμα λέει τι λείπει και
+     δίνει το κουμπί που το ξεκλειδώνει. -->
+<section class="pane" id="plock">
+  <div class="card">
+    <h2 id="lockTtl">🔒 Κλειδωμένο βήμα</h2>
+    <div id="lockBody"></div>
+  </div>
+</section>
+
 <!-- ══════════════ ΡΥΘΜΙΣΕΙΣ & ΟΔΗΓΟΣ ══════════════ -->
 <section class="pane" id="ps">
 
@@ -1280,6 +1338,7 @@ function applyTheme(t){
    Έξι ρυθμίσεις που μένουν στη συσκευή. Εφαρμόζονται ΠΡΙΝ σχεδιαστεί η
    σελίδα, όπως και το θέμα, για να μην αναβοσβήνει. Καμία δεν κρύβει
    περιεχόμενο: το κείμενο αναδιπλώνεται και η διάταξη προσαρμόζεται. */
+const SEEN_KEY='espa_seen_guide';   // ο οδηγός δείχνεται μία φορά
 const A11Y_KEY='espa_a11y';
 const A11Y_OPTS=[
   ['contrast','Υψηλή αντίθεση','Σκουρότερα γράμματα και εντονότερα περιγράμματα — αντίθεση άνω του 7:1.'],
@@ -3039,6 +3098,33 @@ const AUDS = [['biz','💼 Επιχειρήσεις, ιδιώτες, άνεργ�
 async function audSave(){
   try{ await idbPut('meta',{k:'feedAud', v:LIB.feedAud||''}); }catch(e){}
 }
+/* Ημέρες μέχρι την προθεσμία, ή null όταν δεν ξέρουμε. */
+function daysTo(iso){
+  if(!iso) return null;
+  const d = Math.ceil((new Date(iso+'T23:59:59') - new Date())/864e5);
+  return isNaN(d) ? null : d;
+}
+/* Σήμα προθεσμίας: ο μελετητής κυνηγά το «κλείνει σε 12 μέρες», όχι το
+   «αναρτήθηκε χθες». */
+function dueTag(iso){
+  const d = daysTo(iso);
+  if(d===null) return '';
+  if(d<0)   return `<span class="tag bad" title="Λήξη ${esc(grDate(iso))}">⌛ έληξε</span>`;
+  if(d===0) return `<span class="tag bad" title="Λήξη ${esc(grDate(iso))}">⏳ λήγει σήμερα</span>`;
+  const cls = d<=10 ? 'bad' : (d<=30 ? 'warn' : 'ok');
+  return `<span class="tag ${cls}" title="Λήξη ${esc(grDate(iso))}">⏳ ${d} ημ.</span>`;
+}
+const SORTS = [['new','🔥 Πρόσφατα πρώτα'], ['due','⏳ Κλείνουν πρώτα']];
+async function sortSave(){
+  try{ await idbPut('meta',{k:'feedSort', v:LIB.feedSort||'new'}); }catch(e){}
+}
+function renderFeedSort(){
+  const el=$('#feedSort'); if(!el) return;
+  el.innerHTML = SORTS.map(([v,l])=>
+    `<span class="chip ${LIB.feedSort===v?'on':''}" data-fsort="${v}"
+       role="button" tabindex="0">${esc(l)}</span>`).join('');
+}
+
 function renderFeedAud(){
   const el=$('#feedAud'); if(!el) return;
   const n = {};
@@ -4286,7 +4372,8 @@ const idbDel = (st,k)=> idbDo(st,'readwrite',s=>s.delete(k));
 
 const LIB = { list:[], activeId:null, feed:null, feedTag:'', feedQuery:'', feedSeen:'',
               feedAreas:[],     // περιοχές που διάλεξε ο χρήστης στη ροή
-              feedAud:'biz' };  // 'biz' επιχειρήσεις/ιδιώτες · 'pub' φορείς · '' όλες
+              feedAud:'biz',    // 'biz' επιχειρήσεις/ιδιώτες · 'pub' φορείς · '' όλες
+              feedSort:'new' }; // 'new' πρόσφατα πρώτα · 'due' κλείνουν πρώτα
 
 function newId(){ return 'S'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
@@ -4353,6 +4440,8 @@ async function libLoad(){
     LIB.feedAreas = (fa && Array.isArray(fa.v)) ? fa.v : [];
     const fd = await idbGet('meta','feedAud');
     LIB.feedAud = (fd && typeof fd.v==='string') ? fd.v : 'biz';
+    const fo = await idbGet('meta','feedSort');
+    LIB.feedSort = (fo && (fo.v==='due'||fo.v==='new')) ? fo.v : 'new';
   }catch(e){ console.error(e); }
 }
 async function secSave(){
@@ -4416,6 +4505,130 @@ async function secDelete(id){
   }
 }
 
+/* ── Τι μου λείπει ───────────────────────────────────────────────────
+   Τα κόκκινα όλων των βημάτων σε μία λίστα. Χωρίς αυτό ο χρήστης πρέπει
+   να μπει σε επτά βήματα για να δει τι εκκρεμεί. */
+function todoItems(){
+  const t = [], c = S.call, co = S.co;
+  const push = (sev, pane, title, why) => t.push({sev, pane, title, why});
+
+  if(!S.raw){
+    push('bad','p0','Δεν έχει μπει πρόσκληση',
+         'Διάλεξε μία από τη λίστα ή ανέβασε PDF. Χωρίς αυτή δεν ανοίγει τίποτα.');
+    return t;
+  }
+  if(!S.unlocked)
+    push('bad','p1','Δεν έγινε ο γρήγορος έλεγχος',
+         'Λίγες ερωτήσεις για την επιχείρηση. Ξεκλειδώνει όλα τα επόμενα βήματα.');
+
+  if(!c.dateTo)
+    push('warn','p2','Δεν εντοπίστηκε προθεσμία υποβολής',
+         'Συμπλήρωσέ τη με το χέρι στην Ανάλυση, για να μετρά το χρονοδιάγραμμα.');
+  else {
+    const d = daysTo(c.dateTo);
+    if(d!==null && d<0)
+      push('bad','p2','Η προθεσμία έληξε στις '+grDate(c.dateTo),
+           'Έλεγξε στην επίσημη σελίδα αν δόθηκε παράταση.');
+    else if(d!==null && d<=15)
+      push('bad','p7','Απομένουν '+d+' ημέρες — λήξη '+grDate(c.dateTo),
+           'Προτεραιότητα στα δικαιολογητικά που θέλουν χρόνο έκδοσης.');
+  }
+  if(!c.intensity)
+    push('warn','p2','Δεν εντοπίστηκε ένταση ενίσχυσης',
+         'Χωρίς ποσοστό, η επιχορήγηση στον Προϋπολογισμό είναι εκτίμηση.');
+  if(!(c.kad||[]).length)
+    push('warn','p2','Δεν εντοπίστηκαν επιλέξιμοι ΚΑΔ',
+         'Συνήθως είναι σε χωριστό παράρτημα. Ανέβασέ το στην ενότητα.');
+
+  const need=[['cName','Επωνυμία'],['cAfm','ΑΦΜ'],['cForm','Νομική μορφή'],
+              ['cKad','Κύριος ΚΑΔ'],['rName','Νόμιμος εκπρόσωπος'],
+              ['pWhat','Περιγραφή επενδυτικού σχεδίου']];
+  const miss = need.filter(([k])=>!String(co[k]||'').trim()).map(x=>x[1]);
+  if(miss.length)
+    push(miss.length>2?'bad':'warn','p3',
+         'Λείπουν στοιχεία φορέα: '+miss.join(', '),
+         'Περνούν αυτόματα σε κάθε έντυπο — χωρίς αυτά τα έντυπα βγαίνουν κενά.');
+  if(co.cAfm && !afmValid(String(co.cAfm)))
+    push('bad','p3','Το ΑΦΜ δεν είναι έγκυρο','Δεν περνά τον έλεγχο ψηφίου ελέγχου.');
+
+  if(S.unlocked){
+    try{
+      for(const r of rules()){
+        if(r.st==='ok') continue;
+        push(r.st==='bad'?'bad':'warn','p4', r.t, r.msg + (r.fix? ' ➜ '+r.fix : ''));
+      }
+    }catch(e){}
+  }
+
+  if(budTotal()<=0)
+    push('warn','p5','Δεν έχει μπει προϋπολογισμός',
+         'Χωρίς ποσά δεν υπολογίζεται επιχορήγηση ούτε ίδια συμμετοχή.');
+  else {
+    const tot=budTotal(), mn=+c.minBudget||0, mx=+c.maxBudget||0;
+    if(mn && tot<mn) push('bad','p5','Ο προϋπολογισμός είναι κάτω από το κατώτατο όριο',
+      'Σύνολο '+eur2(tot)+', ελάχιστο '+eur2(mn)+'.');
+    if(mx && tot>mx) push('bad','p5','Ο προϋπολογισμός ξεπερνά το ανώτατο όριο',
+      'Σύνολο '+eur2(tot)+', ανώτατο '+eur2(mx)+'.');
+  }
+
+  const dp=$('#docPrev');
+  if(!dp || dp.innerHTML.indexOf('Πάτησε')>-1)
+    push('warn','p6','Δεν έχει συνταχθεί η αίτηση',
+         'Το κείμενο παράγεται από τα στοιχεία που έχεις ήδη δώσει.');
+
+  try{
+    const all = allDocs();
+    const left = all.filter(d=>!S.docsDone[d[0]]);
+    if(all.length && left.length)
+      push(left.length===all.length?'warn':'warn','p7',
+           'Εκκρεμούν '+left.length+' από '+all.length+' δικαιολογητικά',
+           'Τσέκαρε όσα έχεις έτοιμα, για να ξέρεις τι λείπει.');
+  }catch(e){}
+  return t;
+}
+function renderTodo(){
+  const card=$('#todoCard'), el=$('#todoList'), n=$('#todoN');
+  if(!card||!el) return;
+  const t = todoItems();
+  card.style.display = t.length ? '' : 'none';
+  if(!t.length) return;
+  const nb = t.filter(x=>x.sev==='bad').length;
+  if(n){
+    n.textContent = nb ? (nb+' κρίσιμα · '+(t.length-nb)+' προσοχή') : (t.length+' σημεία προσοχής');
+    n.className = 'tag ' + (nb?'bad':'warn');
+  }
+  const ic={bad:'⛔',warn:'⚠️'};
+  el.innerHTML = t.slice(0,25).map(x=>`
+    <div class="todo">
+      <div class="ic" aria-hidden="true">${ic[x.sev]}</div>
+      <div class="tx"><b>${esc(x.title)}</b><span>${esc(x.why)}</span></div>
+      <button class="btn gh sm" data-psgo="${x.pane}">Πήγαινε</button>
+    </div>`).join('') +
+    (t.length>25?`<p class="hint">…και άλλα ${t.length-25}.</p>`:'');
+}
+
+/* Ειδοποίηση για προθεσμία που πλησιάζει, σε όποια ενότητα κι αν είναι. */
+function renderDueAlert(){
+  const el=$('#dueAlert'); if(!el) return;
+  const rows=[];
+  for(const r of LIB.list){
+    const dt=((r.state&&r.state.call)||{}).dateTo;
+    const d=daysTo(dt);
+    if(d===null || d>15) continue;
+    rows.push({id:r.id, name:r.name, d, dt});
+  }
+  rows.sort((a,b)=>a.d-b.d);
+  el.innerHTML = rows.map(r=>`
+    <div class="duebar ${r.d<=10?'bad':''}">
+      <span>${r.d<0?'⌛':'⏳'}</span>
+      <b>${esc(r.name.slice(0,48))}</b>
+      <span>— ${r.d<0 ? 'η προθεσμία έληξε στις '+grDate(r.dt)
+                    : (r.d===0 ? 'λήγει σήμερα, '+grDate(r.dt)
+                               : 'απομένουν '+r.d+' ημέρες (λήξη '+grDate(r.dt)+')')}</span>
+      <button class="btn sm ${r.d<=10?'pri':''}" data-sec="${r.id}" style="margin-left:auto">Άνοιξέ την</button>
+    </div>`).join('');
+}
+
 function renderLib(){
   const el=$('#secList'); if(!el) return;
   el.innerHTML = LIB.list.length ? LIB.list.map(r=>{
@@ -4442,6 +4655,8 @@ function renderLib(){
     if(h) h.innerHTML = `🗂️ Αρχεία: <span style="color:var(--acc)">${esc(S.sectionName||'—')}</span>`;
   }
   renderFiles();
+  renderTodo();
+  renderDueAlert();
   const qs=$('#qSource');
   if(qs) qs.innerHTML = S.raw
     ? `<div class="note ok"><b>Ενεργή ενότητα: ${esc(S.sectionName||'')}</b>${(S.files||[]).length} αρχεία · ${NF.format(S.raw.length)} χαρακτήρες αναλυμένοι.</div>`
@@ -4525,7 +4740,8 @@ function renderFeed(){
   if(tb) tb.innerHTML = [['','όλες']].concat(tags.map(t=>[t,t]))
     .map(([v,l])=>`<span class="chip ${LIB.feedTag===v?'on':''}" data-ftag="${esc(v)}">${esc(l)}</span>`).join('');
   const q = normKeep(LIB.feedQuery||'');
-  renderFeedAud();
+  renderFeedAud(); renderFeedSort();
+  const qi=$('#feedQ'); if(qi && qi.value!==(LIB.feedQuery||'')) qi.value=LIB.feedQuery||'';
   const shown = items.filter(i=>
     (!LIB.feedAud || (i.aud||'pub')===LIB.feedAud) &&
     (!LIB.feedTag || (i.tags||[]).includes(LIB.feedTag)) &&
@@ -4537,6 +4753,22 @@ function renderFeed(){
   const nArea=(LIB.feedAreas||[]).length;
   const hasSec = !!S.sectionId;
   const secNm = (S.sectionName||'ενότητά μου').slice(0,26);
+  /* «Κλείνουν πρώτα»: όσες έχουν προθεσμία, κατά αύξουσα· οι ληγμένες
+     στο τέλος, μαζί με όσες δεν έχουν εντοπισμένη προθεσμία. */
+  if(LIB.feedSort==='due'){
+    const rank = i => {
+      const d = daysTo(i.dateTo);
+      if(d===null) return [2, i.date||''];
+      if(d<0)      return [1, i.dateTo];
+      return [0, i.dateTo];
+    };
+    shown.sort((a,b)=>{
+      const ra=rank(a), rb=rank(b);
+      if(ra[0]!==rb[0]) return ra[0]-rb[0];
+      if(ra[0]===2)     return ra[1]<rb[1]?1:(ra[1]>rb[1]?-1:0);
+      return ra[1]<rb[1]?-1:(ra[1]>rb[1]?1:0);
+    });
+  }
   const CAP = 60;
   el.innerHTML = shown.length ? shown.slice(0,CAP).map(i=>{
     const a=i.areas||{};
@@ -4547,6 +4779,7 @@ function renderFeed(){
     <div class="feeditem ${isNew(i)?'new':''}">
       <div class="t">${isNew(i)?'🆕 ':''}${esc(i.title)}</div>
       <div class="m">
+        ${dueTag(i.dateTo)}
         <span>📅 ${esc(grDate(i.date)||'—')}</span>
         ${i.org?`<span>🏛️ ${esc(i.org)}</span>`:''}
         ${(i.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}
@@ -4578,7 +4811,10 @@ function renderFeed(){
              Οι προσκλήσεις για μια περιοχή δεν βγαίνουν κάθε μέρα. Αφαίρεσε περιοχές,
              ή ξανακοίτα αργότερα.</div>`
         : `<div class="note"><b>Καμία πρόσκληση με αυτά τα φίλτρα.</b>
-             ${LIB.feedAud==='biz'?'Δοκίμασε «🔎 Όλες» πιο πάνω — ίσως αυτό που ψάχνεις απευθύνεται σε δημόσιους φορείς.':'Δοκίμασε άλλη ετικέτα.'}</div>`);
+             ${LIB.feedQuery?`Η αναζήτηση «${esc(LIB.feedQuery)}» δεν βρήκε τίποτα. `:''}${
+               LIB.feedAud==='biz'
+                 ? 'Δοκίμασε «🔎 Όλες» πιο πάνω — ίσως αυτό που ψάχνεις απευθύνεται σε δημόσιους φορείς.'
+                 : 'Δοκίμασε άλλη ετικέτα ή λιγότερες λέξεις.'}</div>`);
 }
 
 /* Παίρνει το κείμενο της πρόσκλησης που κατέβασε ο ημερήσιος συλλέκτης,
@@ -4837,7 +5073,7 @@ function renderMatch(){
 }
 
 /* ── 15. Πλοήγηση ─────────────────────────────────────────────────────── */
-const PANES=['pn','p0','p1','p2','p3','p4','p5','p6','p7','ps'];
+const PANES=['pn','p0','p1','p2','p3','p4','p5','p6','p7','ps','plock'];
 /* Τα βήματα που διατρέχουν τα «Προηγούμενο / Επόμενο». Ο οδηγός είναι
    πάντα προσβάσιμος, αλλά δεν είναι βήμα της ροής. */
 const FLOW =['pn','p0','p1','p2','p3','p4','p5','p6','p7'];
@@ -4849,12 +5085,7 @@ function locked(id){
   return !S.unlocked;
 }
 function go(id){
-  if(locked(id)){
-    toast(S.raw ? 'Ολοκλήρωσε πρώτα τον γρήγορο έλεγχο (βήμα 1)'
-                : 'Διάλεξε πρώτα πρόσκληση από τη Βιβλιοθήκη', 3000);
-    const box=$('#qResult'); if(box) box.scrollIntoView({behavior:'smooth',block:'center'});
-    return;
-  }
+  if(locked(id)){ showLock(id); return; }
   PANES.forEach(p=>$('#'+p).classList.toggle('on', p===id));
   $$('.step').forEach(b=>b.classList.toggle('on', b.dataset.p===id));
   window.scrollTo({top:0,behavior:'smooth'});
@@ -4876,6 +5107,34 @@ function go(id){
   $('#fabNext').style.display = noNext ? 'none':'';
   $('#fabPrev').style.display = (noNext && id!=='p7') ? 'none':'';
 }
+/* Τι ακριβώς λείπει για να ανοίξει αυτό το βήμα, και πού πατάει κανείς. */
+function showLock(id){
+  const t = (STEP_DOC.find(x=>x[0]===id)||[,'🔒',id,''])[2];
+  PANES.forEach(p=>$('#'+p).classList.toggle('on', p==='plock'));
+  $$('.step').forEach(b=>b.classList.toggle('on', b.dataset.p===id));
+  $('#lockTtl').textContent = '🔒 ' + t;
+  $('#lockBody').innerHTML = !S.raw
+    ? `<div class="note warn"><b>Λείπει η πρόσκληση.</b>
+         Το βήμα «${esc(t)}» δουλεύει πάνω στο κείμενο μιας πρόσκλησης. Διάλεξε μία
+         από τη λίστα — αναλύεται με ένα κλικ — ή ανέβασε δικό σου PDF.</div>
+       <div class="btnrow">
+         <button class="btn pri" data-psgo="p0">📚 Πήγαινέ με στη Βιβλιοθήκη</button>
+         <button class="btn gh" data-psgo="ps">⚙️ Πώς λειτουργεί</button>
+       </div>`
+    : `<div class="note warn"><b>Λείπει ο γρήγορος έλεγχος.</b>
+         Η πρόσκληση αναλύθηκε. Μένουν λίγες ερωτήσεις για την επιχείρηση
+         (μέγεθος, έδρα, ΚΑΔ, προϋπολογισμός) — χωρίς αυτές το βήμα
+         «${esc(t)}» δεν έχει με τι να δουλέψει.</div>
+       <div class="btnrow">
+         <button class="btn pri" data-psgo="p1">🎯 Στον γρήγορο έλεγχο</button>
+         <button class="btn gh" data-psgo="p2">🔎 Δες πρώτα την ανάλυση</button>
+       </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+  markSteps();
+  $('#fabNext').style.display='none';
+  $('#fabPrev').style.display='none';
+}
+
 function markSteps(){
   const done = {
     pn: false,
@@ -4887,7 +5146,7 @@ function markSteps(){
     p5: budTotal()>0,
     p6: $('#docPrev') && $('#docPrev').innerHTML.indexOf('Πάτησε')<0,
     p7: Object.values(S.docsDone||{}).some(Boolean),
-    ps: false
+    ps: false, plock: false
   };
   $$('.step').forEach(b=>{
     b.classList.toggle('done', !!done[b.dataset.p] && !locked(b.dataset.p) && !b.classList.contains('on'));
@@ -5248,6 +5507,8 @@ function bind(){
     if(ft){ LIB.feedTag=ft.dataset.ftag; renderFeed(); return; }
     const fa2 = e.target.closest('[data-faud]');
     if(fa2){ LIB.feedAud=fa2.dataset.faud; audSave(); renderFeed(); return; }
+    const fs2 = e.target.closest('[data-fsort]');
+    if(fs2){ LIB.feedSort=fs2.dataset.fsort; sortSave(); renderFeed(); return; }
     const fg=e.target.closest('[data-fgo]');
     if(fg){
       const it=((LIB.feed||{}).items||[]).find(x=>x.id===fg.dataset.fgo); if(!it) return;
@@ -5325,7 +5586,7 @@ function bind(){
     if(!S.sectionId){ toast('Διάλεξε πρώτα ενεργή ενότητα από τη Βιβλιοθήκη', 4000); go('p0'); return; }
     $('#btnExportSec').click();
   });
-  $('#psSteps').addEventListener('click', e=>{
+  document.addEventListener('click', e=>{
     const b=e.target.closest('[data-psgo]'); if(b) go(b.dataset.psgo);
   });
   $('#btnLogout').addEventListener('click', ()=>{
@@ -5338,9 +5599,24 @@ function bind(){
     LIB.feedAud=c.dataset.faud; audSave(); renderFeed();
     const again=$(`#feedAud [data-faud="${c.dataset.faud}"]`); if(again) again.focus();
   });
+  $('#feedSort').addEventListener('keydown', e=>{
+    if(e.key!=='Enter' && e.key!==' ') return;
+    const c=e.target.closest('[data-fsort]'); if(!c) return;
+    e.preventDefault();
+    LIB.feedSort=c.dataset.fsort; sortSave(); renderFeed();
+    const again=$(`#feedSort [data-fsort="${c.dataset.fsort}"]`); if(again) again.focus();
+  });
+  let qTmr=null;
+  $('#feedQ').addEventListener('input', e=>{
+    const v=e.target.value;
+    clearTimeout(qTmr);
+    qTmr=setTimeout(()=>{ LIB.feedQuery=v; renderFeed(); }, 200);
+  });
+  $('#feedQClear').addEventListener('click', ()=>{
+    LIB.feedQuery=''; $('#feedQ').value=''; renderFeed(); $('#feedQ').focus();
+  });
   $('#btnFeedRefresh').addEventListener('click', ()=>{ feedLoad(true); toast('Ανανέωση…'); });
   $('#feedTags').addEventListener('click', e=>{
-    if(e.target.closest('[data-ftag]') && LIB.feedQuery){ LIB.feedQuery=''; }
   });
   $('#btnFeedSeen').addEventListener('click', async ()=>{
     LIB.feedSeen = new Date().toISOString().slice(0,10);
@@ -5524,7 +5800,8 @@ function bind(){
 function renderAll(){
   renderHome(); renderLib(); renderAnalysis(); renderCompany(); renderQuick(); renderElig();
   renderAdvisor(); renderBudget(); renderDocs(); renderDocOpts(); renderForms();
-  renderCallFields(); renderCallDocs(); renderFiles(); markSteps();
+  renderCallFields(); renderCallDocs(); renderFiles(); renderTodo();
+  renderDueAlert(); markSteps();
 }
 
 /* ── 19. Εκκίνηση ─────────────────────────────────────────────────────── */
@@ -5552,7 +5829,18 @@ function renderAll(){
   const y=$('#crYear'); if(y) y.textContent=String(new Date().getFullYear());
   acBind();
   renderAll();
-  go('pn');
+  /* Όποιος μπαίνει πρώτη φορά δεν ξέρει τι είναι «ενότητα» ούτε από πού
+     ξεκινά. Τον βάζουμε στον Οδηγό μία και μόνη φορά· από εκεί και πέρα
+     ανοίγει κανονικά στην Αρχική. */
+  let seen = false;
+  try{ seen = localStorage.getItem(SEEN_KEY) === '1'; }catch(e){ seen = true; }
+  if(seen){
+    go('pn');
+  }else{
+    go('ps');
+    try{ localStorage.setItem(SEEN_KEY, '1'); }catch(e){}
+    toast('Καλώς ήρθες! Δες σε ένα λεπτό πώς δουλεύει — μετά πάτα «📚 Βιβλιοθήκη».', 8000);
+  }
   loadPrograms();
   loadAreas();
   feedLoad(false);

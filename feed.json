@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-09T12:28:43+00:00",
+ "updated": "2026-12-10T07:39:03+00:00",
  "days": 21,
- "count": 73,
+ "count": 75,
  "sources": [
   {
    "name": "Μητρώο φορέων Διαύγειας",
@@ -71,7 +71,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "21 σχετικές"
+   "note": "20 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
@@ -92,32 +92,84 @@
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
    "note": "HTTP Error 404: Not Found"
-  },
-  {
-   "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
-   "ok": false,
-   "note": "7 απαντούν, 3 σπασμένοι, 6 δεν απάντησαν στον έλεγχο"
   }
  ],
- "links": {
-  "https://www.antagonistikotita.gr/": 200,
-  "https://www.antagonistikotita.gr/category/proskliseis/": 404,
-  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": 403,
-  "https://empedu.gov.gr/": 200,
-  "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
-  "https://www.ependyseis.gr/": "<urlopen error [Errno 104] Connection reset by peer>",
-  "https://www.alieia.gr/": 200,
-  "https://www.espa.gr/el/Pages/staticOPList.aspx": 403,
-  "https://www.ependyseis.gr/mis/": "<urlopen error [Errno 104] Connection reset by peer>",
-  "https://www.agrotikianaptixi.gr/": 200,
-  "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
-  "https://greece20.gov.gr/": 200,
-  "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
-  "https://www.dypa.gov.gr/": "<urlopen error [Errno 104] Connection reset by peer>",
-  "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error [Errno 104] Connection reset by peer>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 104] Connection reset by peer>"
- },
+ "links": {},
  "items": [
+  {
+   "id": "dv:Ε4Ι346ΜΔΗ0-25Ο",
+   "title": "1η Τροποποίηση 1ης Πρόσκλησης για την υποβολή προτάσεων στο ΣΣ ΚΑΠ - Παρέμβαση Π3-77-4.1 «Στήριξη για Τοπική Ανάπτυξη μέσω του LEADER (ΤΑΠΤΟΚ - Τοπική Ανάπτυξη με Πρωτοβουλία Τοπικών Κοινοτήτων)» για πράξεις Ιδιωτικού χαρακτήρα / Εκπαίδευσης / Συνεργασίας. Τοπικό Πρόγραμμα: Στρατηγική Τοπικής Ανάπτυ",
+   "org": "ΑΝΑΠΤΥΞΙΑΚΗ ΚΑΡΔΙΤΣΑΣ ΑΝΑΠΤΥΞΙΑΚΗ ΑΝΩΝΥΜΗ ΕΤΑΙΡΙΑ Ο.Τ.Α.",
+   "date": "2026-12-09",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%954%CE%99346%CE%9C%CE%94%CE%970-25%CE%9F",
+   "doc": "https://diavgeia.gov.gr/doc/Ε4Ι346ΜΔΗ0-25Ο",
+   "tags": [
+    "LEADER",
+    "Επιχειρήσεις",
+    "Τροποποίηση"
+   ],
+   "aud": "biz",
+   "firstSeen": "2026-12-10",
+   "hasText": true,
+   "areas": {
+    "regs": [
+     "Θεσσαλία",
+     "Στερεά Ελλάδα"
+    ],
+    "units": [
+     "Καρδίτσας"
+    ],
+    "munis": [
+     "Αγίας Παρασκευής",
+     "Αγίου Δημητρίου",
+     "Αργιθέας",
+     "Καρδίτσας",
+     "Λίμνης Πλαστήρα",
+     "Μεταμορφώσεως",
+     "Μουζακίου",
+     "Παλαμά",
+     "Σοφάδων"
+    ]
+   },
+   "nLinks": 3,
+   "dateTo": "2027-02-16"
+  },
+  {
+   "id": "dv:ΨΙΒ946ΜΔΗ0-Χ24",
+   "title": "1η Πρόσκληση για την υποβολή προτάσεων στο ΣΣ ΚΑΠ - Παρέμβαση Π3-77-4.1 «Στήριξη για Τοπική Ανάπτυξη μέσω του LEADER (ΤΑΠΤΟΚ - Τοπική Ανάπτυξη με Πρωτοβουλία Τοπικών Κοινοτήτων)» για πράξεις Ιδιωτικού χαρακτήρα / Εκπαίδευσης / Συνεργασίας. Τοπικό Πρόγραμμα: Στρατηγική Τοπικής Ανάπτυξης μέσω του LEAD",
+   "org": "ΑΝΑΠΤΥΞΙΑΚΗ ΚΑΡΔΙΤΣΑΣ ΑΝΑΠΤΥΞΙΑΚΗ ΑΝΩΝΥΜΗ ΕΤΑΙΡΙΑ Ο.Τ.Α.",
+   "date": "2026-12-09",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%A8%CE%99%CE%92946%CE%9C%CE%94%CE%970-%CE%A724",
+   "doc": "https://diavgeia.gov.gr/doc/ΨΙΒ946ΜΔΗ0-Χ24",
+   "tags": [
+    "LEADER",
+    "Επιχειρήσεις"
+   ],
+   "aud": "biz",
+   "firstSeen": "2026-12-10",
+   "hasText": true,
+   "areas": {
+    "regs": [
+     "Θεσσαλία",
+     "Στερεά Ελλάδα"
+    ],
+    "units": [
+     "Καρδίτσας"
+    ],
+    "munis": [
+     "Αγίας Παρασκευής",
+     "Αγίου Δημητρίου",
+     "Καρδίτσας",
+     "Λίμνης Πλαστήρα",
+     "Μεταμορφώσεως",
+     "Μουζακίου"
+    ]
+   },
+   "nLinks": 3,
+   "dateTo": "2026-12-15"
+  },
   {
    "id": "dv:9Υ1Φ46ΜΒΧΝ-Ω1Μ",
    "title": "1η ΤΡΟΠΟΠΟΙΗΣΗ της με αριθ. πρωτ. 4020/24 09.2026 ΠΡΟΣΚΛΗΣΗΣ ΓΙΑ ΤΗΝ ΥΠΟΒΟΛΗ ΠΡΟΤΑΣΕΩΝ ΣΤΟ ΣΣ ΚΑΠ ΠΑΡΕΜΒΑΣΗ Π3-77-4.1 «ΣΤΗΡΙΞΗ ΓΙΑ ΤΟΠΙΚΗ ΑΝΑΠΤΥΞΗ ΜΕΣΩ ΤΟΥ LEADER (ΤΑΠΤΟΚ -ΤΟΠΙΚΗ ΑΝΑΠΤΥΞΗ ΜΕ ΠΡΩΤΟΒΟΥΛΙΑ ΤΟΠΙΚΩΝ ΚΟΙΝΟΤΗΤΩΝ)» για ΠΡΑΞΕΙΣ ΙΔΙΩΤΙΚΟΥ ΧΑΡΑΚΤΗΡΑ/ ΕΚΠΑΙΔΕΥΣΗΣ/ ΣΥΝΕΡΓΑΣΙΑΣ στο Τοπικό Πρόγραμ",
@@ -154,7 +206,8 @@
      "Τρίπολης"
     ]
    },
-   "nLinks": 3
+   "nLinks": 3,
+   "dateTo": "2027-02-26"
   },
   {
    "id": "dv:9ΡΘ07Λ6-03Ρ",
@@ -221,7 +274,8 @@
      "Νήσων"
     ]
    },
-   "nLinks": 10
+   "nLinks": 10,
+   "dateTo": "2027-02-04"
   },
   {
    "id": "dv:9ΕΥ17Λ6-Ζ87",
@@ -242,7 +296,8 @@
      "Δυτική Ελλάδα"
     ]
    },
-   "nLinks": 0
+   "nLinks": 0,
+   "dateTo": "2027-02-05"
   },
   {
    "id": "dv:ΨΩΒΙ7ΛΞ-ΙΚΟ",
@@ -269,7 +324,8 @@
      "Φθιώτιδας"
     ]
    },
-   "nLinks": 8
+   "nLinks": 8,
+   "dateTo": "2026-12-30"
   },
   {
    "id": "dv:9ΖΛ27ΛΡ-ΞΓ3",
@@ -329,7 +385,8 @@
      "Ηρακλείου"
     ]
    },
-   "nLinks": 11
+   "nLinks": 11,
+   "dateTo": "2026-05-28"
   },
   {
    "id": "dv:9Φ284653Π8-2ΜΘ",
@@ -374,7 +431,8 @@
    "firstSeen": "2026-12-08",
    "hasText": true,
    "areas": {},
-   "nLinks": 3
+   "nLinks": 3,
+   "dateTo": "2027-02-26"
   },
   {
    "id": "dv:ΨΖΩΕ7ΛΚ-ΖΑΔ",
@@ -623,7 +681,8 @@
    "firstSeen": "2026-12-08",
    "hasText": true,
    "areas": {},
-   "nLinks": 0
+   "nLinks": 0,
+   "dateTo": "2026-12-31"
   },
   {
    "id": "dv:ΡΡΝΞ7ΛΡ-ΓΓΗ",
@@ -908,7 +967,8 @@
      "Θεσσαλονίκης"
     ]
    },
-   "nLinks": 9
+   "nLinks": 9,
+   "dateTo": "2027-03-31"
   },
   {
    "id": "dv:ΨΠΨ77ΛΚ-ΓΙΣ",
@@ -1043,7 +1103,8 @@
      "Ωρωπού"
     ]
    },
-   "nLinks": 12
+   "nLinks": 12,
+   "dateTo": "2026-03-26"
   },
   {
    "id": "dv:ΨΧ0Ψ46ΝΚ1Η-Θ6Χ",
@@ -1073,7 +1134,8 @@
      "Καλλιθέας"
     ]
    },
-   "nLinks": 3
+   "nLinks": 3,
+   "dateTo": "2026-12-31"
   },
   {
    "id": "dv:6ΔΣ24653ΠΓ-Γ1Ω",
@@ -1095,7 +1157,8 @@
      "Δέλτα"
     ]
    },
-   "nLinks": 0
+   "nLinks": 0,
+   "dateTo": "2026-11-13"
   },
   {
    "id": "dv:ΨΒ4Α4653Π8-ΔΔ9",
