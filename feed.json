@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-09T12:28:43+00:00",
+ "updated": "2026-12-10T01:37:02+00:00",
  "days": 21,
- "count": 73,
+ "count": 75,
  "sources": [
   {
    "name": "Μητρώο φορέων Διαύγειας",
@@ -71,7 +71,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "21 σχετικές"
+   "note": "20 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
@@ -96,28 +96,100 @@
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
    "ok": false,
-   "note": "7 απαντούν, 3 σπασμένοι, 6 δεν απάντησαν στον έλεγχο"
+   "note": "7 απαντούν, 1 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
   "https://www.antagonistikotita.gr/": 200,
   "https://www.antagonistikotita.gr/category/proskliseis/": 404,
-  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": 403,
+  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
-  "https://www.ependyseis.gr/": "<urlopen error [Errno 104] Connection reset by peer>",
+  "https://www.ependyseis.gr/": "<urlopen error timed out>",
   "https://www.alieia.gr/": 200,
-  "https://www.espa.gr/el/Pages/staticOPList.aspx": 403,
-  "https://www.ependyseis.gr/mis/": "<urlopen error [Errno 104] Connection reset by peer>",
+  "https://www.espa.gr/el/Pages/staticOPList.aspx": "Remote end closed connection without response",
+  "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
   "https://www.agrotikianaptixi.gr/": 200,
   "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
   "https://greece20.gov.gr/": 200,
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
-  "https://www.dypa.gov.gr/": "<urlopen error [Errno 104] Connection reset by peer>",
-  "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error [Errno 104] Connection reset by peer>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 104] Connection reset by peer>"
+  "https://www.dypa.gov.gr/": "<urlopen error timed out>",
+  "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
+  {
+   "id": "dv:Ε4Ι346ΜΔΗ0-25Ο",
+   "title": "1η Τροποποίηση 1ης Πρόσκλησης για την υποβολή προτάσεων στο ΣΣ ΚΑΠ - Παρέμβαση Π3-77-4.1 «Στήριξη για Τοπική Ανάπτυξη μέσω του LEADER (ΤΑΠΤΟΚ - Τοπική Ανάπτυξη με Πρωτοβουλία Τοπικών Κοινοτήτων)» για πράξεις Ιδιωτικού χαρακτήρα / Εκπαίδευσης / Συνεργασίας. Τοπικό Πρόγραμμα: Στρατηγική Τοπικής Ανάπτυ",
+   "org": "ΑΝΑΠΤΥΞΙΑΚΗ ΚΑΡΔΙΤΣΑΣ ΑΝΑΠΤΥΞΙΑΚΗ ΑΝΩΝΥΜΗ ΕΤΑΙΡΙΑ Ο.Τ.Α.",
+   "date": "2026-12-09",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%954%CE%99346%CE%9C%CE%94%CE%970-25%CE%9F",
+   "doc": "https://diavgeia.gov.gr/doc/Ε4Ι346ΜΔΗ0-25Ο",
+   "tags": [
+    "LEADER",
+    "Επιχειρήσεις",
+    "Τροποποίηση"
+   ],
+   "aud": "biz",
+   "firstSeen": "2026-12-10",
+   "hasText": true,
+   "areas": {
+    "regs": [
+     "Θεσσαλία",
+     "Στερεά Ελλάδα"
+    ],
+    "units": [
+     "Καρδίτσας"
+    ],
+    "munis": [
+     "Αγίας Παρασκευής",
+     "Αγίου Δημητρίου",
+     "Αργιθέας",
+     "Καρδίτσας",
+     "Λίμνης Πλαστήρα",
+     "Μεταμορφώσεως",
+     "Μουζακίου",
+     "Παλαμά",
+     "Σοφάδων"
+    ]
+   },
+   "nLinks": 3
+  },
+  {
+   "id": "dv:ΨΙΒ946ΜΔΗ0-Χ24",
+   "title": "1η Πρόσκληση για την υποβολή προτάσεων στο ΣΣ ΚΑΠ - Παρέμβαση Π3-77-4.1 «Στήριξη για Τοπική Ανάπτυξη μέσω του LEADER (ΤΑΠΤΟΚ - Τοπική Ανάπτυξη με Πρωτοβουλία Τοπικών Κοινοτήτων)» για πράξεις Ιδιωτικού χαρακτήρα / Εκπαίδευσης / Συνεργασίας. Τοπικό Πρόγραμμα: Στρατηγική Τοπικής Ανάπτυξης μέσω του LEAD",
+   "org": "ΑΝΑΠΤΥΞΙΑΚΗ ΚΑΡΔΙΤΣΑΣ ΑΝΑΠΤΥΞΙΑΚΗ ΑΝΩΝΥΜΗ ΕΤΑΙΡΙΑ Ο.Τ.Α.",
+   "date": "2026-12-09",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%A8%CE%99%CE%92946%CE%9C%CE%94%CE%970-%CE%A724",
+   "doc": "https://diavgeia.gov.gr/doc/ΨΙΒ946ΜΔΗ0-Χ24",
+   "tags": [
+    "LEADER",
+    "Επιχειρήσεις"
+   ],
+   "aud": "biz",
+   "firstSeen": "2026-12-10",
+   "hasText": true,
+   "areas": {
+    "regs": [
+     "Θεσσαλία",
+     "Στερεά Ελλάδα"
+    ],
+    "units": [
+     "Καρδίτσας"
+    ],
+    "munis": [
+     "Αγίας Παρασκευής",
+     "Αγίου Δημητρίου",
+     "Καρδίτσας",
+     "Λίμνης Πλαστήρα",
+     "Μεταμορφώσεως",
+     "Μουζακίου"
+    ]
+   },
+   "nLinks": 3
+  },
   {
    "id": "dv:9Υ1Φ46ΜΒΧΝ-Ω1Μ",
    "title": "1η ΤΡΟΠΟΠΟΙΗΣΗ της με αριθ. πρωτ. 4020/24 09.2026 ΠΡΟΣΚΛΗΣΗΣ ΓΙΑ ΤΗΝ ΥΠΟΒΟΛΗ ΠΡΟΤΑΣΕΩΝ ΣΤΟ ΣΣ ΚΑΠ ΠΑΡΕΜΒΑΣΗ Π3-77-4.1 «ΣΤΗΡΙΞΗ ΓΙΑ ΤΟΠΙΚΗ ΑΝΑΠΤΥΞΗ ΜΕΣΩ ΤΟΥ LEADER (ΤΑΠΤΟΚ -ΤΟΠΙΚΗ ΑΝΑΠΤΥΞΗ ΜΕ ΠΡΩΤΟΒΟΥΛΙΑ ΤΟΠΙΚΩΝ ΚΟΙΝΟΤΗΤΩΝ)» για ΠΡΑΞΕΙΣ ΙΔΙΩΤΙΚΟΥ ΧΑΡΑΚΤΗΡΑ/ ΕΚΠΑΙΔΕΥΣΗΣ/ ΣΥΝΕΡΓΑΣΙΑΣ στο Τοπικό Πρόγραμ",
