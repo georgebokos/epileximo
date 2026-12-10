@@ -27,8 +27,16 @@ DOC_MAX   = int(os.environ.get('FEED_DOCS', '30'))    # πόσα έγγραφα 
 DOC_KEEP  = 120                                       # ημέρες πριν σβηστούν
 TEXT_CAP  = 900_000                                   # χαρακτήρες ανά έγγραφο
 UA   = 'epileximo-feed/1.0 (+https://epileximo.gr)'
-DAYS = int(os.environ.get('FEED_DAYS', '21'))     # πόσο πίσω κοιτάμε κάθε μέρα
-KEEP = 500                                        # πόσα κρατάμε συνολικά
+DAYS = int(os.environ.get('FEED_DAYS', '21'))     # πόσο πίσω κοιτάμε κάθε ώρα
+KEEP = 800                                        # πόσα κρατάμε συνολικά
+# Η ωριαία σάρωση πιάνει μόνο τις νέες αναρτήσεις. Όμως ενεργή είναι και
+# μια πρόσκληση που αναρτήθηκε πριν μήνες και λήγει του χρόνου — και αυτές
+# πρέπει να φαίνονται. Γι' αυτό μία φορά την ημέρα γίνεται βαθιά σάρωση
+# πολύ πιο πίσω, με στοχευμένα ερωτήματα ανά κατηγορία.
+DEEP_DAYS  = int(os.environ.get('FEED_DEEP_DAYS',  '430'))
+DEEP_PAGES = int(os.environ.get('FEED_DEEP_PAGES', '10'))
+DEEP_HOUR  = int(os.environ.get('FEED_DEEP_HOUR',  '4'))   # ώρα UTC
+DEEP_NOW   = os.environ.get('FEED_DEEP') == '1'
 
 try:
     from deadline import deadline as _deadline
@@ -57,6 +65,24 @@ QUERIES = [
     # Ευρείες φράσεις: πολύς θόρυβος, τον κόβουν τα φίλτρα παρακάτω
     ('πρόσκληση για την υποβολή',            []),
     ('ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ',                   []),
+]
+
+# Η βαθιά σάρωση τρέχει μία φορά την ημέρα και πηγαίνει ~14 μήνες πίσω.
+# Στόχος της δεν είναι το καινούργιο αλλά το ΕΝΕΡΓΟ: μια πρόσκληση ΟΤΔ του
+# Ιουλίου που λήγει τον Φεβρουάριο πρέπει να φαίνεται σήμερα. Ένα ερώτημα
+# ανά κατηγορία, ώστε καμία να μη μένει ακάλυπτη.
+DEEP_QUERIES = [
+    ('τοπικού προγράμματος LEADER',           ['LEADER']),
+    ('Παρέμβαση Π3-77-4.1',                   ['LEADER']),
+    ('πράξεις δημοσίου χαρακτήρα',            ['LEADER']),
+    ('ιδιωτικού χαρακτήρα τοπικού προγράμματος', ['LEADER']),
+    ('Στρατηγικού Σχεδίου ΚΑΠ',               ['Αγροτικά']),
+    ('πρόσκληση υποβολής αιτήσεων στήριξης',  ['Αγροτικά']),
+    ('πρόσκληση υποβολής αιτήσεων χρηματοδότησης', ['ΕΣΠΑ']),
+    ('πρόσκληση υποβολής προτάσεων',          []),
+    ('δράση ενίσχυσης επιχειρήσεων',          ['Επιχειρηματικότητα']),
+    ('πρόγραμμα επιχορήγησης απασχόλησης',    ['Επιχειρηματικότητα']),
+    ('προκήρυξη καθεστώτος αναπτυξιακού νόμου', ['Επιχειρηματικότητα']),
 ]
 
 # Μια ανάρτηση κρατιέται μόνο αν μοιάζει με ΠΡΟΣΚΛΗΣΗ προγράμματος…
@@ -88,11 +114,18 @@ PRE_RX = re.compile(r'^(?:'
     r'(?:η\s+)?(?:υπ.?\s*)?(?:αριθ|αρ)\S{0,3}\s*\S{0,16}\s*(?:αδε|αδσ|αοε)?\s*'
       r'(?:με\s*)?θεμα\s*[:.]?|'
     r'\d+\s*/\s*\d{2,4}\s*_?\s*[α-ω]{0,4}\s*[:.]|'
+    r'\d+\s*[-–/]\s*\d{2,4}\s+(?:α\s*\.?\s*δ\s*\.?\s*[εσ]\s*\.?|αδε|αδσ|αοε)?\s*|'
+    r'\d{3,}\s*[-–]\s*|'
+    r'\(\s*αποφαση\s*\d+[ηη]?\s*\)\s*|'
+    r'[α-ω]\s*(?=[«"])|'
+    r'αποφαση\s+(?:\S{1,8}\s+){0,3}με\s+θεμα\s*[:.]?|'
     r'θεμα\s*[:.]?)\s*', re.I)
 NOISE_START = re.compile(r'^(?:'
-    r'ληψη αποφασ|συζητηση|αποφαση[ςσ]?\s+(?:εγκρισ|για|υποβολ)|'
-    r'υποβολη[ςσ]?\s+(?:αιτησ|προτασ|φακελ|σχετικ)|'
-    r'περι\s+εγκρισ|εγκριση[ςσ]?\b|'
+    r'ληψη αποφασ|συζητηση|βεβαιωση|προθεσμια|υπηρεσ[ιι]|υποστηριξη τη[ςσ]|'
+    r'αποφαση[ςσ]?\s+(?:\S{1,9}\s+){0,3}(?:εγκρισ|για|υποβολ|περι|σχετικ|ενταξ|δεσμευσ)|'
+    r'[υy]ποβολη[ςσ]?\s+(?:η\s+μη\s+)?(?:της\s+|του\s+)?(?:αιτησ|προτασ|φακελ|σχετικ)|'
+    r'περι\s+(?:εγκρισ|υποβολ)|εγκριση[ςσ]?\b|'
+    r'υπηρεσια\s+συμβουλου|αλλαγη\s+υπευθυνου|'
     r'συσταση|ορισμο[ςσ]|γνωμοδοτηση|αναθεση|δεσμευση|κατανομη|'
     r'ενταξη|παραταση|δημοσιοποιηση|ανακληση|αποδοχη|ματαιωση|'
     r'τροποποιηση[ςσ]?\s+(?:συμβασ|της\s+\d|'
@@ -101,13 +134,41 @@ NOISE_START = re.compile(r'^(?:'
     r')', re.I)
 # Εξαίρεση: «Έγκριση 1ης πρόσκλησης…» μιας ΟΤΔ ΕΙΝΑΙ η έκδοση της πρόσκλησης.
 EGKR_OK = re.compile(r'^εγκριση[ςσ]?\s+(?:της\s+)?(?:\S{1,10}\s+){0,2}προσκλησ', re.I)
+# Σημάδια ότι ο φορέας ΥΠΟΒΑΛΛΕΙ σε πρόσκληση, δεν την εκδίδει. Εμφανίζονται
+# οπουδήποτε στον τίτλο, γι' αυτό δεν αρκεί ο έλεγχος της αρχής.
+APPLICANT = re.compile(
+    r'(αποφαση\s+δ\s*\.?\s*ε\b|\bα\s*\.\s*δ\s*\.\s*[εσ]\s*\.?|\bαδε\b|'
+    r'δημοτικη[ςσ]?\s+επιτροπη|οικονομικη[ςσ]?\s+επιτροπη|'
+    r'δημοτικο[υυ]\s+συμβουλ|δημοτικου συμβουλιου|'
+    r'εγκριση[ςσ]?\s+συμμετοχη|υπηρεσια\s+συμβουλου|αλλαγη\s+υπευθυνου)', re.I)
+# Ο τίτλος ΞΕΚΙΝΑ με την ίδια την πρόσκληση — τότε είναι σίγουρα πρόσκληση.
+CALL_START = re.compile(
+    r'^(?:\d+\s*[ηη][ςσ]?\s+)?'
+    r'(?:τροπ(?:οποιηση[ςσ]?|\.)\s+(?:\S+\s+){0,4})?'
+    r'(?:προσκλησ|προκηρυξ|επαναπροκηρυξ)', re.I)
+# Δείκτες ότι πρόκειται για πρόγραμμα, όχι για διαγωνισμό ή θέση εργασίας.
+PROG_RX = re.compile(
+    r'(σσ\s*καπ|σσκαπ|π3-?77|leader|clld|υπομετρο|παρεμβασ|εσπα|'
+    r'τοπικο[υυ]? προγραμμα|αιτησεων στηριξη|ιδιωτικου χαρακτηρα|'
+    r'δημοσιου χαρακτηρα)', re.I)
 
 def is_call(title):
-    f = strip_acc(title).lower().strip(' :.«»"\'·-–—')
-    f = PRE_RX.sub('', f).strip(' :.«»"\'·-–—')
+    whole = re.sub(r'\s+', ' ', strip_acc(title).lower())
+    if APPLICANT.search(whole):
+        return False
+    f = whole.strip(' :.«»"\'·-–—')
+    for _ in range(3):                      # τα προθέματα έρχονται και διπλά
+        g = PRE_RX.sub('', f).strip(' :.«»"\'·-–—')
+        if g == f:
+            break
+        f = g
     f = re.sub(r'\s+', ' ', f)
     if not POS.search(f):
         return False
+    if APPLICANT.search(f):
+        return False
+    if CALL_START.match(f) and PROG_RX.search(f):
+        return True                          # π.χ. «2η ΤΡΟΠ. ΠΡΟΣΚΛΗΣΗΣ … ΣΣΚΑΠ»
     return not (NOISE_START.match(f) and not EGKR_OK.match(f))
 
 # ── Σε ποιον απευθύνεται η πρόσκληση ───────────────────────────────────
@@ -153,6 +214,30 @@ TAGRULES = [
     ('Νεοφυής',            r'νεοφυ|startup|καινοτομ'),
 ]
 
+# Μια «3η τροποποίηση πρόσκλησης Χ» δεν είναι άλλη πρόσκληση — είναι η Χ με
+# νέα προθεσμία. Το κλειδί αγνοεί το πρόθεμα της τροποποίησης, ώστε οι
+# εκδόσεις να μπαίνουν στην ίδια ομάδα και να φαίνεται μόνο η τελευταία.
+VER_RX = re.compile(
+    r'^(?:\d+\s*[ηη][ςσ]?\s+|πρωτη\s*\(?\d*\)?\s+|δευτερη\s+|τριτη\s+)?'
+    r'(?:τροπ(?:οποιηση[ςσ]?|\.)|ορθη\s+επαναληψη|παραταση)\s*'
+    r'(?:τη[ςσ]\s+|του\s+)?(?:\d+\s*[ηη][ςσ]?\s+)?', re.I)
+
+def call_key(title, org):
+    f = strip_acc(title).lower().strip(' :.«»"\'·-–—')
+    for _ in range(3):
+        g = PRE_RX.sub('', f).strip(' :.«»"\'·-–—')
+        if g == f:
+            break
+        f = g
+    for _ in range(3):                       # «1η ΤΡΟΠ. 2ης ΠΡΟΣΚΛΗΣΗΣ …»
+        g = VER_RX.sub('', f).strip()
+        if g == f:
+            break
+        f = g
+    f = re.sub(r'[^a-zα-ω0-9]+', ' ', f).strip()
+    f = re.sub(r'\s+', ' ', f)
+    return (strip_acc(org).lower()[:60] + '|' + f[:90]) if f else ''
+
 def log(*a): print(*a, file=sys.stderr, flush=True)
 
 def get(url, timeout=45):
@@ -187,9 +272,9 @@ def organizations():
 
 PAGES = int(os.environ.get('FEED_PAGES', '3'))
 
-def diavgeia(subject, extra_tags, since, orgmap):
+def diavgeia(subject, extra_tags, since, orgmap, pages=None):
     rows = []
-    for page in range(PAGES):
+    for page in range(pages or PAGES):
         url = (DV + '/search.json?subject=' + urllib.parse.quote(subject) +
                '&from_date=' + since + '&size=100&page=' + str(page) + '&sort=recent')
         d = get_json(url)
@@ -413,13 +498,19 @@ def fetch_docs(items):
         return 0
     os.makedirs(DOCS, exist_ok=True)
     got = 0
-    for it in items[:DOC_MAX]:
+    # Περνάμε ΟΛΗ τη λίστα, όχι μόνο την κορυφή: αλλιώς μια ενεργή πρόσκληση
+    # του καλοκαιριού δεν θα έπαιρνε ποτέ κείμενο, άρα ούτε προθεσμία. Το όριο
+    # αφορά μόνο πόσα ΝΕΑ κατεβαίνουν σε κάθε τρέξιμο — τα υπόλοιπα έρχονται
+    # στα επόμενα.
+    for it in items:
         ada = it['id'][3:] if it['id'].startswith('dv:') else None
         if not ada or not it.get('doc'):
             continue
         out = os.path.join(DOCS, ada + '.json')
         if os.path.exists(out):
             it['hasText'] = True
+            continue
+        if got >= DOC_MAX:
             continue
         try:
             # Το documentUrl της Διαύγειας έχει ελληνικό ΑΔΑ — χρειάζεται
@@ -465,6 +556,11 @@ def fetch_docs(items):
                 os.remove(os.path.join(DOCS, f))
                 continue
             d = json.load(open(os.path.join(DOCS, f), encoding='utf-8'))
+            # Παλιά ανάρτηση με προθεσμία που δεν έχει περάσει είναι ενεργή
+            # πρόσκληση — το κείμενό της μένει όσο χρειάζεται.
+            open_until = d.get('dateTo') or ''
+            if open_until >= datetime.date.today().isoformat():
+                continue
             if (d.get('date') or '9999') < cut:
                 os.remove(os.path.join(DOCS, f))
         except Exception:
@@ -530,6 +626,25 @@ def main():
             log(f'! Διαύγεια «{subject}»: {e}')
         time.sleep(0.7)
 
+    # Βαθιά σάρωση: μία φορά την ημέρα, ή όποτε ζητηθεί ρητά.
+    if DEEP_NOW or datetime.datetime.utcnow().hour == DEEP_HOUR:
+        deep_since = (datetime.date.today() -
+                      datetime.timedelta(days=DEEP_DAYS)).isoformat()
+        found = 0
+        for subject, extra in DEEP_QUERIES:
+            try:
+                got = diavgeia(subject, extra, deep_since, orgmap, pages=DEEP_PAGES)
+                fresh = [i for i in got if i['id'] not in items]
+                for it in got:
+                    items.setdefault(it['id'], it)
+                found += len(fresh)
+                log(f'✓ βαθιά «{subject}»: {len(got)} ({len(fresh)} νέες)')
+            except Exception as e:
+                log(f'! βαθιά «{subject}»: {e}')
+            time.sleep(0.7)
+        sources.append({'name': f'Βαθιά σάρωση {DEEP_DAYS} ημερών', 'ok': True,
+                        'note': f'{found} επιπλέον ενεργές'})
+
     for name, url in RSS_SOURCES:
         try:
             got = rss(name, url)
@@ -576,6 +691,43 @@ def main():
         fetch_docs(out)
     else:
         log('— έγγραφα: παραλείφθηκαν')
+
+    # ── Λήξη και παράταση ────────────────────────────────────────────
+    # Πρόσκληση που έληξε δεν εμφανίζεται. Όμως μια «3η τροποποίηση» με νέα
+    # καταληκτική ημερομηνία είναι η ΙΔΙΑ πρόσκληση με παράταση: οι εκδόσεις
+    # μπαίνουν σε μία ομάδα, μετράει η προθεσμία της πιο πρόσφατης, και έτσι
+    # μια πρόσκληση που είχε λήξει επανέρχεται μόλις δοθεί παράταση.
+    day = datetime.date.today().isoformat()
+    groups = {}
+    for it in out:
+        k = call_key(it.get('title', ''), it.get('org', ''))
+        it['ckey'] = k
+        if k:
+            groups.setdefault(k, []).append(it)
+    revived = 0
+    for g in groups.values():
+        g.sort(key=lambda i: (i.get('date') or '', i.get('firstSeen') or ''))
+        newest = g[-1]
+        due = next((i.get('dateTo') for i in reversed(g) if i.get('dateTo')), '')
+        for i in g:
+            if i is not newest:
+                i['superseded'] = newest['id']
+            if due:
+                i['groupTo'] = due
+        if len(g) > 1:
+            newest['versions'] = len(g)
+            own = newest.get('dateTo') or ''
+            older = [i.get('dateTo') or '' for i in g[:-1] if i.get('dateTo')]
+            if own and older and min(older) < day <= own:
+                revived += 1
+    for it in out:
+        d = it.get('groupTo') or it.get('dateTo') or ''
+        it['expired'] = bool(d and d < day)
+    live = [i for i in out if not i.get('expired') and not i.get('superseded')]
+    log(f'✓ ενεργές: {len(live)} από {len(out)} '
+        f'({sum(1 for i in out if i.get("expired"))} ληγμένες, '
+        f'{sum(1 for i in out if i.get("superseded"))} παλιές εκδόσεις)'
+        + (f' · {revived} πήραν παράταση' if revived else ''))
     # Σε περιορισμένο δίκτυο ο έλεγχος δίνει ψευδή αρνητικά· παραλείπεται ρητά.
     if os.environ.get('FEED_SKIP_LINKS'):
         links = {}

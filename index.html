@@ -217,7 +217,18 @@ textarea{min-height:90px;resize:vertical;line-height:1.5}
 /* ── Πίνακες ────────────────────────────────────────────── */
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
 table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
-th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);
+  overflow-wrap:anywhere}
+/* Σε τηλέφωνο ο πίνακας αναδιπλώνεται αντί να κυλάει πλάγια: το min-width
+   έσπρωχνε τα κελιά έξω από την οθόνη και το κείμενο κοβόταν. */
+@media (max-width:560px){
+  table{min-width:0;font-size:13px}
+  th,td{padding:8px 6px}
+  table input[type=number]{max-width:88px}
+}
+/* Τα ακατέργαστα κείμενα των PDF έχουν πολύ μακριές διευθύνσεις· χωρίς
+   αυτό ξεπερνούν το πλαίσιο. */
+pre{overflow-wrap:anywhere;word-break:break-word}
 th{
   font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2);
   background:var(--line2);font-weight:700
@@ -562,6 +573,29 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
   padding:10px 12px;border-radius:12px;margin-bottom:12px;
   border:1px solid var(--warn);background:var(--warn-bg);font-size:13px}
 .duebar.bad{border-color:var(--bad);background:var(--bad-bg)}
+/* Μη επιλέξιμη κατηγορία δαπάνης: φαίνεται, αλλά δεν συμπληρώνεται. */
+#tBud th:first-child{min-width:230px}
+/* Η στήλη «Κατάσταση» κρατά την ετικέτα και το «ισχύει;» στη σειρά τους:
+   αν στριμωχτεί, η γραμμή ψηλώνει υπερβολικά σε στενή οθόνη. */
+#tBud td:last-child{white-space:nowrap}
+#tBud td:last-child .btn{white-space:nowrap}
+@media (max-width:560px){
+  #tBud th:first-child{min-width:148px}
+  #tBud td:first-child{min-width:148px}
+}
+tr.costoff{opacity:.55}
+tr.costoff td:first-child{font-style:italic}
+tr.costoff input{background:var(--line);cursor:not-allowed}
+tr.costoff .why{font-style:normal;font-size:11.5px;color:var(--ink2);margin-top:3px;
+  overflow-wrap:anywhere;white-space:normal}
+ul.denylist{margin:6px 0 6px 18px;padding:0}
+ul.denylist li{margin:3px 0;overflow-wrap:anywhere;white-space:normal}
+/* Η πρόσκληση μέσα στην κάρτα της ενότητας είναι κουμπί προς τα επίσημα αρχεία. */
+.calllink{background:none;border:0;padding:0;margin:0;font:inherit;color:var(--acc);
+  text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px;
+  overflow-wrap:anywhere;white-space:normal}
+.calllink:hover{text-decoration-thickness:2px}
+.calllink:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
 .duebar b{font-weight:700}
 ol.how,ul.how{margin:10px 0 0;padding-left:22px;line-height:1.65}
 ol.how li,ul.how li{margin-bottom:9px}
@@ -1099,7 +1133,7 @@ ol.how li,ul.how li{margin-bottom:9px}
     <p class="hint">Συμπλήρωσε ποσά ανά κατηγορία. Τα όρια της πρόσκλησης ελέγχονται σε πραγματικό χρόνο.</p>
     <div class="kpis" id="budKpis"></div>
     <div class="tw" style="margin-top:14px"><table id="tBud"><thead><tr>
-      <th style="min-width:230px">Κατηγορία δαπάνης</th>
+      <th>Κατηγορία δαπάνης</th>
       <th class="num">Ποσό (€)</th><th class="num">% Π/Υ</th><th class="num">Όριο</th><th>Κατάσταση</th>
     </tr></thead><tbody></tbody>
     <tfoot><tr><td>ΣΥΝΟΛΟ</td><td class="num" id="budTotal">0</td><td class="num">100%</td><td></td><td></td></tr></tfoot></table></div>
@@ -1169,6 +1203,12 @@ ol.how li,ul.how li{margin-bottom:9px}
 <!-- ══════════════ ΚΛΕΙΔΩΜΕΝΟ ΒΗΜΑ ══════════════
      Αντί για ένα μήνυμα που φεύγει, το ίδιο το βήμα λέει τι λείπει και
      δίνει το κουμπί που το ξεκλειδώνει. -->
+<section class="pane" id="psrc">
+  <div class="card">
+    <h2>📥 Πάρε τα επίσημα αρχεία της πρόσκλησης</h2>
+    <div id="srcBody"></div>
+  </div>
+</section>
 <section class="pane" id="plock">
   <div class="card">
     <h2 id="lockTtl">🔒 Κλειδωμένο βήμα</h2>
@@ -1792,7 +1832,17 @@ const RE_MONEY = /(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(ΕΚΑ�
 const RE_PCT   = /(\d{1,3}(?:,\d{1,2})?)\s*%/g;
 const RE_DATE  = /(\d{1,2})[\/\.\-](\d{1,2})[\/\.\-](\d{4})/g;
 const RE_DATEGR= /(\d{1,2})\s*(?:ης|ΗΣ)?\s+([Α-Ω]{4,12})\s+(\d{4})/g;
-const RE_KAD   = /(?:^|[^\d.,])(\d{2})\.(\d{2})(?:\.(\d{2})(?:\.(\d{2}))?)?(?![\d.,%])/g;
+/* Ο ΚΑΔ γράφεται με τελείες μέσα του (56.10.11) και οι λίστες χωρίζονται με
+   κόμμα: «95.23, 47.81, 47.11». Παλιότερα το κόμμα μετά τον κωδικό τον
+   απέρριπτε — σωστό για το «1.234,56», λάθος για τη λίστα, που έχανε όλους
+   τους κωδικούς εκτός του τελευταίου. Πλέον απορρίπτεται μόνο το κόμμα που
+   ακολουθείται από ψηφίο, δηλαδή το δεκαδικό. */
+const RE_KAD   = /(?:^|[^\d.,])(\d{2})\.(\d{2})(?:\.(\d{2})(?:\.(\d{2}))?)?(?![\d.%])(?!,\d)/g;
+/* Στις λίστες εξαιρέσεων οι κωδικοί γράφονται και με μονοψήφια τμήματα
+   («20.13.1», «35.1»), που το RE_KAD δεν δέχεται. Εδώ χρειάζεται χαλαρότερο. */
+const RE_KADANY = /(\d{2})\.(\d{1,2})(?:\.(\d{1,2})(?:\.(\d{1,2}))?)?(?!\d)/g;
+/* Σημεία όπου η πρόσκληση λέει ρητά ότι κάποιοι ΚΑΔ ΔΕΝ είναι επιλέξιμοι. */
+const RE_KADNEG = /(εξαιρο[ύυ]νται|εξα[ίι]ρεση|μη\s+επιλ[έε]ξιμ|δεν\s+ε[ίι]ναι\s+επιλ[έε]ξιμ|αποκλε[ίι]ονται|δεν\s+εν[ιι]σχ[ύυ]ονται)/gi;
 
 /** Ανασύνθεση γραμμών κειμένου που προήλθε από PDF.
     Τα PDF δεν έχουν έννοια «παραγράφου»: κάθε κελί πίνακα και κάθε οπτική
@@ -2055,6 +2105,8 @@ function analyze(raw){
   c.kad = extractKad(R,N,c.secs);
   /* — δαπάνες / κριτήρια / δικαιολογητικά — */
   c.costs = extractCosts(R,N,c.secs);
+  c.costsOff = extractIneligible(R,N,c.secs,c.costs);
+  c.costsDeny = extractNoCost(R,c.secs);
   c.crits = extractCrits(R,N,c.secs);
   c.docs  = extractDocs(R,N,c.secs);
   c.reqs  = extractReqs(R,N);
@@ -2121,11 +2173,27 @@ function extractRegionRates(R,N){
 }
 
 /* — ενότητες — */
+/* Το letterhead κάθε σελίδας («ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ», «ΕΙΔΙΚΗ ΥΠΗΡΕΣΙΑ
+   ΕΦΑΡΜΟΓΗΣ», «ΕΥΡΩΠΑΪΚΗ ΕΝΩΣΗ») μοιάζει με τίτλο ενότητας: κεφαλαία,
+   μικρή γραμμή. Σε μια πρόσκληση 160 σελίδων επαναλαμβάνεται δεκάδες
+   φορές και πνίγει τις πραγματικές ενότητες. Δεν έχει περιεχόμενο, οπότε
+   φεύγει. */
+const SEC_BOILER = /^(?:ΕΛΛΗΝΙΚΗΔΗΜΟΚΡΑΤΙΑ|ΕΥΡΩΠΑ[ΪΙ]ΚΗΕΝΩΣΗ|ΕΥΡΩΠΑ[ΪΙ]ΚΟ(?:ΚΟΙΝΩΝΙΚΟ)?ΤΑΜΕΙΟ|ΕΙΔΙΚΗΥΠΗΡΕΣΙΑ|ΕΝΔΙΑΜΕΣΟΣΦΟΡΕΑΣ|ΓΕΝΙΚΗΓΡΑΜΜΑΤΕΙΑ|ΓΕΝΙΚΗΔΙΕΥΘΥΝΣΗ|ΔΙΕΥΘΥΝΣΗ|ΥΠΟΥΡΓΕΙΟ|ΠΕΡΙΦΕΡΕΙΑ[Α-Ω]*$|ΑΠΟΚΕΝΤΡΩΜΕΝΗ|ΑΝΑΡΤΗΤΕΑ|ΑΔΑ|ΔΙΑΥΓΕΙΑ|ΣΕΛΙΔΑ|ΠΡΟΣ\d|ΚΟΙΝ$|ΜΕΤΗΣΥΓΧΡΗΜΑΤΟΔΟΤΗΣΗ|ΕΣΠΑ20\d\d|ΤΑΜΕΙΟΑΝΑΚΑΜΨΗΣ|ΠΙΝΑΚΑΣΠΕΡΙΕΧΟΜΕΝΩΝ|ΠΕΡΙΕΧΟΜΕΝΑ$|ΑΠΟΦΑΣΙΖΕΙ$|ΟΠΕΡΙΦΕΡΕΙΑΡΧΗΣ|ΟΥΠΟΥΡΓΟΣ|ΟΓΕΝΙΚΟΣΓΡΑΜΜΑΤΕΑΣ|[ΗΟ]ΠΡΟΕΔΡΟΣ|ΙΑΝΟΥΑΡΙΟΣ|ΦΕΒΡΟΥΑΡΙΟΣ|ΜΑΡΤΙΟΣ|ΑΠΡΙΛΙΟΣ|ΜΑ[ΪΙ]ΟΣ|ΙΟΥΝΙΟΣ|ΙΟΥΛΙΟΣ|ΑΥΓΟΥΣΤΟΣ|ΣΕΠΤΕΜΒΡΙΟΣ|ΟΚΤΩΒΡΙΟΣ|ΝΟΕΜΒΡΙΟΣ|ΔΕΚΕΜΒΡΙΟΣ)\d*$/;
+/* Μόνο τα γράμματα: «Ε Λ Λ Η Ν Ι Κ Η  Δ Η Μ Ο Κ Ρ Α Τ Ι Α» και
+   «ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ» γίνονται το ίδιο αλφαριθμητικό. */
+function secFlat(t){ return normKeep(t).replace(/[^Α-Ω0-9]/g,''); }
+/* Τα PDF γράφουν τα λογότυπα αραιωμένα: «Ε Λ Λ Η Ν Ι Κ Η Δ Η Μ Ο Κ Ρ Α Τ Ι Α».
+   Χωρίς ένωση δεν αναγνωρίζονται ούτε ως τίτλος ούτε ως letterhead. */
+function unspace(t){
+  if(!/^(?:[Α-ΩΆ-Ώ]\s){4,}[Α-ΩΆ-Ώ]/.test(t)) return t;
+  return t.replace(/([Α-ΩΆ-Ώ])\s(?=[Α-ΩΆ-Ώ](?:\s|$))/g,'$1')
+          .replace(/\s{2,}/g,' ').trim();
+}
 function splitSections(R,N){
   const lines = R.split('\n'), secs=[];
   let pos=0;
   for(const ln of lines){
-    const t = ln.trim(), n = normKeep(t);
+    const t = unspace(ln.trim()), n = normKeep(t);
     // κεφαλαία (ή σχεδόν): οι τίτλοι των ελληνικών προσκλήσεων
     const upper = (n.match(/[Α-Ω]/g)||[]).length>=6 && (t.match(/[α-ωά-ώ]/g)||[]).length<=2;
     const numM  = /^(\d+(?:\.\d+){0,3})[\.\)]?\s+[Α-ΩΆ-Ώ]/.exec(t);
@@ -2150,7 +2218,39 @@ function splitSections(R,N){
       if(secs[j].level<=secs[i].level){ secs[i].end = secs[j].start; break; }
     }
   }
-  return secs.slice(0,400);
+  // Τα όρια έχουν υπολογιστεί — τώρα φεύγει ό,τι δεν είναι ενότητα. Ένας
+  // τίτλος που επαναλαμβάνεται τρεις φορές και κάθε φορά δεν κρατά σχεδόν
+  // τίποτα από κάτω του είναι κεφαλίδα σελίδας, όχι ενότητα.
+  const times = {};
+  for(const x of secs){
+    const k = normKeep(x.title);
+    (times[k] = times[k] || []).push(x.end - x.start);
+  }
+  const kept = secs.filter(x=>{
+    if(SEC_BOILER.test(secFlat(x.title))) return false;
+    const b = times[normKeep(x.title)];
+    if(b.length >= 3 && b.every(v => v < 400)) return false;
+    return true;
+  });
+  return (kept.length ? kept : secs).slice(0,400);
+}
+/** Η λίστα που βλέπει ο χρήστης: κάθε ενότητα μία φορά, με το πλουσιότερο
+    σώμα της, χωρίς τις γραμμές του πίνακα περιεχομένων. Η εξαγωγή δεδομένων
+    εξακολουθεί να δουλεύει πάνω σε ΟΛΕΣ τις εμφανίσεις — εκεί οι
+    επαναλήψεις βοηθούν, εδώ μόνο κουράζουν. */
+function uniqueSections(secs){
+  const best = new Map();
+  for(const x of secs){
+    const t = x.title.replace(/[\s.·…]+$/,'').trim();
+    if(tocLike(x.title) || t.length < 5) continue;
+    if(x.end - x.start < 90) continue;        // υπογραφή ή κελί πίνακα, όχι ενότητα
+    const k = secFlat(t);
+    if(!k) continue;
+    const len = x.end - x.start;
+    const cur = best.get(k);
+    if(!cur || len > cur.end - cur.start) best.set(k, Object.assign({}, x, {title:t}));
+  }
+  return [...best.values()].sort((a,b)=>a.start-b.start);
 }
 /** Σε αληθινά PDF ο πίνακας περιεχομένων έχει ΤΟΝ ΙΔΙΟ τίτλο με την
     πραγματική ενότητα. Αν κρατήσουμε την πρώτη που ταιριάζει, παίρνουμε
@@ -2210,12 +2310,58 @@ function kadFromTable(R){
   return out;
 }
 let KAD_DESC = {};
+let KAD_EXCL = [];
+/** Οι ΚΑΔ που η πρόσκληση αποκλείει ρητά. Χωρίς αυτό έμπαιναν ως επιλέξιμοι:
+    η φράση «Εξαιρούνται και θεωρούνται μη επιλέξιμοι οι ΚΑΔ 20.13.1, …»
+    περιέχει κωδικούς όπως κάθε άλλη λίστα.
+
+    Ο κανόνας είναι σκόπιμα στενός, γιατί η ίδια φράση εμφανίζεται και σε
+    περιεχόμενα («ΜΗ ΕΠΙΛΕΞΙΜΟΙ ΚΩΔΙΚΟΙ … 162»), σε ερωτηματολόγια και σε
+    γενικούς κανόνες με παραδείγματα («π.χ. 01.0, 01.1 κ.ο.κ.»). Δεκτή είναι
+    μόνο λίστα που ξεκινά αμέσως μετά τη λέξη ΚΑΔ και έχει τουλάχιστον τρεις
+    κωδικούς στη σειρά — όπως γράφονται οι πραγματικές εξαιρέσεις. */
+function excludedKad(R){
+  const out = new Set();
+  RE_KADNEG.lastIndex = 0;
+  let m;
+  while((m = RE_KADNEG.exec(R))){
+    let win = R.slice(m.index, m.index + 1400);
+    const end = win.search(/\.\s+[Α-ΩΆ-Ώ][α-ωά-ώ]|\n\s*\n/);
+    if(end > 0) win = win.slice(0, end);
+    // Τα PDF σπάνε τους κωδικούς: «46.11. 09.12» → «46.11.09.12».
+    win = win.replace(/(\d)\s*\.\s*(\d)/g, '$1.$2');
+    const w = /(?:ΚΑΔ|ΚΩΔΙΚΟΙ|κωδικο[ίι][ςσ]?)\s*\)?\s*[:\-–]?\s*(?:ε[ίι]ναι\s+)?(?:οι\s+)?/i.exec(win);
+    if(!w) continue;
+    const tail = win.slice(w.index + w[0].length);
+    const rx = new RegExp(RE_KADANY.source, 'g');
+    const run = [];
+    let k, prevEnd = 0;
+    while((k = rx.exec(tail))){
+      const code = k[1]+'.'+k[2]+(k[3]?'.'+k[3]:'')+(k[4]?'.'+k[4]:'');
+      const at   = k.index;
+      const gap  = tail.slice(prevEnd, at);
+      // Η λίστα πρέπει να ξεκινά αμέσως μετά τη λέξη ΚΑΔ και να μη
+      // διακόπτεται από λέξεις — αλλιώς δεν είναι λίστα εξαιρέσεων.
+      if(run.length === 0 ? at > 2 : (/[Α-Ωα-ωΆ-Ώά-ώA-Za-z]/.test(gap) || gap.length > 8)) break;
+      if(!KADDIV[k[1]]) break;
+      run.push(code);
+      prevEnd = at + code.length;
+    }
+    if(run.length >= 3) run.forEach(x => out.add(x));
+  }
+  return [...out];
+}
+function kadExcluded(k, excl){
+  return (excl||[]).some(x => k === x || k.startsWith(x + '.'));
+}
 function extractKad(R,N,secs){
   // 1η επιλογή: ο πίνακας του παραρτήματος — η πιο αξιόπιστη πηγή
+  KAD_EXCL = excludedKad(R);
   const tbl = kadFromTable(R);
   if(tbl.size >= 5){
     KAD_DESC = Object.fromEntries(tbl);
-    const list = [...tbl.keys()].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    const list = [...tbl.keys()].filter(k=>!kadExcluded(k,KAD_EXCL))
+                   .sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
     return list.slice(0,1200);
   }
   KAD_DESC = {};
@@ -2240,6 +2386,7 @@ function extractKad(R,N,secs){
     const rx = /(?:^|\n)\s*(\d{2})\s+[Α-ΩΆ-Ώα-ωά-ώ]/g; let d;
     while((d = rx.exec(zone.body))) if(KADDIV[d[1]] && !list.includes(d[1])) list.push(d[1]);
   }
+  list = list.filter(k=>!kadExcluded(k,KAD_EXCL));
   list.sort((a,b)=> a.localeCompare(b,'en',{numeric:true}));
   return list.slice(0,1200);
 }
@@ -2302,6 +2449,67 @@ function costsFromTable(raw){
 const COST_KEYS = ['ΕΠΙΛΕΞΙΜΕΣ ΔΑΠΑΝΕΣ','ΚΑΤΗΓΟΡΙΕΣ ΔΑΠΑΝΩΝ','ΚΑΤΗΓΟΡΙΑ ΔΑΠΑΝΗΣ',
                    'ΕΠΙΛΕΞΙΜΟΤΗΤΑ ΔΑΠΑΝΩΝ','ΕΙΔΗ ΕΝΙΣΧΥΣΗΣ','ΕΠΙΛΕΞΙΜΕΣ ΚΑΤΗΓΟΡΙΕΣ',
                    'ΠΙΝΑΚΑΣ ΔΑΠΑΝΩΝ','ΑΝΑΛΥΣΗ ΠΡΟΥΠΟΛΟΓΙΣΜΟΥ'];
+/* Ποια από τις κατηγορίες δαπανών εννοεί μια φράση της πρόσκλησης. Οι
+   εκφράσεις είναι σκόπιμα στενές: καλύτερα να μη σβηστεί μια κατηγορία,
+   παρά να σβηστεί λάθος και να στηθεί ο προϋπολογισμός χωρίς αυτήν. */
+const COST_MATCH = [
+  ['Μεταφορικά μέσα',                        /μεταφορικ[ώωού]ν? μ[έε]σ|οχ[ήη]ματ|αυτοκ[ίι]νητ|επιβατικ[άα] /i],
+  ['Μηχανήματα & λοιπός εξοπλισμός',         /αγορ[άα][^.]{0,40}(?:μηχανημ[άα]τ|εξοπλισμ)|μηχανημ[άα]των,? εξοπλισμο[ύυ]/i],
+  ['Ψηφιακός εξοπλισμός & λογισμικό',        /λογισμικ[όο] γενικ[ήη][ςσ] χρ[ήη]σ|ηλεκτρονικ[ώω]ν υπολογιστ/i],
+  ['Κτήρια, εγκαταστάσεις & περιβάλλων χώρος', /αγορ[άα][^.]{0,30}(?:οικοπ[έε]δ|ακιν[ήη]τ|κτιρ[ίι])|κατασκευ[ήη] κτιρ/i],
+  ['Δαπάνες προβολής, προώθησης & δικτύωσης',/δαπ[άα]νε[ςσ] προβολ|προβολ[ήη][ςσ] κα[ιι] marketing|διαφ[ήη]μισ/i],
+  ['Μισθολογικό κόστος νέου προσωπικού',     /μισθολογικ[όο] κ[όο]στο[ςσ]|δαπ[άα]νε[ςσ] προσωπικο[ύυ]|μισθοδοσ/i],
+  ['Συμβουλευτικές & τεχνικές υπηρεσίες',    /συμβουλευτικ[έε][ςσ] υπηρεσ/i],
+  ['Πιστοποίηση συστημάτων & προϊόντων',     /πιστοπο[ίι]ησ[ηη][ςσ]? συστημ/i],
+  ['Έμμεσες / λειτουργικές δαπάνες',         /λειτουργικ[έε][ςσ] δαπ[άα]νε[ςσ]|[έε]μμεσε[ςσ] δαπ[άα]νε[ςσ]/i],
+];
+const NOCOST_KEYS = ['ΜΗ ΕΠΙΛΕΞΙΜΕΣ ΔΑΠΑΝΕΣ','ΜΗ ΕΠΙΛΕΞΙΜΩΝ ΔΑΠΑΝΩΝ',
+                     'ΔΕΝ ΕΙΝΑΙ ΕΠΙΛΕΞΙΜΕΣ','ΕΞΑΙΡΟΥΜΕΝΕΣ ΔΑΠΑΝΕΣ',
+                     'ΜΗ ΕΠΙΛΕΞΙΜΕΣ ΚΑΤΗΓΟΡΙΕΣ'];
+/** Οι κατηγορίες δαπανών που η πρόσκληση αποκλείει ρητά, με την πρόταση που
+    το λέει — ώστε ο μελετητής να κρίνει μόνος του αν συμφωνεί.
+
+    Δουλεύει ανά πρόταση και μόνο μέσα στην ενότητα «μη επιλέξιμες δαπάνες».
+    Δύο παγίδες το απαιτούν: «οι δαπάνες αγοράς ΜΕΤΑΧΕΙΡΙΣΜΕΝΟΥ εξοπλισμού»
+    δεν αποκλείει τον εξοπλισμό αλλά μια υποπερίπτωσή του, και «δύναται να
+    είναι επιλέξιμη η δαπάνη για αγορά οχήματος» λέει το αντίθετο από
+    αποκλεισμό. Και στις δύο η κατηγορία πρέπει να μείνει ανοιχτή. */
+const COST_ESCAPE = /δ[ύυ]ναται|εφ[όο]σον|εκτ[όο][ςσ]|μεταχειρισμ|χρησιμοποιημ|leasing|χρηματοδοτικ[ήη][ςσ]? μ[ίι]σθωσ|υπ[όο] προ[ϋυ]ποθ[έε]σ|κατ' εξα[ίι]ρεσ/i;
+const COST_DENY   = /δεν ε[ίι]ναι επιλ|δεν αποτελο[ύυ]ν επιλ|μη επιλ[έε]ξιμ|εξαιρο[ύυ]νται|αποκλε[ίι]ονται|δεν εν[ιι]σχ[ύυ]ονται|δεν επιχορηγο[ύυ]νται/i;
+function extractIneligible(R,N,secs,costs){
+  const zone = secText(R,secs,NOCOST_KEYS,9000);
+  if(!zone) return [];
+  const head = COST_DENY.test(normKeep(zone.title)) || COST_DENY.test(zone.body.slice(0,200));
+  const parts = zone.body.replace(/\s+/g,' ')
+                  .split(/(?<=[.;·])\s+|(?=\s\d{1,2}[.)]\s)|(?=\s[IVX]{1,4}\.\s)|(?=\s[•▪●-]\s)/)
+                  .map(x=>x.trim()).filter(x=>x.length>12 && x.length<420);
+  const out = [], seen = new Set();
+  for(const sen of parts){
+    if(COST_ESCAPE.test(sen)) continue;              // υποπερίπτωση ή εξαίρεση
+    if(!head && !COST_DENY.test(sen)) continue;      // χωρίς ρητή άρνηση, δεν αγγίζουμε τίποτα
+    for(const [name, rx] of COST_MATCH){
+      if(seen.has(name)) continue;
+      if(!(costs||[]).some(c=>normKeep(c.t).slice(0,14)===normKeep(name).slice(0,14))) continue;
+      if(!rx.test(sen)) continue;
+      seen.add(name);
+      out.push({t:name, why:sen.slice(0,190)});
+    }
+  }
+  return out;
+}
+/** Ό,τι δηλώνει ρητά μη επιλέξιμο η πρόσκληση, όπως το γράφει. Χρειάζεται
+    χωριστά από το κλείδωμα γραμμών: συχνά οι εξαιρέσεις αφορούν κατηγορίες
+    που δεν υπάρχουν καν στον πίνακα δαπανών της πρόσκλησης, οπότε δεν
+    υπάρχει γραμμή να κλειδώσει — ο μελετητής όμως πρέπει να τις ξέρει. */
+function extractNoCost(R,secs){
+  const zone = secText(R,secs,NOCOST_KEYS,9000);
+  if(!zone) return [];
+  return zone.body.replace(/\s+/g,' ')
+    .split(/(?<=[.;·])\s+(?=\d{1,2}[.)]\s)|(?<=[.;·])\s+(?=[IVX]{1,4}\.\s)|\s+(?=[•▪●]\s)|(?<=[.;·])\s+(?=[Α-ΩΆ-Ώ])/)
+    .map(x=>x.replace(/^\s*(?:\d{1,2}[.)]|[IVX]{1,4}\.|[•▪●-])\s*/,'').trim())
+    .filter(x=>x.length>14 && x.length<260 && /[Α-Ωα-ωΆ-Ώά-ώ]{5}/.test(x))
+    .slice(0,8);
+}
 function extractCosts(R,N,secs){
   // 1η επιλογή: ο πίνακας κατηγοριών με τα ανώτατα ποσοστά
   const tbl = bestZone(R,secs,COST_KEYS,40000, z=>costsFromTable(z.body));
@@ -2711,8 +2919,9 @@ function renderAnalysis(){
     : '<div class="note warn"><b>Δεν εντοπίστηκαν κριτήρια βαθμολόγησης.</b>Συνήθως βρίσκονται σε παράρτημα. Πρόσθεσέ τα για να λειτουργήσει η αυτοαξιολόγηση.</div>';
 
   /* Ενότητες */
-  $('#fSecs').innerHTML = c.secs.length
-    ? c.secs.slice(0,120).map(s=>`<details class="acc"><summary>${esc(s.title.slice(0,110))}</summary>
+  const uSecs = uniqueSections(c.secs||[]);
+  $('#fSecs').innerHTML = uSecs.length
+    ? uSecs.slice(0,120).map(s=>`<details class="acc"><summary>${esc(s.title.slice(0,110))}</summary>
         <div class="body"><pre style="white-space:pre-wrap;font-size:12px;margin:0;max-height:240px;overflow:auto">${esc(S.raw.slice(s.start,Math.min(s.end,s.start+2200)))}</pre></div></details>`).join('')
     : '<p class="hint">Δεν αναγνωρίστηκαν ενότητες.</p>';
 }
@@ -3493,7 +3702,20 @@ function renderScore(){
 }
 
 /* ── 10. Προϋπολογισμός ───────────────────────────────────────────────── */
-function budTotal(){ return (S.call.costs||[]).reduce((s,_,i)=>s+(+S.budget[i]||0),0); }
+/** Είναι η κατηγορία i μη επιλέξιμη κατά την πρόσκληση; Ο χρήστης μπορεί να
+    το αναιρέσει ανά γραμμή — η εξαγωγή από PDF δεν είναι αλάνθαστη. */
+function costOff(i){
+  const c = S.call.costs||[], x = c[i];
+  if(!x) return null;
+  if((S.call.costsOn||[]).includes(x.t)) return null;
+  return (S.call.costsOff||[]).find(o =>
+    normKeep(o.t).slice(0,14) === normKeep(x.t).slice(0,14)) || null;
+}
+/* Οι κλειδωμένες γραμμές δεν μετράνε πουθενά: ούτε στο σύνολο, ούτε στα
+   ποσοστά, ούτε στη δημόσια δαπάνη. */
+function budTotal(){
+  return (S.call.costs||[]).reduce((s,_,i)=> s + (costOff(i) ? 0 : (+S.budget[i]||0)), 0);
+}
 /* Σειρά προτεραιότητας: ποσοστό της πρόσκλησης για τη συγκεκριμένη περιφέρεια →
    γενικό ποσοστό της πρόσκλησης → ενδεικτικό ποσοστό του Χάρτη Περιφερειακών
    Ενισχύσεων. Ό,τι ορίζει η πρόσκληση υπερισχύει πάντα. */
@@ -3524,9 +3746,17 @@ function renderBudget(){
     `<div class="kpi ${cls}"><div class="l">Συνολικός Π/Υ</div><div class="v">${eur(tot)}</div><div class="s">${mn||mx?`όρια ${mn?eur(mn):'—'} – ${mx?eur(mx):'—'}`:'χωρίς όρια από την πρόσκληση'}</div></div>`+
     `<div class="kpi ok"><div class="l">Δημόσια δαπάνη</div><div class="v">${eur(grant)}</div><div class="s">ένταση ${pct(int)}</div></div>`+
     `<div class="kpi"><div class="l">Ιδιωτική συμμετοχή</div><div class="v">${eur(priv)}</div><div class="s">${esc(S.co.pFund||'—')}</div></div>`+
-    `<div class="kpi"><div class="l">Γραμμές</div><div class="v">${cs.filter((_,i)=>+S.budget[i]>0).length}/${cs.length}</div><div class="s">με ποσό</div></div>`;
+    `<div class="kpi"><div class="l">Γραμμές</div><div class="v">${cs.filter((_,i)=>!costOff(i)&&+S.budget[i]>0).length}/${cs.filter((_,i)=>!costOff(i)).length}</div><div class="s">με ποσό${cs.length-cs.filter((_,i)=>!costOff(i)).length?` · ${cs.length-cs.filter((_,i)=>!costOff(i)).length} μη επιλέξιμες`:''}</div></div>`;
 
   $('#tBud tbody').innerHTML = cs.map((x,i)=>{
+    const off = costOff(i);
+    if(off) return `<tr class="costoff" title="${esc(off.why||'')}">
+      <td>${esc(x.t)}<div class="why">${esc(off.why||'Η πρόσκληση δεν την περιλαμβάνει.')}</div></td>
+      <td class="num"><input type="number" value="" placeholder="—" disabled aria-disabled="true"></td>
+      <td class="num">—</td>
+      <td class="num">—</td>
+      <td><span class="tag bad">μη επιλέξιμη</span>
+          <button class="btn sm gh" data-coston="${i}" title="Αν η πρόσκληση τελικά την επιτρέπει, ξεκλείδωσέ την">ισχύει;</button></td></tr>`;
     const v=+S.budget[i]||0, p= tot? v*100/tot : 0;
     let st='<span class="tag">—</span>';
     if(x.cap!=null && v>0){
@@ -3545,14 +3775,26 @@ function renderBudget(){
   const msgs=[];
   if(mn&&tot&&tot<mn) msgs.push(['bad',`Ο προϋπολογισμός υπολείπεται του ελάχιστου κατά ${eur(mn-tot)}.`]);
   if(mx&&tot>mx)      msgs.push(['bad',`Ο προϋπολογισμός υπερβαίνει το μέγιστο κατά ${eur(tot-mx)}.`]);
+  const nOff = cs.filter((_,i)=>costOff(i)).length;
+  if(nOff) msgs.push(['warn', nOff===1
+    ? `Μία κατηγορία είναι κλειδωμένη, γιατί η πρόσκληση τη δηλώνει μη επιλέξιμη: «${cs.find((_,i)=>costOff(i)).t}».`
+    : `${nOff} κατηγορίες είναι κλειδωμένες ως μη επιλέξιμες κατά την πρόσκληση: ${cs.filter((_,i)=>costOff(i)).map(x=>'«'+x.t+'»').join(', ')}.`]);
   cs.forEach((x,i)=>{
+    if(costOff(i)) return;
     const v=+S.budget[i]||0;
     if(x.cap!=null && tot && v*100/tot > x.cap+0.001)
       msgs.push(['warn',`«${x.t}»: ${eur(v)} = ${pct(v*100/tot)} του Π/Υ, ενώ το όριο είναι ${pct(x.cap)} (μέγιστο επιλέξιμο ${eur(tot*x.cap/100)}).`]);
   });
   if(!int) msgs.push(['warn','Δεν έχει οριστεί ένταση ενίσχυσης — συμπλήρωσέ τη στο βήμα 2 για να υπολογιστεί η δημόσια δαπάνη.']);
-  $('#budMsgs').innerHTML = msgs.map(([c,t])=>`<div class="note ${c}">${esc(t)}</div>`).join('')
-    || '<div class="note ok">Καμία παρατήρηση — ο προϋπολογισμός τηρεί τα όρια που εντοπίστηκαν.</div>';
+  const deny = S.call.costsDeny||[];
+  const denyHtml = deny.length
+    ? `<div class="note warn"><b>Η πρόσκληση δηλώνει ρητά μη επιλέξιμες δαπάνες.</b>
+         <ul class="denylist">${deny.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+         Μη τις περάσεις στον προϋπολογισμό, ακόμη κι αν δεν υπάρχει αντίστοιχη γραμμή πιο πάνω.</div>`
+    : '';
+  $('#budMsgs').innerHTML = denyHtml +
+    (msgs.map(([c,t])=>`<div class="note ${c}">${esc(t)}</div>`).join('')
+     || (denyHtml ? '' : '<div class="note ok">Καμία παρατήρηση — ο προϋπολογισμός τηρεί τα όρια που εντοπίστηκαν.</div>'));
 
   $('#tFin tbody').innerHTML = [
     ['Συνολικός επιχορηγούμενος προϋπολογισμός', tot],
@@ -4641,7 +4883,10 @@ function renderLib(){
       <div class="nm">${r.id===LIB.activeId?'📂':'📁'} ${esc(r.name)}</div>
       <div class="mt">
         ${files} αρχεί${files===1?'ο':'α'}${c.kad&&c.kad.length?` · ${c.kad.length} ΚΑΔ`:''}${c.intensity?` · ${pct(+c.intensity)}`:''}<br>
-        ${c.title? esc(c.title.slice(0,70)) : '<i>χωρίς ανάλυση ακόμη</i>'}
+        ${c.title
+            ? `<button class="calllink" data-src="${esc(r.id)}"
+                 title="Πού θα βρεις τα επίσημα αρχεία αυτής της πρόσκλησης">${esc(c.title.slice(0,70))}</button>`
+            : '<i>χωρίς ανάλυση ακόμη</i>'}
       </div>
       <div class="acts">${dl}
         <button class="btn sm gh" data-ren="${r.id}">✏️</button>
@@ -4735,7 +4980,12 @@ function renderFeed(){
   }
   if(wh) wh.textContent = f.updated? ('ενημέρωση '+grDate(f.updated.slice(0,10))+' '+f.updated.slice(11,16)) : '';
   renderFeedAreas();
-  const items=(f.items||[]);
+  /* Ληγμένη πρόσκληση δεν εμφανίζεται, ούτε η παλιά έκδοση μιας πρόσκλησης
+     που τροποποιήθηκε. Αν δοθεί παράταση, η τροποποίηση φέρνει νέα
+     ημερομηνία και η πρόσκληση ξαναεμφανίζεται μόνη της. */
+  const all=(f.items||[]);
+  const items = all.filter(i=>!i.expired && !i.superseded);
+  const nGone = all.length - items.length;
   const tags=[...new Set(items.flatMap(i=>i.tags||[]))].sort();
   if(tb) tb.innerHTML = [['','όλες']].concat(tags.map(t=>[t,t]))
     .map(([v,l])=>`<span class="chip ${LIB.feedTag===v?'on':''}" data-ftag="${esc(v)}">${esc(l)}</span>`).join('');
@@ -4806,6 +5056,9 @@ function renderFeed(){
         ? `<div class="note">Εμφανίζονται οι <b>${CAP}</b> πιο πρόσφατες από
              <b>${shown.length}</b>. Στένεψε με περιοχή ή ετικέτα για να δεις τις υπόλοιπες.</div>`
         : '')
+      + (nGone? `<div class="hint" style="margin-top:8px">Δεν εμφανίζονται <b>${nGone}</b>
+             ${nGone===1?'πρόσκληση που έχει λήξει ή αντικαταστάθηκε':'προσκλήσεις που έχουν λήξει ή αντικαταστάθηκαν'}
+             από νεότερη έκδοση. Αν δοθεί παράταση, επανέρχονται μόνες τους.</div>` : '')
     : (nArea
         ? `<div class="note"><b>Καμία ανάρτηση για ${esc((LIB.feedAreas||[]).map(acLabel).join(' · '))}.</b>
              Οι προσκλήσεις για μια περιοχή δεν βγαίνουν κάθε μέρα. Αφαίρεσε περιοχές,
@@ -4956,6 +5209,74 @@ function renderCallDocs(){
        που αναφέρει το ίδιο το κείμενο. Το ZIP περιέχει ό,τι έχει διαβαστεί ως κείμενο.</div>`+
     '</div>';
 }
+/** Πού βρίσκεται «αληθινά» η πρόσκληση. Η Διαύγεια έχει ένα PDF· τα έντυπα
+    υποβολής (Word/Excel) είναι σχεδόν πάντα μόνο στη σελίδα του φορέα. Αυτή η
+    οθόνη λέει πού να πάει ο χρήστης, τι να κατεβάσει και τι να κάνει μετά,
+    ώστε η ανάλυση να γίνει πάνω σε πραγματικά αρχεία και όχι σε εικασίες. */
+function renderSource(){
+  const el = $('#srcBody'); if(!el) return;
+  const c = S.call||{}, ls = callLinks();
+  /* Η διεύθυνση της ανάρτησης δεν μπαίνει στο S.call· τη κρατά το S.callSrc
+     όταν η πρόσκληση ήρθε από τη λίστα (Διαύγεια). */
+  const src = S.callSrc || {};
+  const fs = (S.files||[]).filter(f=>(f.text||'').length>40);
+  const forms = formFiles().length;
+  if(!c.title && !fs.length){
+    el.innerHTML = `<div class="note"><b>Δεν υπάρχει ακόμη πρόσκληση σε αυτή την ενότητα.</b>
+      Διάλεξε μία από τη λίστα προσκλήσεων, ή ανέβασε το PDF της στα Αρχεία.</div>
+      <div class="btnrow"><button class="btn pri" data-psgo="p0">📚 Στη Βιβλιοθήκη</button></div>`;
+    return;
+  }
+  const dv = c.url || src.url || '';
+  const dvdoc = src.doc || '';
+  /* Ό,τι δείχνει ήδη το βήμα 1 δεν ξαναμπαίνει στο βήμα 2. */
+  const seen = new Set([dv, dvdoc].filter(Boolean).map(u=>u.replace(/\/+$/,'')));
+  const ls2 = ls.filter(x=>!seen.has(String(x.u||'').replace(/\/+$/,'')));
+  el.innerHTML = `
+    <div class="note"><b>${esc(c.title || S.sectionName || 'Η πρόσκληση της ενότητας')}</b>
+      ${c.org? esc(c.org) : (src.org? esc(src.org) : '')}${c.dateTo? ` · υποβολές έως <b>${esc(grDate(c.dateTo))}</b>` : ''}</div>
+
+    <h3>1. Άνοιξε την επίσημη ανάρτηση</h3>
+    <p class="hint">Εκεί βρίσκεται το υπογεγραμμένο κείμενο. Ό,τι διαφέρει από αυτό, ισχύει αυτό.</p>
+    ${dv ? `<div class="dl-row"><span class="nm">${esc(urlNice(dv))}<small>Η ανάρτηση στη Διαύγεια${
+             src.ada? ' · ΑΔΑ '+esc(src.ada):''}</small></span>
+        <a class="btn sm pri" href="${esc(dv)}" target="_blank" rel="noopener">↗ Άνοιγμα</a></div>`
+         : '<p class="hint">Η ενότητα δεν κρατάει διεύθυνση ανάρτησης — ήρθε από αρχείο που ανέβασες.</p>'}
+    ${dvdoc ? `<div class="dl-row"><span class="nm">${esc(urlNice(dvdoc))}<small>Το υπογεγραμμένο PDF της πρόσκλησης${
+             src.pages? ' · '+src.pages+' σελίδες':''}</small></span>
+        <a class="btn sm" href="${esc(dvdoc)}" target="_blank" rel="noopener">↗ Άνοιγμα</a>
+        <a class="btn sm gh" href="${esc(dvdoc)}" download target="_blank" rel="noopener">⬇ Λήψη</a></div>` : ''}
+
+    <h3>2. Κατέβασε τα συνημμένα και τα έντυπα</h3>
+    <p class="hint">Η Διαύγεια δίνει <b>ένα</b> PDF με τα παραρτήματα μέσα. Τα έντυπα υποβολής
+      (Word, Excel) μπαίνουν συνήθως <b>μόνο</b> στη σελίδα του φορέα. Παρακάτω είναι οι
+      διευθύνσεις που αναφέρει το ίδιο το κείμενο της πρόσκλησης.</p>
+    ${ls2.length
+      ? ls2.slice(0,25).map(x=>`<div class="dl-row">
+          <span class="nm">${esc(urlNice(x.u))}<small>${esc(x.why)}</small></span>
+          <a class="btn sm" href="${esc(x.u)}" target="_blank" rel="noopener">↗ Άνοιγμα</a>
+          <a class="btn sm gh" href="${esc(x.u)}" download target="_blank" rel="noopener">⬇ Λήψη</a>
+        </div>`).join('')
+      : `<div class="note warn"><b>${ls.length
+             ? 'Το κείμενο δεν δίνει άλλη διεύθυνση πέρα από την ανάρτηση παραπάνω.'
+             : 'Το κείμενο δεν αναφέρει διευθύνσεις.'}</b>
+           Ψάξε τη σελίδα του φορέα που εξέδωσε την πρόσκληση${c.org?` (${esc(c.org)})`:(src.org?` (${esc(src.org)})`:'')}
+           ή τον κατάλογο προγραμμάτων στην Αρχική.</div>`}
+
+    <h3>3. Φέρ' τα πίσω εδώ</h3>
+    <p class="hint">Σύρε τα αρχεία στα «Αρχεία» της ενότητας. Η ανάλυση ξανατρέχει πάνω τους
+      και από εκεί και πέρα κάθε βήμα δουλεύει με <b>πραγματικά στοιχεία</b> της πρόσκλησης:
+      ΚΑΔ, ποσοστά, όρια προϋπολογισμού, κριτήρια και δικαιολογητικά.</p>
+    <div class="note ${fs.length?'ok':'warn'}">
+      <b>Η ενότητα έχει τώρα ${fs.length} αρχεί${fs.length===1?'ο':'α'}.</b>
+      ${forms? `Από αυτά, ${forms} είναι τυποποιημένα έντυπα προς συμπλήρωση.`
+              : 'Κανένα από αυτά δεν είναι έντυπο προς συμπλήρωση — τα έντυπα κατεβαίνουν συνήθως χωριστά, από τη σελίδα του φορέα.'}
+    </div>
+    <div class="btnrow">
+      <button class="btn pri" data-psgo="p0">📂 Πήγαινε στα Αρχεία</button>
+      <button class="btn" data-psgo="pn">🏠 Κατάλογος επίσημων σελίδων</button>
+    </div>`;
+}
 async function zipSection(){
   const fs=(S.files||[]).filter(f=>(f.text||'').length>40);
   if(!fs.length){ toast('Δεν υπάρχουν κείμενα για συμπίεση'); return; }
@@ -5073,14 +5394,16 @@ function renderMatch(){
 }
 
 /* ── 15. Πλοήγηση ─────────────────────────────────────────────────────── */
-const PANES=['pn','p0','p1','p2','p3','p4','p5','p6','p7','ps','plock'];
+const PANES=['pn','p0','p1','p2','p3','p4','p5','p6','p7','ps','plock','psrc'];
 /* Τα βήματα που διατρέχουν τα «Προηγούμενο / Επόμενο». Ο οδηγός είναι
    πάντα προσβάσιμος, αλλά δεν είναι βήμα της ροής. */
 const FLOW =['pn','p0','p1','p2','p3','p4','p5','p6','p7'];
 /** Η βιβλιοθήκη και ο γρήγορος έλεγχος είναι πάντα ανοιχτά· τα υπόλοιπα
     ανοίγουν αφού ο χρήστης περάσει από το πόρισμα του γρήγορου ελέγχου. */
 function locked(id){
-  if(id==='pn'||id==='p0'||id==='p1'||id==='ps') return false;
+  /* Η οθόνη των επίσημων αρχείων είναι πληροφοριακή: χρειάζεται ακριβώς
+     όταν η ενότητα δεν έχει ακόμη τα αρχεία της, πριν τον γρήγορο έλεγχο. */
+  if(id==='pn'||id==='p0'||id==='p1'||id==='ps'||id==='psrc') return false;
   if((id==='p2'||id==='p4') && S.raw) return false;
   return !S.unlocked;
 }
@@ -5146,7 +5469,7 @@ function markSteps(){
     p5: budTotal()>0,
     p6: $('#docPrev') && $('#docPrev').innerHTML.indexOf('Πάτησε')<0,
     p7: Object.values(S.docsDone||{}).some(Boolean),
-    ps: false, plock: false
+    ps: false, plock: false, psrc: false
   };
   $$('.step').forEach(b=>{
     b.classList.toggle('done', !!done[b.dataset.p] && !locked(b.dataset.p) && !b.classList.contains('on'));
@@ -5483,6 +5806,13 @@ function bind(){
   });
 
   $('#p0').addEventListener('click', async e=>{
+    const sb0=e.target.closest('[data-src]');
+    if(sb0){
+      e.stopPropagation();
+      const id=sb0.dataset.src;
+      if(id && id!==S.sectionId){ await secOpen(id); renderLib(); renderAll(); }
+      go('psrc'); renderSource(); return;
+    }
     const op=e.target.closest('[data-sec]');
     const ren=e.target.closest('[data-ren]'), del=e.target.closest('[data-del]');
     if(ren){
@@ -5587,7 +5917,16 @@ function bind(){
     $('#btnExportSec').click();
   });
   document.addEventListener('click', e=>{
-    const b=e.target.closest('[data-psgo]'); if(b) go(b.dataset.psgo);
+    const b=e.target.closest('[data-psgo]'); if(b){ go(b.dataset.psgo); return; }
+    const sb=e.target.closest('[data-src]');
+    if(sb){
+      e.stopPropagation();          // το κλικ δεν περνά στην κάρτα της ενότητας
+      const id=sb.dataset.src;
+      const show=()=>{ go('psrc'); renderSource(); };
+      if(id && id!==S.sectionId){
+        secOpen(id).then(()=>{ renderLib(); renderAll(); show(); });
+      }else show();
+    }
   });
   $('#btnLogout').addEventListener('click', ()=>{
     if(confirm('Αποσύνδεση από αυτή τη συσκευή;')) gateLogout();
@@ -5720,13 +6059,28 @@ function bind(){
   });
 
   /* — βήμα 5: προϋπολογισμός — */
+  $('#p5').addEventListener('click', e=>{
+    const on = e.target.closest('[data-coston]');
+    if(on){
+      const x = (S.call.costs||[])[+on.dataset.coston];
+      if(x){ S.call.costsOn = [...new Set([...(S.call.costsOn||[]), x.t])];
+             save(); renderBudget();
+             toast(`Ξεκλειδώθηκε η κατηγορία «${x.t}» — η ευθύνη του ελέγχου είναι δική σου.`, 5000); }
+    }
+  });
   $('#p5').addEventListener('input', e=>{
     if(e.target.dataset.bud!=null){
       S.budget[+e.target.dataset.bud] = grNum(e.target.value)||0;
       const cur=e.target;
       renderBudget(); markSteps(); save();
       const again=$(`[data-bud="${cur.dataset.bud}"]`);
-      if(again){ again.focus(); again.setSelectionRange&&again.setSelectionRange(again.value.length,again.value.length); }
+      if(again){
+        again.focus();
+        /* μόνο όσοι τύποι υποστηρίζουν επιλογή κειμένου — το number πετά σφάλμα */
+        if(again.setSelectionRange && /^(text|search|url|tel|password)$/.test(again.type)){
+          try{ again.setSelectionRange(again.value.length, again.value.length); }catch(e){}
+        }
+      }
     }
   });
   $('#btnAutoBud').addEventListener('click', autoBudget);
