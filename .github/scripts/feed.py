@@ -240,6 +240,21 @@ def call_key(title, org):
 
 def log(*a): print(*a, file=sys.stderr, flush=True)
 
+
+def cut(t, n=300):
+    """Κόβει σε όριο λέξης και βάζει «…».
+
+    Το σκέτο t[:300] σταματούσε στη μέση της λέξης και ο τίτλος φαινόταν
+    να συνεχίζει έξω από την κάρτα."""
+    t = re.sub(r'\s+', ' ', (t or '')).strip()
+    if len(t) <= n:
+        return t
+    h = t[:n]
+    i = h.rfind(' ')
+    if i > n * 0.55:
+        h = h[:i]
+    return h.rstrip(' ·,;:.-–—«»"\'([') + '…'
+
 def get(url, timeout=45):
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': '*/*'})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -302,7 +317,7 @@ def diavgeia(subject, extra_tags, since, orgmap, pages=None):
         org = orgmap.get(str(x.get('organizationId')), '')
         items.append({
             'id':      'dv:' + ada,
-            'title':   subj[:300],
+            'title':   cut(subj),
             'org':     org[:140],
             'date':    day,
             'source':  'Διαύγεια',
@@ -338,7 +353,7 @@ def rss(name, url):
                 day = m.group(0)
             items.append({
                 'id':     'rss:' + hashlib.sha1(link.encode()).hexdigest()[:16],
-                'title':  title[:300], 'org': name, 'date': day,
+                'title':  cut(title), 'org': name, 'date': day,
                 'source': name, 'url': link, 'doc': '',
                 'tags':   tags_for(title), 'aud': audience(title),
             })
@@ -678,6 +693,10 @@ def main():
         log(f'— αφαιρέθηκαν {len(dropped)} παλιές εγγραφές που δεν είναι προσκλήσεις')
     QTAGS = {'ΕΣΠΑ', 'LEADER', 'Αγροτικά', 'Επιχειρηματικότητα'}
     for v in merged.values():
+        # Οι παλιές εγγραφές είχαν κοπεί με σκέτο t[:300], στη μέση της
+        # λέξης: μήκος ακριβώς 300 σημαίνει κομμένος τίτλος.
+        t0 = v.get('title', '')
+        v['title'] = cut(t0, 299) if len(t0) == 300 else cut(t0)
         t = v.get('title', '')
         v['aud'] = audience(t)
         v['tags'] = sorted(set(tags_for(t)) | (set(v.get('tags') or []) & QTAGS))

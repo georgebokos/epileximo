@@ -618,6 +618,18 @@ ol.how li,ul.how li{margin-bottom:9px}
 .dl-row .nm{flex:1;min-width:140px;font-size:13px}
 .dl-row .nm small{display:block;color:var(--ink2);font-size:11.5px}
 
+/* ── Γρήγορη αναζήτηση βιβλιοθήκης ──────────────────────── */
+.qsgrp{margin-top:10px}
+.qsgrp>.l{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink2);margin-bottom:5px}
+.qsrow{display:flex;gap:9px;align-items:center;padding:8px 0;
+  border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.qsrow:last-child{border-bottom:none}
+.qsrow .nm{flex:1;min-width:150px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.qsrow .nm small{display:block;color:var(--ink2);font-size:11.5px;margin-top:2px;
+  overflow-wrap:anywhere}
+.qsrow mark{background:var(--ok-bg);color:inherit;border-radius:3px;padding:0 1px}
+
 /* ── Έντυπα προς συμπλήρωση ─────────────────────────────── */
 .fm{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
 .fm-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
@@ -765,6 +777,20 @@ ol.how li,ul.how li{margin-bottom:9px}
 
 <!-- ══════════════ 0. ΒΙΒΛΙΟΘΗΚΗ & ΝΕΕΣ ΠΡΟΣΚΛΗΣΕΙΣ ══════════════ -->
 <section class="pane" id="p0">
+
+  <div class="card" id="qsCard">
+    <h2>🔎 Γρήγορη αναζήτηση</h2>
+    <p class="hint">Γράψε <b>περιοχή</b> (Λάρισα, Θεσσαλία, Δήμος Ηρακλείου) ή λέξη από
+      <b>πρόσκληση</b> (τουρισμός, LEADER, Π3-77) ή και <b>ΑΔΑ</b>. Τα αποτελέσματα
+      βγαίνουν καθώς πληκτρολογείς.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="search" id="qsQ" autocomplete="off" style="flex:1;min-width:240px"
+             aria-label="Γρήγορη αναζήτηση σε περιοχές, προσκλήσεις και ενότητες"
+             placeholder="Πληκτρολόγησε και δες αμέσως…">
+      <button class="btn gh sm" id="qsClear" type="button">✕ Καθάρισμα</button>
+    </div>
+    <div id="qsOut" style="margin-top:12px"></div>
+  </div>
 
   <div class="card">
     <h2>📚 Οι ενότητές μου</h2>
@@ -1814,6 +1840,15 @@ async function readAny(file){
    κανονικοποιημένου κειμένου να δείχνουν στο ίδιο σημείο του πρωτοτύπου. */
 const ACC = {'ά':'Α','έ':'Ε','ή':'Η','ί':'Ι','ό':'Ο','ύ':'Υ','ώ':'Ω','ϊ':'Ι','ϋ':'Υ','ΐ':'Ι','ΰ':'Υ',
              'Ά':'Α','Έ':'Ε','Ή':'Η','Ί':'Ι','Ό':'Ο','Ύ':'Υ','Ώ':'Ω','Ϊ':'Ι','Ϋ':'Υ','ς':'Σ'};
+/* Κόβει κείμενο σε όριο λέξης και βάζει «…». Το σκέτο slice σταματούσε
+   στη μέση της λέξης, κι έτσι κάθε πρόταση έμοιαζε να συνεχίζει δεξιά. */
+function cut(t, n){
+  const x = String(t==null?'':t).replace(/\s+/g,' ').trim();
+  if(x.length <= n) return x;
+  const h = x.slice(0, n);
+  const i = h.lastIndexOf(' ');
+  return (i > n*0.55 ? h.slice(0,i) : h).replace(/[\s·,;:·.\-–—«»"'(\[]+$/,'') + '…';
+}
 function normKeep(s){
   let o='';
   for(let i=0;i<s.length;i++){
@@ -2305,7 +2340,7 @@ function kadFromTable(R){
     if(/€|ΕΥΡΩ|\d\s*%|^σελ|^Σελ/i.test(desc)) continue;
     if(!/[Α-Ωα-ωΆ-Ώά-ώ]{4}/.test(desc)) continue;      // περιγραφή, όχι αριθμοί
     const code = m[1]+'.'+m[2]+(m[3]?'.'+m[3]:'')+(m[4]?'.'+m[4]:'');
-    if(!out.has(code)) out.set(code, desc.slice(0,90));
+    if(!out.has(code)) out.set(code, cut(desc,90));
   }
   return out;
 }
@@ -2492,7 +2527,7 @@ function extractIneligible(R,N,secs,costs){
       if(!(costs||[]).some(c=>normKeep(c.t).slice(0,14)===normKeep(name).slice(0,14))) continue;
       if(!rx.test(sen)) continue;
       seen.add(name);
-      out.push({t:name, why:sen.slice(0,190)});
+      out.push({t:name, why:cut(sen,190)});
     }
   }
   return out;
@@ -2540,7 +2575,7 @@ function extractCosts(R,N,secs){
       const capRe = /(?:ΕΩΣ|ΜΕΧΡΙ|ΑΝΩΤΑΤΟ ΟΡΙΟ|ΔΕΝ ΥΠΕΡΒΑΙΝΕΙ ΤΟ|ΜΕΓΙΣΤΟ)\s*(?:ΤΟ|ΤΑ)?\s*(\d{1,3}(?:,\d{1,2})?)\s*%/;
       const cm = capRe.exec(normKeep(l)) || capRe.exec(normKeep(lines[i+1]||''));
       if(cm) cap = grNum(cm[1]);
-      const short = title.replace(/\s*\(.*?\)\s*$/,'').slice(0,140);
+      const short = cut(title.replace(/\s*\(.*?\)\s*$/,''),140);
       if(out.some(o=>normKeep(o.t).slice(0,20)===normKeep(short).slice(0,20))) continue;
       out.push({t:short, cap});
       if(out.length>=26) break;
@@ -2665,7 +2700,7 @@ function critsScoreTable(body){
     const key = normKeep(title).slice(0,30);
     if(out.some(o=>normKeep(o.t).slice(0,30)===key)) continue;
     const kind = REQUIRE_LIKE.test(normKeep(title)) ? 'pass' : 'score';
-    out.push({t:title.slice(0,180), w, kind, code:m[1], stage:''});
+    out.push({t:cut(title,180), w, kind, code:m[1], stage:''});
     if(out.length>=40) break;
   }
   return out;
@@ -2739,7 +2774,7 @@ function critsFromZone(raw, zoneTitle){
     if(w===0) continue;
     const key = normKeep(title).slice(0,30);
     if(out.some(o=>normKeep(o.t).slice(0,30)===key)) continue;
-    out.push({t:title.slice(0,180), w, kind, code, stage});
+    out.push({t:cut(title,180), w, kind, code, stage});
     if(out.length>=40) break;
   }
   return out.length >= tbl.length ? out : tbl;
@@ -2838,7 +2873,7 @@ function fld(k,label,type,ph,src){
   return `<div class="find">
     <div class="find-h"><span class="t">${esc(label)}</span>${tag}</div>
     ${inp}
-    ${src?`<div class="src">…${esc(String(src).replace(/\s+/g,' ').slice(0,240))}…</div>`:''}
+    ${src?`<div class="src">…${esc(cut(src,240).replace(/…$/,''))}…</div>`:''}
   </div>`;
 }
 
@@ -2921,7 +2956,7 @@ function renderAnalysis(){
   /* Ενότητες */
   const uSecs = uniqueSections(c.secs||[]);
   $('#fSecs').innerHTML = uSecs.length
-    ? uSecs.slice(0,120).map(s=>`<details class="acc"><summary>${esc(s.title.slice(0,110))}</summary>
+    ? uSecs.slice(0,120).map(s=>`<details class="acc"><summary>${esc(cut(s.title,110))}</summary>
         <div class="body"><pre style="white-space:pre-wrap;font-size:12px;margin:0;max-height:240px;overflow:auto">${esc(S.raw.slice(s.start,Math.min(s.end,s.start+2200)))}</pre></div></details>`).join('')
     : '<p class="hint">Δεν αναγνωρίστηκαν ενότητες.</p>';
 }
@@ -4219,7 +4254,7 @@ function renderAdvisor(){
   el.innerHTML =
     `<div class="note ok"><b>Πού παίζονται οι περισσότερες μονάδες</b>
       Αν ανεβάσεις στο άριστο μόνο τα τρία πρώτα κριτήρια, κερδίζεις έως <b>${NF2.format(tot)} μονάδες</b>:
-      ${esc(top.map(r=>r.t.slice(0,46)).join(' · '))}</div>`+
+      ${esc(top.map(r=>cut(r.t,46)).join(' · '))}</div>`+
     rows.map(r=>`
       <div class="adv">
         <div class="adv-h">
@@ -4272,7 +4307,7 @@ function formTargets(){
     if(!FORM_TITLE.test(n) || tocLike(sc.title)) continue;
     const body = R.slice(sc.start, Math.min(sc.end, sc.start+30000));
     if(body.replace(/\s/g,'').length < 150) continue;
-    const name = sc.title.replace(/\s+/g,' ').trim().slice(0,90);
+    const name = cut(sc.title,90);
     // Χρειάζονται τουλάχιστον δύο πεδία: αλλιώς είναι απλός τίτλος
     // παραρτήματος («Α. ΥΠΟΔΕΙΓΜΑΤΑ») και δεν έχει τι να συμπληρωθεί.
     const heads = formSections(body);
@@ -4541,7 +4576,7 @@ function renderHome(){
         <div class="live">
           <span class="n">${r.its.length}</span>
           <div class="b"><b>${esc(r.pr.name)}</b>
-            <small>Τελευταία: ${esc(grDate(r.its[0].date))} — ${esc(r.its[0].title.slice(0,110))}</small>
+            <small>Τελευταία: ${esc(grDate(r.its[0].date))} — ${esc(cut(r.its[0].title,110))}</small>
             <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">
               <button class="btn sm gh" data-progfeed="${esc(r.pr.id)}">Όλες οι αναρτήσεις</button>
               <a class="btn sm gh" href="${esc(r.its[0].url)}" target="_blank" rel="noopener">↗ Διαύγεια</a>
@@ -4556,7 +4591,7 @@ function renderHome(){
   soon.innerHTML = soonItems.length
     ? soonItems.map(i=>`
         <div class="live"><span class="n" style="background:var(--acc-soft);color:var(--acc)">🔜</span>
-          <div class="b"><b>${esc(i.title.slice(0,130))}</b>
+          <div class="b"><b>${esc(cut(i.title,130))}</b>
             <small>${esc(grDate(i.date))}${i.org?' · '+esc(i.org):''}</small>
             <div style="margin-top:6px"><a class="btn sm gh" href="${esc(i.url)}" target="_blank" rel="noopener">↗ Διαύγεια</a></div>
           </div></div>`).join('')
@@ -4863,7 +4898,7 @@ function renderDueAlert(){
   el.innerHTML = rows.map(r=>`
     <div class="duebar ${r.d<=10?'bad':''}">
       <span>${r.d<0?'⌛':'⏳'}</span>
-      <b>${esc(r.name.slice(0,48))}</b>
+      <b>${esc(cut(r.name,48))}</b>
       <span>— ${r.d<0 ? 'η προθεσμία έληξε στις '+grDate(r.dt)
                     : (r.d===0 ? 'λήγει σήμερα, '+grDate(r.dt)
                                : 'απομένουν '+r.d+' ημέρες (λήξη '+grDate(r.dt)+')')}</span>
@@ -4872,6 +4907,7 @@ function renderDueAlert(){
 }
 
 function renderLib(){
+  qsRefresh();
   const el=$('#secList'); if(!el) return;
   el.innerHTML = LIB.list.length ? LIB.list.map(r=>{
     const c=(r.state&&r.state.call)||{};
@@ -4885,7 +4921,7 @@ function renderLib(){
         ${files} αρχεί${files===1?'ο':'α'}${c.kad&&c.kad.length?` · ${c.kad.length} ΚΑΔ`:''}${c.intensity?` · ${pct(+c.intensity)}`:''}<br>
         ${c.title
             ? `<button class="calllink" data-src="${esc(r.id)}"
-                 title="Πού θα βρεις τα επίσημα αρχεία αυτής της πρόσκλησης">${esc(c.title.slice(0,70))}</button>`
+                 title="Πού θα βρεις τα επίσημα αρχεία αυτής της πρόσκλησης">${esc(cut(c.title,70))}</button>`
             : '<i>χωρίς ανάλυση ακόμη</i>'}
       </div>
       <div class="acts">${dl}
@@ -4933,6 +4969,7 @@ async function feedLoad(force){
     LIB.feed = {error:String(e.message||e)};
   }
   renderFeed();
+  qsRefresh();
   if(CATALOG) renderHome();
 }
 /* ── Φίλτρο περιοχής στη ροή ──────────────────────────────────────────
@@ -4968,6 +5005,96 @@ function renderFeedAreas(){
       `<span class="chip" data-arx="-1" style="cursor:pointer">🧹 Καθάρισε τις περιοχές</span>`
     : '';
 }
+/* ── Γρήγορη αναζήτηση: περιοχές, προσκλήσεις, ενότητες μαζί ─────────
+   Ο μελετητής ξεκινά σχεδόν πάντα από μια λέξη — τόπο ή αντικείμενο.
+   Η κάρτα κάθεται πάνω από τις ενότητες και απαντά καθώς πληκτρολογεί. */
+let qsT = null;
+/* Ξαναγράφει τα αποτελέσματα όταν αλλάξει η λίστα ή οι ενότητες. */
+function qsRefresh(){
+  const i=$('#qsQ');
+  if(i && i.value.trim().length>=2) renderQuickSearch();
+}
+function qsMark(txt, q){
+  const t = esc(String(txt||''));
+  const k = normKeep(q.trim());
+  if(k.length < 2) return t;
+  const i = normKeep(t).indexOf(k);
+  return i < 0 ? t : t.slice(0,i)+'<mark>'+t.slice(i,i+k.length)+'</mark>'+t.slice(i+k.length);
+}
+/* Ποιες ενεργές προσκλήσεις ταιριάζουν — ανεξάρτητα από το φίλτρο κοινού,
+   ώστε η αναζήτηση να μην κρύβει ποτέ αποτέλεσμα που υπάρχει. */
+function qsCalls(q){
+  const k = normKeep(q.trim());
+  const live = (((LIB.feed||{}).items)||[]).filter(i=>!i.expired && !i.superseded);
+  return live.filter(i=>
+    normKeep(i.title+' '+(i.org||'')+' '+String(i.id||'').replace(/^dv:/,'')).includes(k));
+}
+function qsSecs(q){
+  const k = normKeep(q.trim());
+  return (LIB.list||[]).filter(r=>
+    normKeep((r.name||'')+' '+(((r.state&&r.state.call)||{}).title||'')).includes(k));
+}
+function renderQuickSearch(){
+  const el = $('#qsOut'); if(!el) return;
+  const q = ($('#qsQ') ? $('#qsQ').value : '').trim();
+  if(q.length < 2){
+    el.innerHTML = q ? '<p class="hint">Γράψε τουλάχιστον δύο χαρακτήρες.</p>' : '';
+    return;
+  }
+  const areas = (typeof acFind==='function' ? acFind(q, ['reg','pe','mu'], 5) : []) || [];
+  const calls = qsCalls(q), secs = qsSecs(q);
+  if(!areas.length && !calls.length && !secs.length){
+    el.innerHTML = `<div class="note warn"><b>Τίποτα δεν ταιριάζει με «${esc(q)}».</b>
+      Δοκίμασε λιγότερες λέξεις, ή ψάξε την περιοχή χωριστά από το αντικείμενο.</div>`;
+    return;
+  }
+  const hasSec = !!S.sectionId;
+  const secNm = cut(S.sectionName||'ενότητά μου',22);
+  let h = '';
+  if(areas.length) h += `<div class="qsgrp"><div class="l">📍 Περιοχές</div>`+
+    areas.map((x,i)=>`<div class="qsrow">
+      <span class="nm">${qsMark(acLabel(x), q)}<small>${
+        x.t==='mu' ? esc('ΠΕ '+x.pe+' · '+x.reg) : x.t==='pe' ? esc(x.reg) : 'όλη η περιφέρεια'}</small></span>
+      <button class="btn sm pri" data-qsarea="${i}">📍 Δείξε τις προσκλήσεις της</button>
+    </div>`).join('')+`</div>`;
+  if(calls.length) h += `<div class="qsgrp"><div class="l">📡 Προσκλήσεις (${calls.length})</div>`+
+    calls.slice(0,6).map(i=>`<div class="qsrow">
+      <span class="nm">${qsMark(cut(i.title,120), q)}<small>${
+        [i.org?qsMark(i.org, q):'', i.dateTo?('υποβολές έως '+esc(grDate(i.dateTo))):''].filter(Boolean).join(' · ')
+        }</small></span>
+      ${i.hasText
+        ? (hasSec
+            ? `<button class="btn sm pri" data-fput="${esc(i.id)}">⚡ Ανάλυση στην «${esc(secNm)}»</button>
+               <button class="btn sm" data-fgo="${esc(i.id)}">＋ σε νέα ενότητα</button>`
+            : `<button class="btn sm pri" data-fgo="${esc(i.id)}">⚡ Ανάλυση</button>`)
+        : `<button class="btn sm pri" data-fadd="${esc(i.id)}">＋ Νέα ενότητα από αυτή</button>`}
+      <a class="btn sm gh" href="${esc(i.url)}" target="_blank" rel="noopener">↗ Διαύγεια</a>
+    </div>`).join('')+
+    (calls.length>6 ? `<p class="hint">Δείχνονται οι 6 πρώτες —
+       <button class="btn gh sm" id="qsAll">δες τις ${calls.length} στη λίστα</button></p>` : '')+
+    `</div>`;
+  if(secs.length) h += `<div class="qsgrp"><div class="l">📚 Οι ενότητές μου (${secs.length})</div>`+
+    secs.slice(0,4).map(r=>`<div class="qsrow">
+      <span class="nm">${qsMark(r.name, q)}<small>${
+        ((r.state&&r.state.call)||{}).title
+          ? qsMark(cut(r.state.call.title,80), q) : 'χωρίς ανάλυση ακόμη'}</small></span>
+      <button class="btn sm" data-sec="${esc(r.id)}">📂 Άνοιξέ την</button>
+    </div>`).join('')+`</div>`;
+  el.innerHTML = h;
+}
+/* Enter ή «δες τις όλες»: η λέξη περνά στη λίστα προσκλήσεων. Αν κάποιο
+   αποτέλεσμα κρύβεται από το φίλτρο κοινού, το φίλτρο καθαρίζει — αλλιώς
+   ο χρήστης ψάχνει κάτι που βλέπει εδώ και δεν το βρίσκει παρακάτω. */
+function qsToFeed(){
+  const q = ($('#qsQ') ? $('#qsQ').value : '').trim();
+  if(q.length < 2) return;
+  const hidden = qsCalls(q).some(i => LIB.feedAud && (i.aud||'pub') !== LIB.feedAud);
+  if(hidden){ LIB.feedAud=''; audSave();
+              toast('Καθαρίστηκε το φίλτρο κοινού για να φανούν όλα τα αποτελέσματα.', 4500); }
+  LIB.feedQuery = q;
+  renderFeed();
+  const t=$('#feedList'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'});
+}
 function renderFeed(){
   const el=$('#feedList'), tb=$('#feedTags'), wh=$('#feedWhen'), dot=$('#feedDot');
   if(!el) return;
@@ -5002,7 +5129,7 @@ function renderFeed(){
   if(dot){ dot.style.display = nNew? '' : 'none'; dot.textContent = nNew+' νέα'; }
   const nArea=(LIB.feedAreas||[]).length;
   const hasSec = !!S.sectionId;
-  const secNm = (S.sectionName||'ενότητά μου').slice(0,26);
+  const secNm = cut(S.sectionName||'ενότητά μου',26);
   /* «Κλείνουν πρώτα»: όσες έχουν προθεσμία, κατά αύξουσα· οι ληγμένες
      στο τέλος, μαζί με όσες δεν έχουν εντοπισμένη προθεσμία. */
   if(LIB.feedSort==='due'){
@@ -5075,7 +5202,7 @@ function renderFeed(){
    δεν κατεβάζει και δεν ανεβάζει τίποτα. */
 async function feedAnalyze(it){
   const d = await feedDoc(it);
-  await secCreate(it.title.slice(0,70), it.url);
+  await secCreate(cut(it.title,70), it.url);
   S.titleHint = it.title || '';
   S.dateHint  = it.date || '';
   S.callSrc = {ada:d.ada, url:it.url, doc:it.doc||d.doc||'', org:it.org||'',
@@ -5381,7 +5508,7 @@ function renderMatch(){
     rows.map(r=>{
       const d = r.dateTo? Math.ceil((new Date(r.dateTo+'T23:59:59')-new Date())/864e5) : null;
       return `<tr>
-        <td><b>${esc(r.name)}</b>${r.title?`<br><span style="font-size:11.5px;color:var(--ink2)">${esc(r.title.slice(0,70))}</span>`:''}
+        <td><b>${esc(r.name)}</b>${r.title?`<br><span style="font-size:11.5px;color:var(--ink2)">${esc(cut(r.title,70))}</span>`:''}
           ${r.blockers.length?`<br><span style="font-size:11.5px;color:var(--bad)">${esc(r.blockers.join(' · '))}</span>`:''}</td>
         <td class="num">${r.n.bad? `<span class="tag bad">${r.n.bad}</span>`:'<span class="tag ok">0</span>'}</td>
         <td class="num">${r.n.warn||0}</td>
@@ -5805,7 +5932,30 @@ function bind(){
     e.target.value='';
   });
 
+  const qsIn = $('#qsQ');
+  if(qsIn){
+    qsIn.addEventListener('input', ()=>{ clearTimeout(qsT); qsT=setTimeout(renderQuickSearch,120); });
+    qsIn.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); qsToFeed(); } });
+  }
+  const qsC = $('#qsClear');
+  if(qsC) qsC.addEventListener('click', ()=>{
+    if(qsIn){ qsIn.value=''; qsIn.focus(); } renderQuickSearch();
+  });
+
   $('#p0').addEventListener('click', async e=>{
+    const qa = e.target.closest('[data-qsarea]');
+    if(qa){
+      const q = qsIn? qsIn.value.trim() : '';
+      const hits = (typeof acFind==='function' ? acFind(q, ['reg','pe','mu'], 5) : []) || [];
+      const x = hits[+qa.dataset.qsarea];
+      if(x){
+        await areaAdd(x);
+        toast('Προστέθηκε η περιοχή: '+acLabel(x), 3500);
+        const t=$('#feedList'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+      return;
+    }
+    if(e.target.closest('#qsAll')){ qsToFeed(); return; }
     const sb0=e.target.closest('[data-src]');
     if(sb0){
       e.stopPropagation();
@@ -5872,7 +6022,7 @@ function bind(){
     const fa=e.target.closest('[data-fadd]');
     if(fa){
       const it=((LIB.feed||{}).items||[]).find(x=>x.id===fa.dataset.fadd); if(!it) return;
-      await secCreate(it.title.slice(0,70), it.url);
+      await secCreate(cut(it.title,70), it.url);
       S.files.push({name:'Στοιχεία ανάρτησης.txt', size:0, added:new Date().toISOString(),
         kind:'Άλλο', chars:0,
         text:`${it.title}\n\nΦορέας: ${it.org}\nΗμερομηνία: ${it.date}\nΔιαύγεια: ${it.url}\nΈγγραφο: ${it.doc||'—'}\n`});
