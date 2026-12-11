@@ -24,9 +24,15 @@ OUT  = os.path.normpath(os.path.join(HERE, '..', '..', 'feed.json'))
 PROGRAMS = os.path.normpath(os.path.join(HERE, '..', '..', 'programs.json'))
 DOCS = os.path.normpath(os.path.join(HERE, '..', '..', 'calls'))
 AREAS_F = os.path.normpath(os.path.join(HERE, '..', '..', 'areas.json'))
+THEMES_F = os.path.normpath(os.path.join(HERE, '..', '..', 'themes.json'))
 DOC_MAX   = int(os.environ.get('FEED_DOCS', '30'))    # πόσα έγγραφα κρατάμε φρέσκα
 DOC_KEEP  = 120                                       # ημέρες πριν σβηστούν
 TEXT_CAP  = 900_000                                   # χαρακτήρες ανά έγγραφο
+# Έκδοση σχήματος των αρχείων calls/*.json. Όταν αλλάζει η λογική που
+# παράγει πεδία (προθεσμία, έναρξη, θέματα), αυξάνεται — και η επόμενη
+# εκτέλεση τα ξαναϋπολογίζει για όλα τα κατεβασμένα κείμενα, χωρίς να
+# χρειαστεί να κατεβούν ξανά τα PDF.
+DOC_V     = 2
 UA   = 'epileximo-feed/1.0 (+https://epileximo.gr)'
 DAYS = int(os.environ.get('FEED_DAYS', '21'))     # πόσο πίσω κοιτάμε κάθε ώρα
 KEEP = 800                                        # πόσα κρατάμε συνολικά
@@ -40,10 +46,10 @@ DEEP_HOUR  = int(os.environ.get('FEED_DEEP_HOUR',  '4'))   # ώρα UTC
 DEEP_NOW   = os.environ.get('FEED_DEEP') == '1'
 
 try:
-    from deadline import deadline as _deadline
+    from deadline import deadline as _deadline, start as _start
 except ImportError:                       # τρέξιμο από άλλο φάκελο
     sys.path.insert(0, HERE)
-    from deadline import deadline as _deadline
+    from deadline import deadline as _deadline, start as _start
 
 DV = 'https://diavgeia.gov.gr/opendata'
 
@@ -430,6 +436,116 @@ def areas_data():
     return _AREAS
 
 
+# ── Θέματα ─────────────────────────────────────────────────────────────
+# Το themes.json το διαβάζει ΚΑΙ ο browser. Εδώ τα θέματα αναγνωρίζονται
+# πάνω στο ΠΛΗΡΕΣ κείμενο της πρόσκλησης, που ο browser δεν έχει όταν ο
+# χρήστης απλώς ψάχνει: έτσι η αναζήτηση «νεανική επιχειρηματικότητα»
+# βρίσκει και προσκλήσεις που δεν το λένε στον τίτλο τους.
+_THEMES = None
+_BOILER = None
+
+
+def themes_data():
+    global _THEMES, _BOILER
+    if _THEMES is None:
+        try:
+            d = json.load(open(THEMES_F, encoding='utf-8'))
+            _THEMES = []
+            for t in d.get('themes', []):
+                if not t.get('id') or not t.get('rx'):
+                    continue
+                _THEMES.append((t['id'], re.compile(t['rx']),
+                                max(1, int(t.get('min') or 1))))
+            _BOILER = [re.compile(b) for b in d.get('boiler', [])]
+        except Exception as e:
+            log(f'! themes.json: {str(e)[:60]} — χωρίς θέματα')
+            _THEMES, _BOILER = [], []
+    return _THEMES
+
+
+# Πού σταματούν οι νομικές αναφορές και αρχίζει η ουσία: κάθε απόφαση
+# Διαύγειας έχει δεκάδες «έχοντας υπόψη τον ν. …», που αναφέρουν κάθε
+# τομέα της οικονομίας. Η ουσία αρχίζει στο «αποφασίζουμε»/«καλεί».
+_DECIDE = re.compile(r'αποφασιζ|καλει τ|απευθυνει προσκλησ|προσκαλει')
+# Γραμμή που είναι νομική αναφορά, ή σειρά πίνακα ΚΑΔ: και οι δύο
+# απαριθμούν ολόκληρη την οικονομία και δεν λένε τι είναι η πρόσκληση.
+_CITE = re.compile(r'κανονισμο|οδηγια|(?:^|[^α-ω])ν\.? ?\d{3,4}/|φεκ|υπ. αριθ|'
+                   r'αριθμ?\.? ?πρωτ|εγκυκλιο|ταμειο[υσ]? (?:συνοχη|δικαιη|θαλασσ|'
+                   r'περιφερειακη)|ευρωπαικο[υσ]? ταμει|διαρθρωτικ')
+_KADLINE = re.compile(r'^\d{2}[.\d]*\s')
+# Πόσους χαρακτήρες της ουσίας διαβάζουμε και πόσα θέματα κρατάμε. Με
+# ολόκληρο το κείμενο τα παραρτήματα ΚΑΔ έδιναν 14 θέματα ανά πρόσκληση
+# — δηλαδή κανένα. Με αυτά τα όρια βγαίνουν 2–3, και στα δείγματα είναι
+# τα σωστά.
+TOPIC_WIN = 15000
+TOPIC_TOP = 4
+
+
+def topic_text(title, org, text):
+    """Το κομμάτι του εγγράφου που λέει ΤΙ είναι η πρόσκληση."""
+    themes_data()
+    body = text or ''
+    n = strip_acc(body).lower()
+    m = _DECIDE.search(n)
+    if m:
+        body = body[m.start():]
+    body = body[:TOPIC_WIN]
+    keep = []
+    for ln in body.split('\n'):
+        t = ln.strip()
+        if not t:
+            continue
+        f = strip_acc(t).lower()
+        if _CITE.search(f) or _KADLINE.match(t):
+            continue
+        keep.append(t)
+    out = strip_acc((title or '') + ' ' + (org or '')).lower() + '\n' + \
+        strip_acc('\n'.join(keep)).lower()
+    for rx in (_BOILER or []):
+        out = rx.sub(' ', out)
+    return out
+
+
+def topics_body(title, org, text):
+    """Τα θέματα που πραγματεύεται η πρόσκληση, κατά σειρά βαρύτητας.
+
+    Κρατιούνται τα TOPIC_TOP επικρατέστερα: τα όρια ανά θέμα δεν αρκούν
+    μόνα τους, γιατί μια τυποποιημένη ρήτρα εμφανίζεται δύο φορές σε κάθε
+    πρόσκληση και θα έβαζε το θέμα σε όλες."""
+    t = topic_text(title, org, text)
+    if not t.strip():
+        return []
+    sc = []
+    for tid, rx, need in themes_data():
+        h = len(rx.findall(t))
+        if h >= need:
+            sc.append((h, tid))
+    sc.sort(key=lambda x: (-x[0], x[1]))
+    return [tid for _, tid in sc[:TOPIC_TOP]]
+
+
+def topics_for(text, min_hits=None):
+    """Τα θέματα που πραγματικά πραγματεύεται το κείμενο.
+
+    Ζητούνται πολλές εμφανίσεις (`min` ανά θέμα), γιατί μια πρόσκληση για
+    δημοτικό δρόμο αναφέρει μία φορά τη λέξη «επιχειρήσεις» στα «έχοντας
+    υπόψη» — και δεν είναι πρόσκληση για επιχειρήσεις. Με `min_hits=1`
+    χρησιμοποιείται για τίτλο μόνο, όπου μία αναφορά αρκεί."""
+    t = strip_acc(text or '').lower()
+    if not t:
+        return []
+    out = []
+    for tid, rx, need in themes_data():
+        n = min_hits if min_hits else need
+        hits = 0
+        for _ in rx.finditer(t):
+            hits += 1
+            if hits >= n:
+                out.append(tid)
+                break
+    return out
+
+
 NATIONAL = re.compile(
     r'ΟΛΗ ΤΗΝ ΕΛΛΑΔΑ|ΟΛΗ ΤΗ ΧΩΡΑ|ΣΥΝΟΛΟ ΤΗΣ ΧΩΡΑΣ|ΟΛΟΚΛΗΡΗ ΤΗ ΧΩΡΑ|'
     r'ΕΛΛΗΝΙΚΗ ΕΠΙΚΡΑΤΕΙΑ|ΟΛΗ ΤΗΝ ΕΠΙΚΡΑΤΕΙΑ|ΠΑΝΕΛΛΑΔΙΚ|ΟΛΕΣ ΤΙΣ ΠΕΡΙΦΕΡΕΙΕΣ')
@@ -583,18 +699,28 @@ def fetch_docs(items):
             txt = '\n'.join((pg.extract_text() or '') for pg in rd.pages)
             if len(txt.strip()) < 400:          # σαρωμένο PDF: εικόνα, όχι κείμενο
                 continue
-            rec = {'ada': ada, 'title': it['title'], 'org': it.get('org', ''),
+            rec = {'v': DOC_V,
+                   'ada': ada, 'title': it['title'], 'org': it.get('org', ''),
                    'date': it.get('date', ''), 'url': it['url'], 'doc': it.get('doc', ''),
                    'pages': len(rd.pages), 'text': txt[:TEXT_CAP],
                    'links': detect_links(txt)}
             rec['dateTo'] = _deadline(rec['text'], posted=rec['date'] or None)
+            rec['dateFrom'] = _start(rec['text'], date_to=rec['dateTo'],
+                                     posted=rec['date'] or None)
             rec['areas'] = detect_areas(it['title'] + ' ' + it.get('org', '') + ' ' + txt)
+            rec['topics'] = topics_body(it['title'], it.get('org', ''), txt)
+            rec['topicsT'] = topics_for(it['title'] + ' ' + it.get('org', ''), 1)
             json.dump(rec, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
             it['hasText'] = True
             it['areas'] = rec['areas']
             it['nLinks'] = len(rec['links'])
+            it['topics'] = rec['topics']
+            if rec['topicsT']:
+                it['topicsT'] = rec['topicsT']
             if rec['dateTo']:
                 it['dateTo'] = rec['dateTo']
+            if rec['dateFrom']:
+                it['dateFrom'] = rec['dateFrom']
             got += 1
         except Exception as e:
             log(f'  ! {ada}: {str(e)[:70]}')
@@ -635,11 +761,19 @@ def fetch_docs(items):
         # not d.get(...) και όχι «not in»: το κλειδί υπάρχει με κενή τιμή
         # σε 66 έγγραφα, οπότε η συνθήκη ήταν απρόσιτη και η προθεσμία
         # δεν υπολογιζόταν ποτέ ξανά.
-        if not d.get('areas') or not d.get('links') or not d.get('dateTo'):
+        if (d.get('v') != DOC_V or not d.get('areas') or not d.get('links')
+                or not d.get('dateTo')):
             d.setdefault('links', detect_links(d.get('text', '')))
             d['areas'] = detect_areas((d.get('title', '') + ' ' + d.get('org', '') +
                                        ' ' + d.get('text', '')))
             d['dateTo'] = _deadline(d.get('text', ''), posted=d.get('date') or None)
+            d['dateFrom'] = _start(d.get('text', ''), date_to=d['dateTo'],
+                                   posted=d.get('date') or None)
+            d['topics'] = topics_body(d.get('title', ''), d.get('org', ''),
+                                      d.get('text', ''))
+            d['topicsT'] = topics_for(d.get('title', '') + ' ' +
+                                      d.get('org', ''), 1)
+            d['v'] = DOC_V
             try:
                 json.dump(d, open(os.path.join(DOCS, f), 'w', encoding='utf-8'),
                           ensure_ascii=False)
@@ -655,10 +789,21 @@ def fetch_docs(items):
             a = detect_areas(it['title'] + ' ' + it.get('org', ''))
             if a:
                 it['areas'] = a
+            # Χωρίς κείμενο, τα θέματα βγαίνουν από τον τίτλο: μία αναφορά
+            # αρκεί, γιατί ο τίτλος δεν έχει «έχοντας υπόψη».
+            tp = topics_for(it['title'] + ' ' + it.get('org', ''), min_hits=1)
+            if tp:
+                it['topics'] = tp
+                it['topicsT'] = tp
             continue
         it['hasText'] = True
         it['areas'] = d.get('areas') or {}
         it['nLinks'] = len(d.get('links') or [])
+        for k in ('topics', 'topicsT', 'dateFrom'):
+            if d.get(k):
+                it[k] = d[k]
+            else:
+                it.pop(k, None)
         if d.get('dateTo'):
             it['dateTo'] = d['dateTo']
     # Μία και μόνη πηγή αλήθειας: hasText σημαίνει «υπάρχει το αρχείο

@@ -1,0 +1,104 @@
+# Καθημερινός έλεγχος υγείας του «Επιλέξιμο».
+#
+# Τρέχει κάθε πρωί ΠΡΙΝ ανοίξει τη σελίδα ο μελετητής, και ελέγχει τα
+# τρία πράγματα που μπορούν να σπάσουν χωρίς να φανεί πουθενά:
+#
+#   1. τη σύνταξη και τα δεδομένα  (.github/scripts/check.py)
+#   2. τη συμπεριφορά σε πραγματικό browser  (.github/scripts/check_ui.js)
+#   3. τη συνέπεια ανάμεσα στον συλλέκτη και στη σελίδα
+#
+# Γράφει το health.json, που το διαβάζει η σελίδα και δείχνει πότε έγινε
+# ο τελευταίος έλεγχος. Δεν διορθώνει τίποτα μόνο του: αν κάτι αποτύχει,
+# το workflow βγαίνει κόκκινο και η σελίδα το λέει.
+#
+# ⚠ Ο κωδικός της πύλης ΔΕΝ γράφεται σε κανένα αρχείο — το repository
+#   είναι δημόσιο. Ορίζεται ως secret με όνομα GATE_PW:
+#   Settings → Secrets and variables → Actions → New repository secret.
+#   Χωρίς αυτό, οι έλεγχοι Python τρέχουν κανονικά και ο έλεγχος στον
+#   browser αναφέρεται ως «δεν έτρεξε».
+name: Επιλέξιμο — καθημερινός έλεγχος
+
+on:
+  schedule:
+    # 05:43 UTC = 07:43 Αθήνα: ο έλεγχος είναι έτοιμος πριν την πρώτη
+    # επίσκεψη της ημέρας. Λεπτό εκτός της «στρογγυλής» ώρας, γιατί στο
+    # :00 συσσωρεύονται τα workflows όλου του GitHub και καθυστερούν.
+    - cron: '43 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'themes.json'
+      - 'programs.json'
+      - 'areas.json'
+      - '.github/scripts/**'
+      - '.github/workflows/check.yml'
+
+concurrency:
+  group: epileximo-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Εργαλεία
+        run: |
+          pip install --quiet 'pypdf==6.17.0' pyyaml
+          npm install --no-save --silent playwright@1.49.1
+          npx --yes playwright@1.49.1 install --with-deps chromium
+
+      - name: Τοπικός διακομιστής
+        # Η σελίδα διαβάζει τα JSON με fetch από το ίδιο origin· από
+        # file:// θα αποτύγχαναν όλα με σφάλμα CORS.
+        run: |
+          nohup python3 -m http.server 8777 >/tmp/srv.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf -o /dev/null http://127.0.0.1:8777/index.html && break
+            sleep 1
+          done
+          curl -sf -o /dev/null http://127.0.0.1:8777/index.html
+
+      - name: Έλεγχος στον browser
+        id: ui
+        env:
+          GATE_PW: ${{ secrets.GATE_PW }}
+        # Το αποτέλεσμα περνά στο check.py, που το βάζει στο health.json
+        # μαζί με τους υπόλοιπους ελέγχους. Το «|| true» αφήνει το βήμα να
+        # περάσει: την τελική κρίση τη δίνει το check.py.
+        run: |
+          set -o pipefail
+          node .github/scripts/check_ui.js http://127.0.0.1:8777/ \
+            | tee /tmp/ui.log || true
+          line=$(grep -m1 '^__RESULT__' /tmp/ui.log | sed 's/^__RESULT__//')
+          if [ -z "$line" ]; then
+            line='{"ok":false,"note":"ο έλεγχος στον browser δεν έδωσε αποτέλεσμα"}'
+          fi
+          printf 'result=%s\n' "$line" >> "$GITHUB_OUTPUT"
+
+      - name: Έλεγχος κώδικα και δεδομένων
+        env:
+          UI_RESULT: ${{ steps.ui.outputs.result }}
+        run: python3 .github/scripts/check.py
+
+      - name: Καταγραφή του ελέγχου
+        # Τρέχει πάντα, ακόμα κι όταν κάτι απέτυχε: η σελίδα πρέπει να
+        # δείχνει ότι ο έλεγχος έγινε και τι βρήκε.
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain health.json)" ]; then
+            git config user.name  'github-actions[bot]'
+            git config user.email 'github-actions[bot]@users.noreply.github.com'
+            git pull --rebase --autostash origin main || true
+            git add health.json
+            git commit -m 'Επιλέξιμο: καθημερινός έλεγχος'
+            git push
+          else
+            echo 'Το health.json δεν άλλαξε.'
+          fi

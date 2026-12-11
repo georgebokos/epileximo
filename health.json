@@ -1,0 +1,53 @@
+{
+ "generated": "2026-12-11T12:33:01Z",
+ "ok": true,
+ "passed": 9,
+ "total": 9,
+ "checks": [
+  {
+   "name": "Σύνταξη κώδικα σελίδας",
+   "ok": true,
+   "note": "1 μπλοκ, το μεγαλύτερο 283915 χαρακτήρες"
+  },
+  {
+   "name": "Σύνταξη scripts Python",
+   "ok": true,
+   "note": "areas.py, check.py, deadline.py, feed.py"
+  },
+  {
+   "name": "Workflows GitHub",
+   "ok": true,
+   "note": "check.yml, feed.yml"
+  },
+  {
+   "name": "Αρχεία δεδομένων",
+   "ok": true,
+   "note": "feed.json 324 KB · areas.json 24 KB · programs.json 12 KB · themes.json 21 KB"
+  },
+  {
+   "name": "Θεματικά μοτίβα",
+   "ok": true,
+   "note": "30 θέματα · 12 φράσεις boiler"
+  },
+  {
+   "name": "Αρχεία προσκλήσεων",
+   "ok": true,
+   "note": "124 αρχεία, όλα αναγνώσιμα"
+  },
+  {
+   "name": "Συνέπεια ροής",
+   "ok": true,
+   "note": "178 αναρτήσεις · 105 ενεργές (98 τρέχουν, 7 αναμένονται) · 124 αρχεία προσκλήσεων"
+  },
+  {
+   "name": "Ταυτότητα αναγνώστη προθεσμιών",
+   "ok": true,
+   "note": "124 προσκλήσεις, ίδιο αποτέλεσμα σε λήξη και έναρξη"
+  },
+  {
+   "name": "Κάλυψη θεμάτων",
+   "ok": true,
+   "note": "30 θέματα, 25 με αναρτήσεις · χωρίς: neoi, gynaikeia, estiasi, emporio, metafores"
+  }
+ ]
+}

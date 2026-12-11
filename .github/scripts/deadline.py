@@ -40,6 +40,16 @@ KEYS_TO = ['ΚΑΤΑΛΗΚΤΙΚΗ ΗΜΕΡΟΜΗΝΙΑ ΗΛΕΚΤΡΟΝΙΚΗΣ
 # τιμή για να κριθεί μια πρόσκληση ληγμένη.
 KEYS_TO_STRONG = set(KEYS_TO[:-4])
 
+# Έναρξη υποβολών. Ίδια σειρά με τον browser (index.html, const df): από το
+# ειδικότερο προς το γενικότερο, ώστε η «ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ ΗΛΕΚΤΡΟΝΙΚΗΣ
+# ΥΠΟΒΟΛΗΣ» να κερδίζει τη σκέτη «ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ» (που πιάνει και την
+# έναρξη επιλεξιμότητας δαπανών).
+KEYS_FROM = ['ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ ΗΛΕΚΤΡΟΝΙΚΗΣ ΥΠΟΒΟΛΗΣ',
+             'ΕΝΑΡΞΗ ΗΛΕΚΤΡΟΝΙΚΗΣ ΥΠΟΒΟΛΗΣ',
+             'ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ ΥΠΟΒΟΛΗΣ', 'ΕΝΑΡΞΗ ΥΠΟΒΟΛΗΣ',
+             'ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ', 'ΑΡΧΙΖΕΙ ΤΗΝ',
+             'ΥΠΟΒΟΛΗ ΤΩΝ ΑΙΤΗΣΕΩΝ ΑΡΧΙΖΕΙ']
+
 _WS   = re.compile(r'[ \t ]+')
 _NUM  = re.compile(r'^\d{1,2}$')
 _CAP  = re.compile(r'^[Α-ΩΆ-Ώ]')
@@ -47,6 +57,7 @@ _PCT  = re.compile(r'^(?:έως|ΕΩΣ|μέχρι|ΜΕΧΡΙ)?\s*\d{1,3}(?:,\d{1
 _LOW  = re.compile(r'^[α-ωά-ώ]')
 _END  = re.compile(r'[.:;%!·]$')
 _ACRO = re.compile(r'^[Α-ΩΆ-Ώ]{2,10}$')
+_PAREN = re.compile(r'\(\s*$')
 
 def reflow(R):
     src = [_WS.sub(' ', l).strip() for l in R.split('\n')]
@@ -118,7 +129,10 @@ def _pick_latest(all_m, today):
             return m
     return scored[-1][0]
 
-def _near(N, keys, rx, win, today):
+def _near(N, keys, rx, win, today, pick=None):
+    """pick=None σημαίνει «η μεταγενέστερη του παραθύρου» (όπως η λήξη).
+       pick='first' σημαίνει «η πρώτη» — έτσι διαβάζεται η έναρξη, αλλιώς
+       το παράθυρο «Έναρξη … Λήξη …» δίνει τη λήξη και στα δύο πεδία."""
     for k in keys:
         start = 0
         while True:
@@ -133,10 +147,41 @@ def _near(N, keys, rx, win, today):
                 continue
             allm = list(rx.finditer(seg))
             if allm:
-                ch = _pick_latest(allm, today)
+                ch = allm[0] if pick == 'first' else _pick_latest(allm, today)
                 if ch:
                     return ch
     return None
+
+def _label(N, keys, today):
+    """Ημερομηνία ΠΡΙΝ από παρενθετική ετικέτα.
+
+    Πιστή μεταφορά του `dateLabel` του index.html. Οι προσκλήσεις των
+    ΤΠΑ/ΠΠΑ γράφουν «… από 14/12/2026 (ΗΜΕΡΟΜΗΝΙΑ ΕΝΑΡΞΗΣ ΥΠΟΒΟΛΗΣ
+    ΠΡΟΤΑΣΗΣ) έως την 30/06/2027 (ΗΜΕΡΟΜΗΝΙΑ ΛΗΞΗΣ ΥΠΟΒΟΛΗΣ ΠΡΟΤΑΣΗΣ)»:
+    κοιτώντας μόνο μπροστά, η λήξη δεν βρισκόταν ποτέ."""
+    for k in keys:
+        start = 0
+        while True:
+            i = N.find(k, start)
+            if i < 0:
+                break
+            start = i + 1
+            pre = N[max(0, i - 100):i]
+            if not _PAREN.search(pre):
+                continue
+            seg = pre + k
+            if VETO_TO.search(seg):
+                continue
+            if not NEED_SUB.search(seg):
+                continue
+            for rx in (RE_DATE, RE_DATEGR):
+                allm = list(rx.finditer(pre))
+                if allm:
+                    v = _iso(allm[-1])   # η πιο κοντινή στην ετικέτα
+                    if v:
+                        return v
+    return ''
+
 
 def deadline(raw, posted=None, today=None):
     """Επιστρέφει 'YYYY-MM-DD' ή ''. `posted` = ημερομηνία ανάρτησης."""
@@ -153,6 +198,9 @@ def deadline(raw, posted=None, today=None):
                    - datetime.timedelta(days=365)).isoformat()
         except ValueError:
             lim = ''
+    v = _label(N, KEYS_TO, today)
+    if v and not (lim and v < lim):
+        return v
     old_v = ''
     for k in KEYS_TO:
         for rx in (RE_DATE, RE_DATEGR):
@@ -174,3 +222,47 @@ def deadline(raw, posted=None, today=None):
                 continue
             return v
     return old_v
+
+
+def start(raw, date_to='', posted=None, today=None):
+    """Ημερομηνία ΕΝΑΡΞΗΣ υποβολών, 'YYYY-MM-DD' ή ''.
+
+    Χρειάζεται για να ξεχωρίσει η πρόσκληση που «τρέχει τώρα» από εκείνη
+    που «αναμένεται»: αναρτήθηκε, αλλά οι υποβολές ανοίγουν αργότερα.
+
+    Πιστή μεταφορά του `const df` του index.html — ίδια κλειδιά, ίδιο
+    παράθυρο, ίδιο βέτο, και η ΠΡΩΤΗ ημερομηνία του παραθύρου (όχι η
+    μεταγενέστερη, που είναι η λήξη).
+    """
+    import datetime
+    today = today or datetime.date.today()
+    N = norm_keep(reflow(raw.replace('\r\n', '\n')))
+    # Οι υποβολές δεν ανοίγουν χρόνια μετά την ανάρτηση: ημερομηνία τόσο
+    # μακρινή είναι άλλο ορόσημο (έναρξη επιλεξιμότητας δαπανών,
+    # ολοκλήρωση έργου). Ίδιο όριο με τον browser (dfLim στο index.html).
+    lim = ''
+    if posted:
+        try:
+            lim = (datetime.date.fromisoformat(posted)
+                   + datetime.timedelta(days=365)).isoformat()
+        except ValueError:
+            lim = ''
+    v = _label(N, KEYS_FROM, today)
+    if v and not (lim and v > lim):
+        return '' if (date_to and v > date_to) else v
+    for k in KEYS_FROM:
+        for rx in (RE_DATE, RE_DATEGR):
+            m = _near(N, [k], rx, 260, today, pick='first')
+            if not m:
+                continue
+            v = _iso(m)
+            if not v:
+                continue
+            if lim and v > lim:
+                continue
+            # Έναρξη υποβολών μετά τη λήξη τους δεν υπάρχει: σημαίνει ότι
+            # το παράθυρο της «έναρξης» έπιασε την καταληκτική ημερομηνία.
+            if date_to and v > date_to:
+                return ''
+            return v
+    return ''
