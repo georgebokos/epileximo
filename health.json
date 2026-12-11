@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-11T12:33:01Z",
- "ok": true,
+ "generated": "2026-12-11T12:35:43Z",
+ "ok": false,
  "passed": 9,
- "total": 9,
+ "total": 10,
  "checks": [
   {
    "name": "Σύνταξη κώδικα σελίδας",
@@ -48,6 +48,11 @@
    "name": "Κάλυψη θεμάτων",
    "ok": true,
    "note": "30 θέματα, 25 με αναρτήσεις · χωρίς: neoi, gynaikeia, estiasi, emporio, metafores"
+  },
+  {
+   "name": "Έλεγχος στον browser",
+   "ok": false,
+   "note": "δεν ορίστηκε το secret GATE_PW — ο έλεγχος στον browser δεν έτρεξε"
   }
  ]
 }
