@@ -15,7 +15,8 @@ feed.json, το οποίο η εφαρμογή διαβάζει από το ίδ
 που αποτυγχάνει ΔΕΝ ρίχνει το τρέξιμο — καταγράφεται στο feed.json ως
 εκτός λειτουργίας, ώστε να φαίνεται στη διεπαφή.
 """
-import json, os, re, sys, time, hashlib, datetime, urllib.parse, urllib.request
+import json, os, re, sys, time, hashlib, datetime
+import urllib.parse, urllib.request, urllib.error
 from xml.etree import ElementTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -91,7 +92,7 @@ POS = re.compile(
 POS2 = re.compile(
     r'(αιτησεων στηριξης|στηριξης|ενισχυσ|επιχορηγ|χρηματοδοτησ|leader|clld|'
     r'εσπα|υπομετρο|παρεμβασ|τοπικο προγραμμα|επενδυτικ|δικαιουχ|'
-    r'ταμειο αναкαμψης|στρατηγικου σχεδιου|κα[ΠΠπ] 2023|αναπτυξιακου νομου)', re.I)
+    r'ταμειο ανακαμψης|στρατηγικου σχεδιου|κα[ΠΠπ] 2023|αναπτυξιακου νομου)', re.I)
 # …και δεν είναι απόφαση που απλώς ΑΝΑΦΕΡΕΙ μια πρόσκληση.
 NEG = re.compile(
     r'(αναληψη υποχρεωσ|μισθοδοσ|αποδοχ|χρηματικο ενταλμα|δεσμευση πιστωσ|'
@@ -144,7 +145,8 @@ APPLICANT = re.compile(
 # Ο τίτλος ΞΕΚΙΝΑ με την ίδια την πρόσκληση — τότε είναι σίγουρα πρόσκληση.
 CALL_START = re.compile(
     r'^(?:\d+\s*[ηη][ςσ]?\s+)?'
-    r'(?:τροπ(?:οποιηση[ςσ]?|\.)\s+(?:\S+\s+){0,4})?'
+    r'(?:(?:τροπ(?:οποιηση[ςσ]?|\.)|παραταση[ςσ]?|ορθη\s+επαναληψη)'
+      r'\s+(?:\S+\s+){0,4})?'
     r'(?:προσκλησ|προκηρυξ|επαναπροκηρυξ)', re.I)
 # Δείκτες ότι πρόκειται για πρόγραμμα, όχι για διαγωνισμό ή θέση εργασίας.
 PROG_RX = re.compile(
@@ -182,13 +184,13 @@ AUD_PUB = re.compile(
     r'πυροπροστασ|δημοσιου χωρου|εργα υποδομων|αστεγ|'
     r'διοικητικη υποστηριξη|υποστηριξη φορεων)', re.I)
 AUD_BIZ = re.compile(
-    r'(επιχειρησ|επενδυτικ|επενδυσ|ιδιωτικου χαρακτηρα|\bμμε\b|'
+    r'(επιχειρησ|επιχειρηματικ|επενδυτικ|επενδυσ|ιδιωτικου χαρακτηρα|\bμμε\b|'
     r'ανεργ|θεσε(?:ις|ων) εργασιας|απασχοληση|καταρτιση|εργαζομεν|'
     r'αυτοαπασχολ|νεοφυ|startup|spin-?off|καινοτομ|μεταποιησ|'
     r'τουρισμ|καταλυμα|αγροτ|γεωργ|κτηνοτροφ|αλιε|υδατοκαλλιεργ|'
     r'φυσικα προσωπα|εγκατασταση γεωργων|ψηφιακ|'
     r'κοινωνικη[ςσ]? οικονομια|κ\.?αλ\.?ο\b|ευπαθ)', re.I)
-AUD_STRONG = re.compile(r'(ιδιωτικου χαρακτηρα|επιχειρησ|ανεργ|επενδυτικ|'
+AUD_STRONG = re.compile(r'(ιδιωτικου χαρακτηρα|επιχειρησ|επιχειρηματικ|ανεργ|επενδυτικ|'
                         r'εργαζομεν|αυτοαπασχολ|νεοφυ|startup|καταρτιση)', re.I)
 
 def audience(title):
@@ -203,12 +205,12 @@ TAGRULES = [
     ('Τροποποίηση',        r'τροποπο[ίι]ηση|ορθ[ήη] επαν[άα]ληψη|παρ[άα]ταση'),
     ('Δημόσιοι φορείς',    r'\bΤΠΑ\b|\bΠΠΑ\b|τεχνικ[όο] πρ[όο]γραμμα|'
                            r'πρ[άα]ξεις δημοσ[ίι]ου χαρακτ[ήη]ρα|δ[ήη]μου [Α-Ω]'),
-    ('Επιχειρήσεις',       r'επιχειρ[ήη]σ|\bΜΜΕ\b|ιδιωτ|επενδυτικ[όο] σχ[έε]διο'),
+    ('Επιχειρήσεις',       r'επιχειρ[ήη]σ|επιχειρηματικ|\bΜΜΕ\b|ιδιωτ|επενδυτικ[όο] σχ[έε]διο'),
     ('LEADER',             r'leader|clld|τοπικ[όο] πρ[όο]γραμμα|οτδ'),
     ('Αγροτικά',           r'αγροτικ|κα[πΠ] 2023|υπομ[έε]τρο|μεταπο[ίι]ηση γεωργικ|αλιε[ίι]α'),
     ('Τουρισμός',          r'τουρισ|καταλ[ύυ]μα|ξενοδοχ'),
     ('Ψηφιακά',            r'ψηφιακ|digital|πληροφορικ'),
-    ('Ενέργεια',           r'ενεργειακ|εξοικον[όο]μηση|ΑΠΕ|φωτοβολτα'),
+    ('Ενέργεια',           r'ενεργειακ|εξοικον[όο]μηση|\bΑΠΕ\b|φωτοβολτα'),
     ('Μεταποίηση',         r'μεταπο[ίι]ηση|βιομηχαν|παραγωγικ'),
     ('Απασχόληση',         r'απασχ[όο]ληση|κατ[άα]ρτιση|ανεργ'),
     ('Νεοφυής',            r'νεοφυ|startup|καινοτομ'),
@@ -220,10 +222,12 @@ TAGRULES = [
 VER_RX = re.compile(
     r'^(?:\d+\s*[ηη][ςσ]?\s+|πρωτη\s*\(?\d*\)?\s+|δευτερη\s+|τριτη\s+)?'
     r'(?:τροπ(?:οποιηση[ςσ]?|\.)|ορθη\s+επαναληψη|παραταση)\s*'
-    r'(?:τη[ςσ]\s+|του\s+)?(?:\d+\s*[ηη][ςσ]?\s+)?', re.I)
+    r'(?:τη[ςσ]\s+|του\s+)?', re.I)
 
 def call_key(title, org):
-    f = strip_acc(title).lower().strip(' :.«»"\'·-–—')
+    # Πρώτα lower() και μετά strip_acc(): αλλιώς το τελικό «ς» γίνεται «σ»
+    # πριν πεζοποιηθεί, και η ίδια πρόσκληση παίρνει δύο διαφορετικά κλειδιά.
+    f = strip_acc(title.lower()).strip(' :.«»"\'·-–—')
     for _ in range(3):
         g = PRE_RX.sub('', f).strip(' :.«»"\'·-–—')
         if g == f:
@@ -236,7 +240,17 @@ def call_key(title, org):
         f = g
     f = re.sub(r'[^a-zα-ω0-9]+', ' ', f).strip()
     f = re.sub(r'\s+', ' ', f)
-    return (strip_acc(org).lower()[:60] + '|' + f[:90]) if f else ''
+    # «1ησ προσκλησησ» (γενική, από την τροποποίηση) ≡ «1η προσκληση»
+    # (ονομαστική, από τη βασική). Ο τακτικός αριθμός ΜΕΝΕΙ: η 2η
+    # πρόσκληση μιας ΟΤΔ είναι άλλη πρόσκληση, όχι έκδοση της 1ης.
+    f = re.sub(r'(\d+)\s*η[ςσ]\b', r'\1η', f)
+    f = re.sub(r'\b(προσκλησ|προκηρυξ)[εηι]?[ωω]?[ςσν]?\b', r'\1', f)
+    # Ο τίτλος ΔΕΝ κόβεται: στα 90 πρώτα σημεία οι προσκλήσεις των ΟΤΔ
+    # είναι κυριολεκτικά ίδιες («1η Πρόσκληση για την Υποβολή Πρότασης
+    # στο ΣΣ ΚΑΠ Παρέμβαση Π3-77-4.1 …»), και 19 ομάδες ένωναν εντελώς
+    # διαφορετικές προσκλήσεις — 41 εμφανίζονταν ως «παλιά έκδοση» άλλης,
+    # 32 από αυτές χωρίς να έχουν λήξει.
+    return (strip_acc(org.lower())[:60] + '|' + f) if f else ''
 
 def log(*a): print(*a, file=sys.stderr, flush=True)
 
@@ -249,7 +263,9 @@ def cut(t, n=300):
     t = re.sub(r'\s+', ' ', (t or '')).strip()
     if len(t) <= n:
         return t
-    h = t[:n]
+    # n-1, ώστε με το «…» το αποτέλεσμα να μένει κάτω από το n: αλλιώς
+    # βγαίνει ακριβώς 300 και ο παλιός έλεγχος το ξανακόβει.
+    h = t[:max(1, n - 1)]
     i = h.rfind(' ')
     if i > n * 0.55:
         h = h[:i]
@@ -312,7 +328,8 @@ def diavgeia(subject, extra_tags, since, orgmap, pages=None):
             continue
         ada = x.get('ada') or ''
         ts  = x.get('issueDate') or x.get('publishTimestamp')
-        day = (datetime.datetime.utcfromtimestamp(ts / 1000).strftime('%Y-%m-%d')
+        day = (datetime.datetime.fromtimestamp(ts / 1000, datetime.timezone.utc)
+                       .strftime('%Y-%m-%d')
                if ts else '')
         org = orgmap.get(str(x.get('organizationId')), '')
         items.append({
@@ -491,6 +508,15 @@ def detect_links(text):
         u = u.rstrip('.,;:)]}\'"»·')
         if len(u) < 14 or len(u) > 220:
             continue
+        # Το PDF σπάει τις διευθύνσεις στο τέλος της γραμμής και μένουν
+        # κολοβές: «https://.opske.gr/», «https://leader», «https://www.kaek-».
+        host = urllib.parse.urlsplit(u).netloc.lower()
+        if (not host or host.startswith('.') or host.endswith('.')
+                or host.endswith('-') or '.' not in host
+                or re.search(r'\.\.|-$|^-', host)
+                or not re.match(r'^[a-z0-9.\-]+$', host)
+                or not re.search(r'\.[a-z]{2,}$', host)):
+            continue
         k = u.lower().rstrip('/')
         if k in seen:
             continue
@@ -513,6 +539,16 @@ def fetch_docs(items):
         return 0
     os.makedirs(DOCS, exist_ok=True)
     got = 0
+    today_iso  = datetime.date.today().isoformat()
+    cutoff_docs = (datetime.date.today()
+                   - datetime.timedelta(days=DOC_KEEP)).isoformat()
+    # Το hasText ερχόταν από τη συγχώνευση με το παλιό feed.json και ΔΕΝ
+    # σβηνόταν ποτέ. Όταν το καθάρισμα διέγραφε ένα κείμενο, η εγγραφή
+    # συνέχιζε να δηλώνει ότι το έχει: 22 προσκλήσεις υπόσχονταν «άμεση
+    # ανάλυση» και το αρχείο δεν υπήρχε. Ξαναϋπολογίζεται στο τέλος.
+    for it in items:
+        it.pop('hasText', None)
+        it.pop('nLinks', None)
     # Περνάμε ΟΛΗ τη λίστα, όχι μόνο την κορυφή: αλλιώς μια ενεργή πρόσκληση
     # του καλοκαιριού δεν θα έπαιρνε ποτέ κείμενο, άρα ούτε προθεσμία. Το όριο
     # αφορά μόνο πόσα ΝΕΑ κατεβαίνουν σε κάθε τρέξιμο — τα υπόλοιπα έρχονται
@@ -526,6 +562,12 @@ def fetch_docs(items):
             it['hasText'] = True
             continue
         if got >= DOC_MAX:
+            continue
+        # Μην κατεβάζεις PDF που το καθάρισμα θα σβήσει αμέσως μετά: παλιά
+        # ανάρτηση με προθεσμία που έχει περάσει. Χωρίς αυτόν τον έλεγχο
+        # κάθε ωριαίο τρέξιμο κατέβαζε 30 έγγραφα και τα πετούσε.
+        if ((it.get('date') or '9999') < cutoff_docs
+                and (it.get('groupTo') or it.get('dateTo') or '') < today_iso):
             continue
         try:
             # Το documentUrl της Διαύγειας έχει ελληνικό ΑΔΑ — χρειάζεται
@@ -561,7 +603,7 @@ def fetch_docs(items):
     # Καθάρισμα: ό,τι είναι παλαιότερο από DOC_KEEP ημέρες φεύγει, όπως και
     # τα κείμενα αναρτήσεων που δεν είναι πια στη λίστα (π.χ. επειδή τα
     # φίλτρα έκριναν ότι δεν ήταν προσκλήσεις).
-    cut = (datetime.date.today() - datetime.timedelta(days=DOC_KEEP)).isoformat()
+    cutoff = (datetime.date.today() - datetime.timedelta(days=DOC_KEEP)).isoformat()
     live = {i['id'][3:] for i in items if i['id'].startswith('dv:')}
     for f in os.listdir(DOCS):
         if not f.endswith('.json'):
@@ -576,7 +618,7 @@ def fetch_docs(items):
             open_until = d.get('dateTo') or ''
             if open_until >= datetime.date.today().isoformat():
                 continue
-            if (d.get('date') or '9999') < cut:
+            if (d.get('date') or '9999') < cutoff:
                 os.remove(os.path.join(DOCS, f))
         except Exception:
             pass
@@ -590,7 +632,10 @@ def fetch_docs(items):
             continue
         # Παλιά αρχεία δεν έχουν περιοχές — τις υπολογίζουμε τώρα και τις
         # γράφουμε πίσω, ώστε το φίλτρο περιοχής να δουλεύει για όλα.
-        if 'areas' not in d or 'links' not in d or 'dateTo' not in d:
+        # not d.get(...) και όχι «not in»: το κλειδί υπάρχει με κενή τιμή
+        # σε 66 έγγραφα, οπότε η συνθήκη ήταν απρόσιτη και η προθεσμία
+        # δεν υπολογιζόταν ποτέ ξανά.
+        if not d.get('areas') or not d.get('links') or not d.get('dateTo'):
             d.setdefault('links', detect_links(d.get('text', '')))
             d['areas'] = detect_areas((d.get('title', '') + ' ' + d.get('org', '') +
                                        ' ' + d.get('text', '')))
@@ -616,6 +661,21 @@ def fetch_docs(items):
         it['nLinks'] = len(d.get('links') or [])
         if d.get('dateTo'):
             it['dateTo'] = d['dateTo']
+    # Μία και μόνη πηγή αλήθειας: hasText σημαίνει «υπάρχει το αρχείο
+    # τώρα». Ελέγχεται ΜΕΤΑ το καθάρισμα, γιατί εκείνο μπορεί να έσβησε
+    # κείμενο εγγραφής που είναι ακόμη στη λίστα.
+    fixed = 0
+    for it in items:
+        ada = it['id'][3:] if it['id'].startswith('dv:') else ''
+        real = bool(ada) and os.path.exists(os.path.join(DOCS, ada + '.json'))
+        if it.get('hasText') and not real:
+            fixed += 1
+        if real:
+            it['hasText'] = True
+        else:
+            it.pop('hasText', None)
+    if fixed:
+        log(f'  · {fixed} εγγραφές δήλωναν κείμενο που δεν υπάρχει — διορθώθηκαν')
     log(f'✓ έγγραφα: {got} νέα, {len(have)} συνολικά')
     return got
 
@@ -642,7 +702,7 @@ def main():
         time.sleep(0.7)
 
     # Βαθιά σάρωση: μία φορά την ημέρα, ή όποτε ζητηθεί ρητά.
-    if DEEP_NOW or datetime.datetime.utcnow().hour == DEEP_HOUR:
+    if DEEP_NOW or datetime.datetime.now(datetime.timezone.utc).hour == DEEP_HOUR:
         deep_since = (datetime.date.today() -
                       datetime.timedelta(days=DEEP_DAYS)).isoformat()
         found = 0
@@ -674,11 +734,16 @@ def main():
     # Συγχώνευση με ό,τι υπάρχει ήδη, κρατώντας το πότε πρωτοεμφανίστηκε
     old = {}
     if os.path.exists(OUT):
+        # ΔΕΝ καταπίνουμε το σφάλμα: αν το feed.json δεν διαβάζεται, η
+        # συγχώνευση θα το αντικαθιστούσε με τις λίγες αναρτήσεις της
+        # ημέρας και θα χανόταν ολόκληρο το ιστορικό. Καλύτερα να πέσει
+        # το τρέξιμο και να μείνει το παλιό αρχείο ως είναι.
         try:
             prev = json.load(open(OUT, encoding='utf-8'))
             old = {i['id']: i for i in prev.get('items', [])}
-        except Exception:
-            pass
+        except Exception as e:
+            log(f'✗ το {OUT} δεν διαβάζεται ({e}) — διακοπή για να μη χαθεί το ιστορικό')
+            raise SystemExit(1)
     today = datetime.date.today().isoformat()
     for k, v in items.items():
         v['firstSeen'] = old.get(k, {}).get('firstSeen', today)
@@ -693,10 +758,13 @@ def main():
         log(f'— αφαιρέθηκαν {len(dropped)} παλιές εγγραφές που δεν είναι προσκλήσεις')
     QTAGS = {'ΕΣΠΑ', 'LEADER', 'Αγροτικά', 'Επιχειρηματικότητα'}
     for v in merged.values():
-        # Οι παλιές εγγραφές είχαν κοπεί με σκέτο t[:300], στη μέση της
-        # λέξης: μήκος ακριβώς 300 σημαίνει κομμένος τίτλος.
+        # Οι παλιές εγγραφές είχαν κοπεί με σκέτο t[:300] ή t[:295…299],
+        # στη μέση της λέξης. Κάθε αποθηκευμένος τίτλος κοντά στο όριο που
+        # ΔΕΝ τελειώνει σε «…» είναι κομμένος από παλιότερο κώδικα και
+        # ξανακόβεται σωστά, σε όριο λέξης.
         t0 = v.get('title', '')
-        v['title'] = cut(t0, 299) if len(t0) == 300 else cut(t0)
+        v['title'] = cut(t0, 290) if (len(t0) >= 295 and not t0.endswith('…')) \
+                     else cut(t0)
         t = v.get('title', '')
         v['aud'] = audience(t)
         v['tags'] = sorted(set(tags_for(t)) | (set(v.get('tags') or []) & QTAGS))
@@ -719,6 +787,11 @@ def main():
     day = datetime.date.today().isoformat()
     groups = {}
     for it in out:
+        # Καθαρισμός πριν την ομαδοποίηση: τα πεδία γράφονταν αλλά ποτέ δεν
+        # σβήνονταν, οπότε μια πρόσκληση έμενε για πάντα κρυμμένη πίσω από
+        # δείκτη προς έκδοση που δεν υπάρχει πια στη ροή.
+        for k_old in ('superseded', 'groupTo', 'versions'):
+            it.pop(k_old, None)
         k = call_key(it.get('title', ''), it.get('org', ''))
         it['ckey'] = k
         if k:
@@ -733,6 +806,11 @@ def main():
                 i['superseded'] = newest['id']
             if due:
                 i['groupTo'] = due
+        # Νέα τροποποίηση χωρίς αναγνωρίσιμη προθεσμία: η παλιά, ληγμένη
+        # ημερομηνία ΔΕΝ ισχύει για αυτήν — αλλιώς μια φρέσκια παράταση
+        # κρυβόταν ως ληγμένη. Μένει χωρίς προθεσμία, δηλαδή ορατή.
+        if not newest.get('dateTo') and newest.get('groupTo', '') < day:
+            newest.pop('groupTo', None)
         if len(g) > 1:
             newest['versions'] = len(g)
             own = newest.get('dateTo') or ''
