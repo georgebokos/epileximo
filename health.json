@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T12:35:43Z",
+ "generated": "2026-12-12T21:04:48Z",
  "ok": false,
  "passed": 9,
  "total": 10,
@@ -22,7 +22,7 @@
   {
    "name": "Αρχεία δεδομένων",
    "ok": true,
-   "note": "feed.json 324 KB · areas.json 24 KB · programs.json 12 KB · themes.json 21 KB"
+   "note": "feed.json 327 KB · areas.json 24 KB · programs.json 12 KB · themes.json 21 KB"
   },
   {
    "name": "Θεματικά μοτίβα",
@@ -37,7 +37,7 @@
   {
    "name": "Συνέπεια ροής",
    "ok": true,
-   "note": "178 αναρτήσεις · 105 ενεργές (98 τρέχουν, 7 αναμένονται) · 124 αρχεία προσκλήσεων"
+   "note": "180 αναρτήσεις · 105 ενεργές (98 τρέχουν, 7 αναμένονται) · 124 αρχεία προσκλήσεων"
   },
   {
    "name": "Ταυτότητα αναγνώστη προθεσμιών",
