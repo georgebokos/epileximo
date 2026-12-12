@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-11T09:34:00+00:00",
+ "updated": "2026-12-12T02:37:38+00:00",
  "days": 21,
- "count": 178,
+ "count": 180,
  "sources": [
   {
    "name": "Μητρώο φορέων Διαύγειας",
@@ -56,7 +56,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση χρηματοδότησης»",
    "ok": true,
-   "note": "5 σχετικές"
+   "note": "6 σχετικές"
   },
   {
    "name": "Διαύγεια: «προκήρυξη προγράμματος»",
@@ -71,12 +71,12 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "20 σχετικές"
+   "note": "21 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
    "ok": true,
-   "note": "5 σχετικές"
+   "note": "4 σχετικές"
   },
   {
    "name": "RSS: ΕΣΠΑ",
@@ -85,8 +85,8 @@
   },
   {
    "name": "RSS: Ανταγωνιστικότητα",
-   "ok": false,
-   "note": "The read operation timed out"
+   "ok": true,
+   "note": "0 σχετικές"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
@@ -96,28 +96,116 @@
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
    "ok": false,
-   "note": "7 απαντούν, 3 σπασμένοι, 6 δεν απάντησαν στον έλεγχο"
+   "note": "7 απαντούν, 1 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
   "https://www.antagonistikotita.gr/": 200,
   "https://www.antagonistikotita.gr/category/proskliseis/": 404,
-  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": 403,
+  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
-  "https://www.ependyseis.gr/": "<urlopen error [Errno 104] Connection reset by peer>",
+  "https://www.ependyseis.gr/": "<urlopen error timed out>",
   "https://www.alieia.gr/": 200,
-  "https://www.espa.gr/el/Pages/staticOPList.aspx": 403,
-  "https://www.ependyseis.gr/mis/": "<urlopen error [Errno 104] Connection reset by peer>",
+  "https://www.espa.gr/el/Pages/staticOPList.aspx": "Remote end closed connection without response",
+  "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
   "https://www.agrotikianaptixi.gr/": 200,
   "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
   "https://greece20.gov.gr/": 200,
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
-  "https://www.dypa.gov.gr/": "<urlopen error [Errno 104] Connection reset by peer>",
-  "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error [Errno 104] Connection reset by peer>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 104] Connection reset by peer>"
+  "https://www.dypa.gov.gr/": "<urlopen error timed out>",
+  "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
+  {
+   "id": "dv:Ψ4ΛΜ7ΛΚ-ΞΕ0",
+   "title": "2η ΤΡΟΠΟΠΟΙΗΣΗ ΠΡΟΣΚΛΗΣΗΣ ΧΡΗΜΑΤΟΔΟΤΗΣΗΣ Π178-34 ΜΕ ΤΙΤΛΟ «ΒΕΛΤΙΩΣΗ ΑΓΡΟΤΙΚΗΣ ΟΔΟΠΟΙΙΑΣ ΔΗΜΩΝ ΚΡΗΤΗΣ»",
+   "org": "ΠΕΡΙΦΕΡΕΙΑ ΚΡΗΤΗΣ",
+   "date": "2026-12-11",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%A84%CE%9B%CE%9C7%CE%9B%CE%9A-%CE%9E%CE%950",
+   "doc": "https://diavgeia.gov.gr/doc/Ψ4ΛΜ7ΛΚ-ΞΕ0",
+   "tags": [
+    "Αγροτικά",
+    "Τροποποίηση"
+   ],
+   "aud": "pub",
+   "firstSeen": "2026-12-12",
+   "hasText": true,
+   "areas": {
+    "regs": [
+     "Κρήτη"
+    ],
+    "units": [
+     "Ηρακλείου",
+     "Λασιθίου"
+    ],
+    "munis": [
+     "Αγίου Βασιλείου",
+     "Αμαρίου",
+     "Αποκορώνου",
+     "Βιάννου",
+     "Γόρτυνας",
+     "Ηρακλείου",
+     "Μαλεβιζίου",
+     "Μινώα Πεδιάδας",
+     "Μυλοποτάμου",
+     "Οροπεδίου Λασιθίου",
+     "Σφακίων",
+     "Φαιστού"
+    ]
+   },
+   "nLinks": 2,
+   "topics": [
+    "ypodomes",
+    "ktinotrofia"
+   ],
+   "topicsT": [
+    "ypodomes"
+   ],
+   "dateTo": "2027-01-31",
+   "dateFrom": "2026-07-27",
+   "ckey": "περιφερεια κρητησ|προσκλησ χρηματοδοτησησ π178 34 με τιτλο βελτιωση αγροτικησ οδοποιιασ δημων κρητησ",
+   "groupTo": "2027-01-31",
+   "expired": false
+  },
+  {
+   "id": "dv:ΡΙΠΝ465ΧΘΞ-ΘΗ4",
+   "title": "ΠΡΟΣΚΛΗΣΗ ΓΙΑ ΤΗΝ ΥΠΟΒΟΛΗ ΠΡΟΤΑΣΗΣ ΣΤΟ «ΤΠΑ Υπουργείου Υποδομών και Μεταφορών 2026-2030» ΑΞΟΝΑ ΠΡΟΤΕΡΑΙΟΤΗΤΑΣ: 2.4 «Υποδομές αερομεταφορών» ΜΕ ΤΙΤΛΟ «Αποζημιώσεις που προκύπτουν από τη Σύμβαση του έργου \"Μελέτη, Κατασκευή, Χρηματοδότηση, Λειτουργία, Συντήρηση και Εκμετάλλευση του Νέου Διεθνούς…",
+   "org": "ΥΠΟΥΡΓΕΙΟ ΥΠΟΔΟΜΩΝ ΚΑΙ ΜΕΤΑΦΟΡΩΝ",
+   "date": "2026-12-11",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%A1%CE%99%CE%A0%CE%9D465%CE%A7%CE%98%CE%9E-%CE%98%CE%974",
+   "doc": "https://diavgeia.gov.gr/doc/ΡΙΠΝ465ΧΘΞ-ΘΗ4",
+   "tags": [
+    "Δημόσιοι φορείς"
+   ],
+   "aud": "pub",
+   "firstSeen": "2026-12-12",
+   "hasText": true,
+   "areas": {
+    "regs": [
+     "Κρήτη"
+    ],
+    "units": [
+     "Ηρακλείου"
+    ],
+    "munis": [
+     "Ηρακλείου",
+     "Καρύστου"
+    ]
+   },
+   "nLinks": 2,
+   "topics": [
+    "agro-metap"
+   ],
+   "dateTo": "2027-03-31",
+   "dateFrom": "2026-12-11",
+   "ckey": "υπουργειο υποδομων και μεταφορων|προσκλησ για την υποβολη προτασησ στο τπα υπουργειου υποδομων και μεταφορων 2026 2030 αξονα προτεραιοτητασ 2 4 υποδομεσ αερομεταφορων με τιτλο αποζημιωσεισ που προκυπτουν απο τη συμβαση του εργου μελετη κατασκευη χρηματοδοτηση λειτουργια συντηρηση και εκμεταλλευση του νεου διεθνουσ",
+   "groupTo": "2027-03-31",
+   "expired": false
+  },
   {
    "id": "dv:ΨΕ277ΛΚ-Θ7Χ",
    "title": "9η ΤΡΟΠΟΠΟΙΗΣΗ ΠΡΟΣΚΛΗΣΗΣ ΧΡΗΜΑΤΟΔΟΤΗΣΗΣ Π178-10 ΜΕ ΤΙΤΛΟ «ΕΚΠΟΝΗΣΗ ΜΕΛΕΤΩΝ ΩΡΙΜΑΝΣΗΣ ΕΡΓΩΝ»",
@@ -1831,9 +1919,9 @@
    "expired": false,
    "areas": {},
    "dateFrom": "2026-05-22",
+   "dateTo": "2030-12-31",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2030-12-31",
    "groupTo": "2030-12-31"
   },
   {
@@ -1943,9 +2031,9 @@
     "ypodomes"
    ],
    "dateFrom": "2026-11-18",
+   "dateTo": "2030-06-30",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2030-06-30",
    "groupTo": "2030-06-30"
   },
   {
@@ -2035,9 +2123,9 @@
     "tourismos"
    ],
    "dateFrom": "2026-11-23",
+   "dateTo": "2027-02-28",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-02-28",
    "superseded": "dv:9ΡΘ07Λ6-03Ρ",
    "groupTo": "2027-03-10"
   },
@@ -2077,9 +2165,9 @@
     "psifiaka"
    ],
    "dateFrom": "2026-11-18",
+   "dateTo": "2027-12-30",
    "hasText": true,
    "nLinks": 3,
-   "dateTo": "2027-12-30",
    "groupTo": "2027-12-30"
   },
   {
@@ -2114,9 +2202,9 @@
     "agro-metap"
    ],
    "dateFrom": "2026-11-18",
+   "dateTo": "2027-12-30",
    "hasText": true,
    "nLinks": 3,
-   "dateTo": "2027-12-30",
    "groupTo": "2027-12-30"
   },
   {
@@ -2473,9 +2561,9 @@
     "ypodomes"
    ],
    "dateFrom": "2026-11-23",
+   "dateTo": "2027-07-26",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-07-26",
    "groupTo": "2027-07-26"
   },
   {
@@ -2504,7 +2592,7 @@
    },
    "dateTo": "2026-12-11",
    "ckey": "περιφερεια νοτιου αιγαιου|προσκλησ υποβολησ προτασεων για την ενισχυση συνεργασιασ μεταξυ επιχειρησεων και ερευνητικων φορεων στουσ τομεισ προτεραιοτητασ τησ περιφερειασ στο πλαισιο του προγραμματοσ νοτιο αιγαιο 2021 2027",
-   "expired": false,
+   "expired": true,
    "topics": [
     "amea",
     "erevna",
@@ -2544,9 +2632,9 @@
    "ckey": "υπουργειο εσωτερικων|προσκλησ για την υποβολη προτασησ στο τπα υπουργειου εσωτερικων 2026 2030 υποπρογραμμα α υπουργειου εσωτερικων 2026 2030 αξονα προτεραιοτητασ 2 3 οδικεσ υποδομεσ με τιτλο παρεμβασεισ βιωσιμησ κινητικοτητασ σε βασικεσ οδουσ του δημου θεσσαλονικησ",
    "expired": false,
    "dateFrom": "2026-10-01",
+   "dateTo": "2027-04-05",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-04-05",
    "groupTo": "2027-04-05"
   },
   {
@@ -2659,9 +2747,9 @@
     "erevna"
    ],
    "dateFrom": "2026-11-10",
+   "dateTo": "2027-07-09",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-07-09",
    "groupTo": "2027-07-09"
   },
   {
@@ -2711,9 +2799,9 @@
     "katartisi"
    ],
    "dateFrom": "2026-11-12",
+   "dateTo": "2028-02-29",
    "hasText": true,
    "nLinks": 3,
-   "dateTo": "2028-02-29",
    "groupTo": "2028-02-29"
   },
   {
@@ -2768,9 +2856,9 @@
     "ypodomes"
    ],
    "dateFrom": "2026-11-09",
+   "dateTo": "2027-04-30",
    "hasText": true,
    "nLinks": 1,
-   "dateTo": "2027-04-30",
    "groupTo": "2027-04-30"
   },
   {
@@ -2804,9 +2892,9 @@
     "ypodomes"
    ],
    "dateFrom": "2026-11-05",
+   "dateTo": "2026-11-30",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2026-11-30",
    "groupTo": "2026-11-30"
   },
   {
@@ -2928,9 +3016,9 @@
     "katastrofes"
    ],
    "dateFrom": "2026-11-06",
+   "dateTo": "2027-04-30",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-04-30",
    "groupTo": "2027-04-30"
   },
   {
@@ -2966,9 +3054,9 @@
     "katastrofes"
    ],
    "dateFrom": "2026-11-04",
+   "dateTo": "2027-01-04",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-01-04",
    "groupTo": "2027-01-04"
   },
   {
@@ -2992,9 +3080,9 @@
     "agro-metap"
    ],
    "dateFrom": "2026-10-26",
+   "dateTo": "2027-05-31",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-05-31",
    "groupTo": "2027-05-31"
   },
   {
@@ -3028,9 +3116,9 @@
     "psifiaka"
    ],
    "dateFrom": "2026-11-09",
+   "dateTo": "2027-03-31",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-03-31",
    "groupTo": "2027-03-31"
   },
   {
@@ -3389,7 +3477,7 @@
    },
    "dateTo": "2026-12-11",
    "ckey": "περιφερεια νοτιου αιγαιου|προσκλησ υποβολησ προτασεων για την ενισχυση συνεργασιασ μεταξυ επιχειρησεων και ερευνητικων φορεων στουσ τομεισ προτεραιοτητασ τησ περιφερειασ στο πλαισιο του προγραμματοσ νοτιο αιγαιο 2021 2027",
-   "expired": false,
+   "expired": true,
    "topics": [
     "amea",
     "erevna",
@@ -3546,9 +3634,9 @@
     "agro-metap"
    ],
    "dateFrom": "2026-10-19",
+   "dateTo": "2027-04-30",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-04-30",
    "groupTo": "2027-04-30"
   },
   {
@@ -4812,9 +4900,9 @@
     "ygeia"
    ],
    "dateFrom": "2026-08-11",
+   "dateTo": "2027-02-28",
    "hasText": true,
    "nLinks": 2,
-   "dateTo": "2027-02-28",
    "groupTo": "2027-02-28"
   },
   {
@@ -5465,9 +5553,7 @@
    ],
    "topicsT": [
     "erevna"
-   ],
-   "hasText": true,
-   "nLinks": 8
+   ]
   },
   {
    "id": "dv:ΡΗ3Π46ΝΛΣΞ-63Υ",
@@ -5989,26 +6075,18 @@
    "areas": {
     "regs": [
      "Νότιο Αιγαίο"
-    ],
-    "units": [
-     "Σύρου"
     ]
    },
    "ckey": "περιφερεια νοτιου αιγαιου|προσκλησ υποβολησ προτασεων για την ενισχυση συνεργασιασ μεταξυ επιχειρησεων και ερευνητικων φορεων στουσ τομεισ προτεραιοτητασ τησ περιφερειασ στο πλαισιο του προγραμματοσ νοτιο αιγαιο 2021 2027 oe",
-   "expired": false,
+   "expired": true,
    "dateTo": "2026-12-11",
    "topics": [
-    "erevna",
-    "psifiaka",
-    "alieia",
-    "energeia"
+    "erevna"
    ],
    "topicsT": [
     "erevna"
    ],
    "dateFrom": "2026-10-09",
-   "hasText": true,
-   "nLinks": 8,
    "groupTo": "2026-12-11"
   },
   {
