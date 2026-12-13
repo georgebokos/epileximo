@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T18:28:00+00:00",
+ "updated": "2026-12-13T08:04:12+00:00",
  "days": 21,
  "count": 180,
  "sources": [
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error timed out>"
+  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
  },
  "items": [
   {
