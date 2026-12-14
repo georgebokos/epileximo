@@ -303,7 +303,13 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
 .gatebox .em{font-size:34px;line-height:1;display:flex;gap:7px;justify-content:center}
 .gatebox h1{font-size:23px;margin:10px 0 2px;letter-spacing:.6px;text-transform:none;font-weight:800}
 .gatebox .sub{font-size:13px;color:var(--ink2);margin-bottom:20px}
-.gatebox input[type=password]{text-align:center;font-size:16px;letter-spacing:.5px;padding:12px}
+.gatebox input{text-align:center;font-size:16px;letter-spacing:.5px;padding:12px;width:100%}
+.gatebox .gsub{font-size:13px;color:var(--ink2);line-height:1.55;margin:0 0 14px}
+#gateCode{font-size:26px!important;letter-spacing:10px!important;font-weight:700;
+  padding:14px 12px!important;text-indent:10px}
+.gacts{display:flex;gap:14px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.gacts .lnk{font-size:12.5px}
+.gacts .lnk[disabled]{opacity:.5;cursor:default;text-decoration:none}
 .gatebox .btn{width:100%;margin-top:12px;padding:12px}
 .gatebox label.rem{
   display:flex;align-items:center;gap:8px;justify-content:center;
@@ -699,14 +705,34 @@ ol.how li,ul.how li{margin-bottom:9px}
     <div class="em">🇬🇷<span>🇪🇺</span></div>
     <h1>epileximo</h1>
     <div class="sub">Σύστημα επιδοτούμενων προγραμμάτων</div>
-    <div class="sub" style="margin-bottom:16px">Πρόσβαση συνδρομητών</div>
-    <form id="gateForm" autocomplete="on">
-      <input type="password" id="gatePass" placeholder="Κωδικός πρόσβασης" autocomplete="current-password" aria-label="Κωδικός πρόσβασης">
-      <button class="btn pri" type="submit">Είσοδος</button>
-      <label class="rem"><input type="checkbox" id="gateRemember" checked> Να με θυμάσαι σε αυτή τη συσκευή</label>
+
+    <form id="gateEmailForm" autocomplete="on" novalidate>
+      <p class="gsub">Γράψε το email σου. Θα λάβεις έναν <b>εξαψήφιο κωδικό</b>
+        για να μπεις — δεν χρειάζεται να θυμάσαι τίποτα.</p>
+      <input type="email" id="gateEmail" placeholder="το email σου"
+        autocomplete="email" inputmode="email" required aria-label="Το email σου">
+      <button class="btn pri" type="submit" id="gateSend">Στείλε μου κωδικό</button>
+      <label class="rem"><input type="checkbox" id="gateRemember" checked>
+        Να με θυμάσαι σε αυτή τη συσκευή</label>
     </form>
-    <div id="gateMsg"></div>
-    <div class="gatefoot">Η επεξεργασία γίνεται εξ ολοκλήρου στη συσκευή σου.<br>Κανένα στοιχείο πελάτη δεν αποστέλλεται σε διακομιστή.</div>
+
+    <form id="gateCodeForm" hidden novalidate>
+      <p class="gsub">Στείλαμε εξαψήφιο κωδικό στο <b id="gateTo"></b>.<br>
+        Ισχύει για λίγα λεπτά. Δες και τα ανεπιθύμητα.</p>
+      <input type="text" id="gateCode" placeholder="······"
+        inputmode="numeric" autocomplete="one-time-code"
+        aria-label="Ο εξαψήφιος κωδικός από το email">
+      <button class="btn pri" type="submit" id="gateGo">Είσοδος</button>
+      <div class="gacts">
+        <button type="button" class="lnk" id="gateResend">Στείλε ξανά</button>
+        <button type="button" class="lnk" id="gateBack">Άλλο email</button>
+      </div>
+    </form>
+
+    <div id="gateMsg" role="status" aria-live="polite"></div>
+    <div class="gatefoot">Κρατάμε <b>μόνο το email σου</b>, για να μπαίνεις και για
+      ειδοποιήσεις της υπηρεσίας. Η επεξεργασία των μελετών γίνεται εξ ολοκλήρου
+      στη συσκευή σου· κανένα στοιχείο πελάτη δεν αποστέλλεται σε διακομιστή.</div>
   </div>
 </div>
 
@@ -1289,6 +1315,11 @@ ol.how li,ul.how li{margin-bottom:9px}
 <!-- ══════════════ ΡΥΘΜΙΣΕΙΣ & ΟΔΗΓΟΣ ══════════════ -->
 <section class="pane" id="ps">
 
+  <div class="card" id="acctCard">
+    <h2>👤 Ο λογαριασμός σου</h2>
+    <div id="acctBody"></div>
+  </div>
+
   <div class="card" id="healthCard" hidden>
     <h2>🩺 Αυτόματος έλεγχος</h2>
     <p class="hint">Κάθε πρωί ελέγχεται αυτόματα ο κώδικας, τα δεδομένα και η
@@ -1531,62 +1562,287 @@ function a11yOpen(on){
    προστασία συνδρομητών χρειάζεται έλεγχος στον διακομιστή (π.χ. Cloudflare
    Access ή πάροχος ταυτοποίησης) — δες το espa/CLAUDE.md.
    Ο κωδικός ΔΕΝ αποθηκεύεται πουθενά· μόνο το PBKDF2 αποτύπωμά του. */
-const GATE = {
-  salt:  'espa-voithos-gate-v1',
-  iters: 250000,
-  hash:  '5d8b351b33d3f1e315b859954660e13636f5f66807aabc58645c4faab98a1a99',
-  days:  30
-};
-async function gateHash(pw){
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits(
-    {name:'PBKDF2', salt:enc.encode(GATE.salt), iterations:GATE.iters, hash:'SHA-256'}, key, 256);
-  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+/* ── Ταυτοποίηση χρήστη ───────────────────────────────────────────────
+   Είσοδος με email και εξαψήφιο κωδικό — χωρίς κωδικό πρόσβασης, άρα
+   χωρίς κωδικό να φυλάμε και χωρίς «ξέχασα τον κωδικό».
+
+   Γιατί εξαψήφιος κωδικός και όχι σύνδεσμος στο email: οι σαρωτές
+   ασφαλείας των εταιρικών γραμματοκιβωτίων ΑΝΟΙΓΟΥΝ τους συνδέσμους για
+   να τους ελέγξουν, και ο σύνδεσμος μιας χρήσης καίγεται πριν τον δει ο
+   χρήστης. Έναν αριθμό δεν μπορούν να τον πληκτρολογήσουν. Επιπλέον ο
+   κωδικός διαβάζεται στο κινητό και γράφεται στον υπολογιστή.
+
+   Μιλάμε απευθείας με το REST API της ταυτοποίησης, χωρίς βιβλιοθήκη:
+   τρία αιτήματα συνολικά, και η σελίδα μένει ένα αρχείο χωρίς build.
+
+   ⚠ Το anonKey είναι σχεδιασμένο να ζει μέσα στη σελίδα — δεν είναι
+   μυστικό. Ό,τι επιτρέπεται να δει ο κάθε χρήστης το ορίζουν οι κανόνες
+   πρόσβασης της βάσης, όχι η απόκρυψη του κλειδιού. */
+const AUTH = { url:'', key:'', ready:false, err:'' };
+const SESS_KEY = 'espa_session';
+let ME = null;            // {id, email} του συνδεδεμένου χρήστη
+let SESS = null;          // {access, refresh, exp, email}
+let authRefreshing = null;
+
+async function authConfig(){
+  try{
+    const r = await fetch('auth.json', {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const c = await r.json();
+    AUTH.url = String(c.url||'').replace(/\/+$/,'');
+    AUTH.key = String(c.anonKey||'');
+    AUTH.ready = !!(AUTH.url && AUTH.key);
+    if(!AUTH.ready) AUTH.err = 'Το auth.json δεν έχει συμπληρωθεί.';
+  }catch(e){
+    AUTH.ready = false;
+    AUTH.err = 'Δεν βρέθηκε το auth.json ('+(e.message||e)+').';
+  }
+  return AUTH.ready;
 }
+
+/* ── Η συνεδρία στη συσκευή ─────────────────────────────────────────
+   «Να με θυμάσαι» = localStorage (μένει). Χωρίς αυτό = sessionStorage
+   (φεύγει με το κλείσιμο του browser) — σωστό για κοινόχρηστο γραφείο. */
+function sessRead(){
+  for(const st of [localStorage, sessionStorage]){
+    try{
+      const r = st.getItem(SESS_KEY);
+      if(r) return JSON.parse(r);
+    }catch(e){}
+  }
+  return null;
+}
+function sessWrite(v, remember){
+  sessClear();
+  try{ (remember? localStorage : sessionStorage).setItem(SESS_KEY, JSON.stringify(v)); }
+  catch(e){}
+  SESS = v;
+}
+function sessClear(){
+  for(const st of [localStorage, sessionStorage]){
+    try{ st.removeItem(SESS_KEY); }catch(e){}
+  }
+  SESS = null; ME = null;
+}
+
+/* Μηνύματα στα ελληνικά. Ο χρήστης δεν πρέπει να δει ποτέ αγγλικό
+   σφάλμα διακομιστή — ούτε όμως και να μείνει χωρίς εξήγηση. */
+function authMsg(status, d){
+  const raw = String((d && (d.error_description || d.msg || d.message || d.error)) || '');
+  const t = raw.toLowerCase();
+  if(status === 429 || t.includes('rate limit') || t.includes('too many'))
+    return 'Πολλές προσπάθειες. Περίμενε ένα λεπτό και ξαναδοκίμασε.';
+  if(t.includes('expired'))        return 'Ο κωδικός έληξε. Ζήτησε καινούριο.';
+  if(t.includes('invalid') || status === 403 || status === 401)
+    return 'Λάθος κωδικός. Έλεγξε τα έξι ψηφία, ή ζήτησε καινούριο.';
+  if(t.includes('email'))          return 'Το email δεν φαίνεται σωστό.';
+  if(status >= 500)                return 'Η υπηρεσία δεν απαντά αυτή τη στιγμή. Δοκίμασε σε λίγο.';
+  return raw ? ('Δεν έγινε: '+raw) : 'Κάτι πήγε στραβά. Δοκίμασε ξανά.';
+}
+
+async function authPost(path, body, token){
+  let r;
+  try{
+    r = await fetch(AUTH.url + '/auth/v1' + path, {
+      method:'POST',
+      headers: Object.assign(
+        {'Content-Type':'application/json', apikey: AUTH.key},
+        token ? {Authorization: 'Bearer ' + token} : {}),
+      body: JSON.stringify(body || {})
+    });
+  }catch(e){
+    throw new Error('Δεν υπάρχει σύνδεση στο διαδίκτυο.');
+  }
+  let d = null;
+  try{ d = await r.json(); }catch(e){}
+  if(!r.ok){
+    const err = new Error(authMsg(r.status, d));
+    err.status = r.status; err.data = d;
+    throw err;
+  }
+  return d || {};
+}
+
+/** Στέλνει τον εξαψήφιο κωδικό. Δημιουργεί λογαριασμό αν δεν υπάρχει —
+    στη δωρεάν έκδοση η εγγραφή είναι ανοιχτή. */
+function authSend(email){
+  return authPost('/otp', {email: email, create_user: true});
+}
+
+/** Επαληθεύει τον κωδικό. Ο διακομιστής χαρακτηρίζει το μήνυμα αλλιώς
+    στη νέα εγγραφή απ' ό,τι στη σύνδεση· δοκιμάζουμε και τα τρία είδη
+    ώστε ο χρήστης να μη βλέπει «λάθος κωδικός» ενώ τον έγραψε σωστά. */
+async function authVerify(email, code){
+  let last = null;
+  for(const type of ['email','signup','magiclink']){
+    try{ return await authPost('/verify', {email, token: code, type}); }
+    catch(e){
+      last = e;
+      if(e.status !== 400 && e.status !== 401 && e.status !== 403) throw e;
+    }
+  }
+  throw last;
+}
+
+function sessFrom(d, email){
+  return {
+    access:  d.access_token,
+    refresh: d.refresh_token,
+    exp:     Date.now() + ((+d.expires_in || 3600) * 1000),
+    email:   (d.user && d.user.email) || email || '',
+    id:      (d.user && d.user.id) || ''
+  };
+}
+
+/** Επιστρέφει έγκυρο διαπιστευτήριο, ανανεώνοντάς το αν χρειάζεται.
+    Οι παράλληλες κλήσεις μοιράζονται την ίδια ανανέωση — αλλιώς δύο
+    αιτήματα μαζί καίνε το ένα το refresh token του άλλου. */
+async function authToken(){
+  if(!SESS) return '';
+  if(Date.now() < SESS.exp - 60000) return SESS.access;
+  if(!authRefreshing){
+    authRefreshing = (async ()=>{
+      try{
+        const d = await authPost('/token?grant_type=refresh_token',
+                                 {refresh_token: SESS.refresh});
+        const v = sessFrom(d, SESS.email);
+        sessWrite(v, !!localStorage.getItem(SESS_KEY));
+        return v.access;
+      }catch(e){
+        sessClear();
+        return '';
+      }finally{ authRefreshing = null; }
+    })();
+  }
+  return authRefreshing;
+}
+
+async function authLogout(){
+  const t = SESS && SESS.access;
+  sessClear();
+  if(t){ try{ await authPost('/logout', {}, t); }catch(e){} }
+  location.reload();
+}
+
+/* ── Η οθόνη εισόδου ────────────────────────────────────────────────── */
 function gateOpen(){
   const g = document.getElementById('gate');
   if(g) g.classList.add('off');
   document.body.style.overflow='';
   if(typeof inertBehind==='function') inertBehind(false);
 }
-function gateRemembered(){
-  try{
-    const t = JSON.parse(localStorage.getItem('espa_auth')||'null');
-    return !!(t && t.h===GATE.hash && t.exp>Date.now());
-  }catch(e){ return false; }
-}
+
 function gateInit(onOpen){
-  const g=document.getElementById('gate'), f=document.getElementById('gateForm'),
-        i=document.getElementById('gatePass'), m=document.getElementById('gateMsg');
+  const g = document.getElementById('gate');
   if(!g) return onOpen();
-  if(gateRemembered()){ gateOpen(); onOpen(); return; }
-  document.body.style.overflow='hidden';
-  inertBehind(true);
-  setTimeout(()=>i&&i.focus(),120);
-  f.addEventListener('submit', async e=>{
-    e.preventDefault();
-    const pw=i.value;
-    if(!pw) return;
-    m.className=''; m.textContent='Έλεγχος…';
-    let h;
-    try{ h = await gateHash(pw); }
-    catch(err){ m.className='err'; m.textContent='Ο browser δεν υποστηρίζει τον έλεγχο (χρειάζεται https).'; return; }
-    if(h!==GATE.hash){
-      m.className='err'; m.textContent='Λάθος κωδικός.';
-      i.value=''; i.focus(); return;
+  const m   = document.getElementById('gateMsg');
+  const fE  = document.getElementById('gateEmailForm');
+  const fC  = document.getElementById('gateCodeForm');
+  const iE  = document.getElementById('gateEmail');
+  const iC  = document.getElementById('gateCode');
+  const bS  = document.getElementById('gateSend');
+  const bG  = document.getElementById('gateGo');
+  const bR  = document.getElementById('gateResend');
+  const bB  = document.getElementById('gateBack');
+  const to  = document.getElementById('gateTo');
+  const rem = document.getElementById('gateRemember');
+  let email = '', tick = null;
+
+  const say = (txt, cls)=>{ m.className = cls||''; m.textContent = txt||''; };
+  const busy = (b, on, lbl)=>{
+    b.disabled = on;
+    if(on){ b.dataset.lbl = b.textContent; b.textContent = lbl; }
+    else if(b.dataset.lbl){ b.textContent = b.dataset.lbl; delete b.dataset.lbl; }
+  };
+  const step = n =>{
+    fE.hidden = n !== 1; fC.hidden = n !== 2;
+    setTimeout(()=>{ (n===1?iE:iC).focus(); }, 60);
+  };
+  /* Αντίστροφη μέτρηση στο «στείλε ξανά»: χωρίς αυτήν ο χρήστης πατά
+     τρεις φορές, ο διακομιστής τον μπλοκάρει, και δεν μπαίνει καθόλου. */
+  const hold = secs =>{
+    clearInterval(tick);
+    let left = secs;
+    const draw = ()=>{
+      if(left <= 0){
+        clearInterval(tick); bR.disabled = false; bR.textContent = 'Στείλε ξανά';
+      }else{
+        bR.disabled = true; bR.textContent = 'Στείλε ξανά σε ' + left + '″'; left--;
+      }
+    };
+    draw(); tick = setInterval(draw, 1000);
+  };
+
+  const send = async (again)=>{
+    const v = (iE.value||'').trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){
+      say('Γράψε ένα έγκυρο email.', 'err'); iE.focus(); return;
     }
-    if(document.getElementById('gateRemember').checked){
-      try{ localStorage.setItem('espa_auth', JSON.stringify(
-        {h:GATE.hash, exp:Date.now()+GATE.days*864e5})); }catch(e){}
-    }
-    m.className=''; m.textContent='';
-    gateOpen(); onOpen();
+    email = v;
+    const btn = again ? bR : bS;
+    busy(btn, true, again ? 'Αποστολή…' : 'Αποστολή…');
+    say('Στέλνουμε τον κωδικό…');
+    try{
+      await authSend(email);
+      to.textContent = email;
+      step(2); hold(60);
+      say(again ? 'Στάλθηκε νέος κωδικός.' : '');
+    }catch(e){
+      say(e.message || 'Δεν στάλθηκε ο κωδικός.', 'err');
+    }finally{ busy(btn, false); }
+  };
+
+  fE.addEventListener('submit', e=>{ e.preventDefault(); send(false); });
+  bR.addEventListener('click', ()=> send(true));
+  bB.addEventListener('click', ()=>{ clearInterval(tick); say(''); step(1); });
+
+  // Επικόλληση «123 456» ή με παύλες: κρατάμε μόνο τα ψηφία.
+  iC.addEventListener('input', ()=>{
+    const v = iC.value.replace(/\D+/g,'').slice(0,6);
+    if(v !== iC.value) iC.value = v;
+    if(v.length === 6) fC.requestSubmit();
   });
-}
-function gateLogout(){
-  try{ localStorage.removeItem('espa_auth'); }catch(e){}
-  location.reload();
+
+  fC.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const code = (iC.value||'').replace(/\D+/g,'');
+    if(code.length !== 6){ say('Ο κωδικός έχει έξι ψηφία.', 'err'); return; }
+    busy(bG, true, 'Έλεγχος…');
+    say('');
+    try{
+      const d = await authVerify(email, code);
+      if(!d.access_token) throw new Error('Ο διακομιστής δεν έδωσε διαπιστευτήριο.');
+      sessWrite(sessFrom(d, email), !!(rem && rem.checked));
+      ME = {id: SESS.id, email: SESS.email};
+      clearInterval(tick);
+      gateOpen(); onOpen();
+    }catch(err){
+      say(err.message || 'Ο κωδικός δεν έγινε δεκτός.', 'err');
+      iC.value = ''; iC.focus();
+      busy(bG, false);
+    }
+  });
+
+  (async ()=>{
+    document.body.style.overflow='hidden';
+    inertBehind(true);
+    if(!await authConfig()){
+      fE.hidden = true; fC.hidden = true;
+      say('Η είσοδος δεν έχει ρυθμιστεί ακόμη. ' + AUTH.err, 'err');
+      return;
+    }
+    // Ήδη συνδεδεμένος σε αυτή τη συσκευή;
+    SESS = sessRead();
+    if(SESS && SESS.refresh){
+      const t = await authToken();
+      if(t){
+        ME = {id: SESS.id, email: SESS.email};
+        gateOpen(); onOpen(); return;
+      }
+      say('Η σύνδεση έληξε. Μπες ξανά με το email σου.');
+    }
+    step(1);
+  })();
 }
 
 /* ── 1. Βοηθητικά ─────────────────────────────────────────────────────── */
@@ -3631,10 +3887,18 @@ function qAreas(q){
 /** Τρέχει τώρα, αναμένεται, ή πέρασε; Η έναρξη υποβολών βγαίνει από το
     κείμενο της πρόσκλησης (deadline.py, start) — άρα μια ανάρτηση μπορεί
     να είναι δημοσιευμένη αλλά να μην δέχεται ακόμη αιτήσεις. */
+/** Έληξε; Η ημερομηνία προηγείται της σημαίας του συλλέκτη: η σημαία
+    παγώνει στη συλλογή, η προθεσμία όχι. Παράταση = νέο dateTo ⇒ ενεργή. */
+function callGone(it){
+  const dt = it && it.dateTo;
+  if(dt) return dt < new Date().toISOString().slice(0,10);
+  return !!(it && it.expired);
+}
+
 function callStatus(it){
   const today = new Date().toISOString().slice(0,10);
   if(it.superseded) return {k:'old',  label:'παλιά έκδοση', cls:'bad'};
-  if(it.expired)    return {k:'gone', label:'έληξε',        cls:'bad'};
+  if(callGone(it))  return {k:'gone', label:'έληξε',        cls:'bad'};
   if((it.dateFrom||'') > today)
     return {k:'soon', label:'ανοίγει '+grDate(it.dateFrom), cls:'warn'};
   if((it.tags||[]).indexOf('Προδημοσίευση') >= 0)
@@ -5567,7 +5831,7 @@ function qsMark(txt, q){
    ώστε η αναζήτηση να μην κρύβει ποτέ αποτέλεσμα που υπάρχει. */
 function qsCalls(q){
   const k = normKeep(q.trim());
-  const live = (((LIB.feed||{}).items)||[]).filter(i=>!i.expired && !i.superseded);
+  const live = (((LIB.feed||{}).items)||[]).filter(i=>!callGone(i) && !i.superseded);
   return live.filter(i=>
     normKeep(i.title+' '+(i.org||'')+' '+String(i.id||'').replace(/^dv:/,'')).includes(k));
 }
@@ -5771,6 +6035,44 @@ function qsLand(){
   toast('Μπήκε στις Ενότητές μου. Πάτα την κάρτα της — οπουδήποτε — '+
         'για την επίσημη πρόσκληση και τα συνημμένα.', 8000);
 }
+/* ── Ο λογαριασμός ──────────────────────────────────────────────────
+   Ο χρήστης πρέπει να βλέπει με ποιο email είναι μέσα — σε κοινόχρηστο
+   υπολογιστή γραφείου αυτό δεν είναι αυτονόητο. */
+function renderAccount(){
+  const el = $('#acctBody'); if(!el) return;
+  if(!ME || !ME.email){
+    el.innerHTML = '<p class="hint">Δεν υπάρχει συνδεδεμένος λογαριασμός.</p>';
+    return;
+  }
+  const kept = !!(function(){ try{ return localStorage.getItem(SESS_KEY); }catch(e){ return null; } })();
+  el.innerHTML = `
+    <div class="dl-row"><span class="nm">${esc(ME.email)}
+      <small>Είσαι συνδεδεμένος με αυτό το email${
+        kept ? ' · η συσκευή σε θυμάται' : ' · μόνο για αυτή τη συνεδρία'}</small></span>
+      <button class="btn sm gh" id="acctOut">Αποσύνδεση</button></div>
+    <div class="note">Η είσοδος γίνεται με <b>εξαψήφιο κωδικό στο email</b> — δεν
+      υπάρχει κωδικός πρόσβασης να θυμάσαι ούτε να χαθεί. Κάθε φορά που μπαίνεις
+      από καινούρια συσκευή, ζητάς νέο κωδικό.</div>
+    <div class="dl-row"><span class="nm">Διαγραφή λογαριασμού
+      <small>Σβήνει το email σου από την υπηρεσία. Οι ενότητές σου είναι
+        αποθηκευμένες στη συσκευή σου και δεν επηρεάζονται.</small></span>
+      <button class="btn sm gh" id="acctDel">Ζήτησε διαγραφή</button></div>`;
+  const o = $('#acctOut');
+  if(o) o.addEventListener('click', ()=>{
+    if(confirm('Αποσύνδεση από αυτή τη συσκευή;')) authLogout();
+  });
+  const d = $('#acctDel');
+  if(d) d.addEventListener('click', ()=>{
+    /* Η διαγραφή χρήστη δεν γίνεται από τον browser — θέλει δικαίωμα
+       διαχειριστή. Μέχρι να μπει αυτόματη, το αίτημα φεύγει με email,
+       που είναι και αποδεκτός τρόπος άσκησης του δικαιώματος. */
+    const to = 'g.bokos1984' + '@' + 'gmail.com';
+    const sub = encodeURIComponent('Διαγραφή λογαριασμού epileximo');
+    const bod = encodeURIComponent('Ζητώ τη διαγραφή του λογαριασμού μου: ' + (ME.email||''));
+    location.href = 'mailto:' + to + '?subject=' + sub + '&body=' + bod;
+  });
+}
+
 /* ── Αποτέλεσμα του καθημερινού ελέγχου ─────────────────────────────
    Το health.json το γράφει το workflow. Αν λείπει, ο έλεγχος απλώς δεν
    έχει τρέξει ακόμη — δεν είναι βλάβη, και δεν γεμίζουμε την κονσόλα. */
@@ -5833,7 +6135,7 @@ function renderFeed(){
      που τροποποιήθηκε. Αν δοθεί παράταση, η τροποποίηση φέρνει νέα
      ημερομηνία και η πρόσκληση ξαναεμφανίζεται μόνη της. */
   const all=(f.items||[]);
-  const items = all.filter(i=>!i.expired && !i.superseded);
+  const items = all.filter(i=>!callGone(i) && !i.superseded);
   const nGone = all.length - items.length;
   const tags=[...new Set(items.flatMap(i=>i.tags||[]))].sort();
   if(tb) tb.innerHTML = [['','όλες']].concat(tags.map(t=>[t,t]))
@@ -6864,7 +7166,7 @@ function bind(){
     }
   });
   $('#btnLogout').addEventListener('click', ()=>{
-    if(confirm('Αποσύνδεση από αυτή τη συσκευή;')) gateLogout();
+    if(confirm('Αποσύνδεση από αυτή τη συσκευή;')) authLogout();
   });
   $('#feedAud').addEventListener('keydown', e=>{
     if(e.key!=='Enter' && e.key!==' ') return;
@@ -7080,7 +7382,7 @@ function renderAll(){
   renderHome(); renderLib(); renderAnalysis(); renderCompany(); renderQuick(); renderElig();
   renderAdvisor(); renderBudget(); renderDocs(); renderDocOpts(); renderForms();
   renderCallFields(); renderCallDocs(); renderFiles(); renderTodo();
-  renderDueAlert(); markSteps();
+  renderDueAlert(); markSteps(); renderAccount();
 }
 
 /* ── 19. Εκκίνηση ─────────────────────────────────────────────────────── */

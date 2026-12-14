@@ -3,15 +3,20 @@
  * Τρέχει στο workflow, πάνω στο ίδιο index.html που θα δει ο χρήστης, και
  * δεν διορθώνει τίποτα: ή όλα καθαρά, ή λέει τι έσπασε.
  *
- * Ο κωδικός της πύλης ΔΕΝ γράφεται εδώ — έρχεται από τη μεταβλητή
- * GATE_PW, που ορίζεται ως secret του repository. Χωρίς αυτήν ο έλεγχος
- * σταματά και το λέει· δεν επιχειρεί να παρακάμψει την πύλη.
+ * Η είσοδος γίνεται με email και εξαψήφιο κωδικό, πάνω στον εικονικό
+ * διακομιστή .github/scripts/mock_auth.py — όχι στον πραγματικό. Έτσι ο
+ * έλεγχος δεν χρειάζεται κανένα μυστικό και δεν στέλνει email σε κανέναν:
+ * το auth.json που βλέπει ο browser αντικαθίσταται εν πτήσει. Η πύλη
+ * ελέγχεται κανονικά — δεν παρακάμπτεται.
  *
+ *   python3 .github/scripts/mock_auth.py 8788 &
  *   node .github/scripts/check_ui.js http://127.0.0.1:8777/
  */
 const { chromium } = require('playwright');
-const BASE = process.argv[2] || 'http://127.0.0.1:8777/';
-const PW   = process.env.GATE_PW || '';
+const BASE  = process.argv[2] || 'http://127.0.0.1:8777/';
+const MOCK  = process.env.MOCK_AUTH || 'http://127.0.0.1:8788';
+const EMAIL = 'elegxos@example.com';
+const CODE  = '123456';          // ο κωδικός που δέχεται ο εικονικός διακομιστής
 
 /* Σενάρια που ΠΡΕΠΕΙ να απαντούν: αντικείμενο, αντικείμενο+περιοχή,
    σκέτη περιοχή. Το «βρέθηκαν 0» δεν είναι σφάλμα — σφάλμα είναι να μην
@@ -33,32 +38,77 @@ const done = (ok, note, extra) =>
   console.log('__RESULT__' + JSON.stringify(Object.assign({ ok, note }, extra || {})));
 
 (async () => {
-  if (!PW) {
-    done(false, 'δεν ορίστηκε το secret GATE_PW — ο έλεγχος στον browser δεν έτρεξε');
+  try {
+    const r = await fetch(MOCK + '/auth/v1/otp', {
+      method: 'POST',
+      headers: { 'apikey': 'mock-anon-key', 'content-type': 'application/json' },
+      body: JSON.stringify({ email: EMAIL }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  } catch (e) {
+    done(false, 'ο εικονικός διακομιστής εισόδου δεν απαντά στο ' + MOCK +
+                ' (' + e.message + ') — ο έλεγχος στον browser δεν έτρεξε');
     process.exit(1);
   }
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 1400, height: 950 } })).newPage();
   const errs = [];
+  let authPhase = true;          // όσο κρατά η είσοδος
+  const expected = t => authPhase && /Failed to load resource/.test(t);
   p.on('pageerror', e => errs.push('σφάλμα κώδικα: ' + e.message));
-  p.on('console',  m => { if (m.type() === 'error') errs.push('κονσόλα: ' + m.text()); });
-  p.on('response', r => { if (r.status() >= 400) errs.push('HTTP ' + r.status() + ' ' + r.url()); });
+  p.on('console',  m => {
+    if (m.type() === 'error' && !expected(m.text())) errs.push('κονσόλα: ' + m.text());
+  });
+  p.on('response', r => {
+    if (r.status() < 400) return;
+    if (r.url().startsWith(MOCK)) return;      // τις κρίνει η ίδια η είσοδος
+    errs.push('HTTP ' + r.status() + ' ' + r.url());
+  });
+
+  await p.route('**/auth.json', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ url: MOCK, anonKey: 'mock-anon-key' }) }));
 
   let ana = { n: 0, bad: [], ms: 0 };
   const rows = [];
   try {
     await p.goto(BASE, { waitUntil: 'networkidle', timeout: 60000 });
 
-    /* 1. Η πύλη ανοίγει με τον κωδικό και μόνο με αυτόν. */
-    await p.fill('#gatePass', 'λάθος-κωδικός-ελέγχου');
-    await p.click('#gateForm button[type=submit]');
-    await p.waitForTimeout(800);
-    if (await p.evaluate(() => document.getElementById('gate').classList.contains('off')))
-      add('η πύλη άνοιξε με λάθος κωδικό');
-    await p.fill('#gatePass', PW);
-    await p.click('#gateForm button[type=submit]');
+    /* 1. Είσοδος: email → εξαψήφιος κωδικός. Λάθος κωδικός δεν ανοίγει. */
+    const shut = () => p.evaluate(
+      () => document.getElementById('gate').classList.contains('off'));
+    if (await shut()) add('η σελίδα δεν ξεκίνησε κλειδωμένη');
+
+    await p.fill('#gateEmail', EMAIL);
+    await p.click('#gateSend');
+    await p.waitForSelector('#gateCodeForm:not([hidden])', { timeout: 20000 })
+      .catch(() => add('δεν άνοιξε το βήμα του κωδικού μετά την αποστολή'));
+
+    /* Η φόρμα υποβάλλεται μόνη της στο έκτο ψηφίο — γι' αυτό εδώ
+       συμπληρώνουμε μόνο· ένα κλικ από πάνω θα ήταν δεύτερη υποβολή. */
+    await p.fill('#gateCode', '000000');
+    await p.waitForFunction(
+      () => /\S/.test(document.getElementById('gateMsg').textContent),
+      null, { timeout: 20000 }).catch(() => add('ο λάθος κωδικός δεν πήρε απάντηση'));
+    if (await shut()) add('η πύλη άνοιξε με λάθος κωδικό');
+
+    await p.fill('#gateCode', CODE);
     await p.waitForFunction(() => document.getElementById('gate').classList.contains('off'),
       null, { timeout: 20000 }).catch(() => add('η πύλη δεν άνοιξε με τον σωστό κωδικό'));
+
+    /* Ο κωδικός μιας χρήσης δεν επιτρέπεται να μείνει πουθενά. */
+    const kept = await p.evaluate(c => {
+      const hit = [];
+      for (const st of ['localStorage','sessionStorage']) {
+        const s = window[st];
+        for (let i = 0; i < s.length; i++) {
+          const k = s.key(i);
+          if (String(s.getItem(k)).includes(c)) hit.push(st + ':' + k);
+        }
+      }
+      return hit;
+    }, CODE);
+    if (kept.length) add('ο κωδικός μιας χρήσης αποθηκεύτηκε: ' + kept.join(', '));
+    authPhase = false;
     await p.waitForTimeout(1800);
 
     /* 2. Τα δεδομένα φτάνουν στη σελίδα. */

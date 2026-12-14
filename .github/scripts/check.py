@@ -177,10 +177,16 @@ def invariants():
               if not i.get('hasText') and ada(i) in have]
     if nofile:
         probs.append(f'{len(nofile)} έχουν αρχείο χωρίς hasText')
-    live = [i for i in items if not i.get('expired') and not i.get('superseded')]
-    late = [i['id'] for i in live if i.get('dateTo') and i['dateTo'] < today]
-    if late:
-        probs.append(f'{len(late)} ενεργές με περασμένη προθεσμία')
+    # Η σημαία expired παγώνει στη συλλογή, οπότε όταν μια προθεσμία
+    # περνά ανάμεσα σε δύο τρεξίματα του συλλέκτη, μένει στο «ενεργή».
+    # Δεν είναι σφάλμα: η σελίδα κρίνει από το dateTo (callGone) και τις
+    # κρύβει. Το σημειώνουμε, γιατί δείχνει πόσο πίσω είναι ο συλλέκτης.
+    flagged = [i for i in items
+               if not i.get('expired') and not i.get('superseded')]
+    stale = [i['id'] for i in flagged
+             if i.get('dateTo') and i['dateTo'] < today]
+    live = [i for i in flagged
+            if not (i.get('dateTo') and i['dateTo'] < today)]
     sup = [i['id'] for i in items
            if i.get('supersededBy') and i['supersededBy'] not in set(ids)]
     if sup:
@@ -193,9 +199,13 @@ def invariants():
     if probs:
         raise AssertionError(' · '.join(probs))
     soon = [i for i in live if (i.get('dateFrom') or '') > today]
-    return (f'{len(items)} αναρτήσεις · {len(live)} ενεργές '
+    note = (f'{len(items)} αναρτήσεις · {len(live)} ενεργές '
             f'({len(live)-len(soon)} τρέχουν, {len(soon)} αναμένονται) · '
             f'{len(have)} αρχεία προσκλήσεων')
+    if stale:
+        note += (f' · {len(stale)} έληξαν μετά την τελευταία συλλογή '
+                 '(η σελίδα τις κρύβει)')
+    return note
 
 def parity():
     """Ο αναγνώστης προθεσμιών ξανατρέχει πάνω στα ίδια κείμενα. Αν βγάλει

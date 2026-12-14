@@ -11,11 +11,10 @@
 # ο τελευταίος έλεγχος. Δεν διορθώνει τίποτα μόνο του: αν κάτι αποτύχει,
 # το workflow βγαίνει κόκκινο και η σελίδα το λέει.
 #
-# ⚠ Ο κωδικός της πύλης ΔΕΝ γράφεται σε κανένα αρχείο — το repository
-#   είναι δημόσιο. Ορίζεται ως secret με όνομα GATE_PW:
-#   Settings → Secrets and variables → Actions → New repository secret.
-#   Χωρίς αυτό, οι έλεγχοι Python τρέχουν κανονικά και ο έλεγχος στον
-#   browser αναφέρεται ως «δεν έτρεξε».
+# Η είσοδος ελέγχεται πάνω σε εικονικό διακομιστή (mock_auth.py), όχι
+# στον πραγματικό: κανένα μυστικό, κανένα email προς κανέναν, ίδιο
+# αποτέλεσμα κάθε μέρα. Η πύλη ελέγχεται κανονικά — ο έλεγχος δοκιμάζει
+# πρώτα λάθος κωδικό και περιμένει να ΜΗΝ ανοίξει.
 name: Επιλέξιμο — καθημερινός έλεγχος
 
 on:
@@ -65,10 +64,23 @@ jobs:
           done
           curl -sf -o /dev/null http://127.0.0.1:8777/index.html
 
+      - name: Εικονικός διακομιστής εισόδου
+        # Απαντά στα ίδια endpoints με τον Supabase, με σταθερό κωδικό
+        # δοκιμής. Ο browser τον βλέπει επειδή ο check_ui.js σερβίρει
+        # ο ίδιος ένα auth.json που δείχνει εδώ — το auth.json του
+        # repository δεν πειράζεται ποτέ.
+        run: |
+          nohup python3 .github/scripts/mock_auth.py 8788 >/tmp/auth.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf -o /dev/null -X POST \
+              -H 'apikey: mock-anon-key' -H 'content-type: application/json' \
+              --data '{"email":"elegxos@example.com"}' \
+              http://127.0.0.1:8788/auth/v1/otp && break
+            sleep 1
+          done
+
       - name: Έλεγχος στον browser
         id: ui
-        env:
-          GATE_PW: ${{ secrets.GATE_PW }}
         # Το αποτέλεσμα περνά στο check.py, που το βάζει στο health.json
         # μαζί με τους υπόλοιπους ελέγχους. Το «|| true» αφήνει το βήμα να
         # περάσει: την τελική κρίση τη δίνει το check.py.
