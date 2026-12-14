@@ -52,8 +52,8 @@ const done = (ok, note, extra) =>
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 1400, height: 950 } })).newPage();
   const errs = [];
-  let authPhase = true;          // όσο κρατά η είσοδος
-  const expected = t => authPhase && /Failed to load resource/.test(t);
+  let quiet = true;    // όσο δοκιμάζουμε σκόπιμα αποτυχίες (είσοδος, πόρτα)
+  const expected = t => quiet && /Failed to load resource/.test(t);
   p.on('pageerror', e => errs.push('σφάλμα κώδικα: ' + e.message));
   p.on('console',  m => {
     if (m.type() === 'error' && !expected(m.text())) errs.push('κονσόλα: ' + m.text());
@@ -61,6 +61,7 @@ const done = (ok, note, extra) =>
   p.on('response', r => {
     if (r.status() < 400) return;
     if (r.url().startsWith(MOCK)) return;      // τις κρίνει η ίδια η είσοδος
+    if (quiet) return;                         // τις προκαλέσαμε εμείς
     errs.push('HTTP ' + r.status() + ' ' + r.url());
   });
 
@@ -108,7 +109,7 @@ const done = (ok, note, extra) =>
       return hit;
     }, CODE);
     if (kept.length) add('ο κωδικός μιας χρήσης αποθηκεύτηκε: ' + kept.join(', '));
-    authPhase = false;
+    quiet = false;
     await p.waitForTimeout(1800);
 
     /* 2. Τα δεδομένα φτάνουν στη σελίδα. */
@@ -203,6 +204,51 @@ const done = (ok, note, extra) =>
           document.documentElement.scrollWidth - document.documentElement.clientWidth);
         if (over > 2) add(`οριζόντια υπερχείλιση ${over}px στο ${s} σε πλάτος ${w}px`);
       }
+    }
+
+    /* 7. Η πόρτα των δεδομένων αντέχει όταν γυρίσει ο διακόπτης.
+          Τελευταίο, γιατί πειράζει το DATA και τη συνεδρία. */
+    await p.setViewportSize({ width: 1400, height: 950 });
+    quiet = true;
+    const door = await p.evaluate(() => typeof dataGet === 'function'
+      && typeof DATA === 'object' && DATA.base === '' && DATA.authed === false);
+    if (!door) add('η πόρτα των δεδομένων λείπει ή δεν είναι σε ελεύθερη κατάσταση');
+
+    const hdr = [];
+    const spy = r => { if (/feed\.json/.test(r.url())) hdr.push(r.headers()['authorization'] || ''); };
+    p.on('request', spy);
+    await p.evaluate(() => { DATA.authed = true; });
+    const n = await p.evaluate(async () => {
+      try { const d = await dataGet('feed.json', { bust: true }); return (d.items || []).length; }
+      catch (e) { return 'σφάλμα: ' + e.message; }
+    });
+    p.off('request', spy);
+    if (typeof n !== 'number' || !n)
+      add('με διαπιστευτήριο δεν ήρθαν τα δεδομένα: ' + n);
+    if (!hdr.length || !hdr.every(h => /^Bearer .+/.test(h)))
+      add('το διαπιστευτήριο δεν έφυγε στην κεφαλίδα: ' + JSON.stringify(hdr));
+
+    for (const [code, want] of [[403, 'plan'], [401, 'session']]) {
+      await p.route('**/feed.json*', r => r.fulfill({ status: code, body: 'x' }));
+      const got = await p.evaluate(async () => {
+        dataBlock = '';
+        try { await dataGet('feed.json', { bust: true }); return 'πέρασε'; }
+        catch (e) { return dataBlock; }
+      });
+      await p.unroute('**/feed.json*');
+      if (got !== want) add(`HTTP ${code} δεν κρίθηκε «${want}» αλλά «${got}»`);
+    }
+
+    quiet = false;
+
+    /* 8. Οι νομικές σελίδες υπάρχουν και φαίνονται πριν δοθεί email. */
+    if (!await p.evaluate(() => !!document.querySelector('.gatefoot a[href="oroi.html"]')))
+      add('οι όροι χρήσης δεν φαίνονται στην οθόνη εισόδου');
+    if (!await p.evaluate(() => !!document.querySelector('footer.foot a[href="aporrito.html"]')))
+      add('η πολιτική απορρήτου λείπει από το υποσέλιδο');
+    for (const f of ['oroi.html', 'aporrito.html']) {
+      const r = await p.request.get(BASE.replace(/\/+$/, '') + '/' + f);
+      if (r.status() !== 200) add(`${f} → HTTP ${r.status()}`);
     }
 
     if (errs.length)

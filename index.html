@@ -732,7 +732,9 @@ ol.how li,ul.how li{margin-bottom:9px}
     <div id="gateMsg" role="status" aria-live="polite"></div>
     <div class="gatefoot">Κρατάμε <b>μόνο το email σου</b>, για να μπαίνεις και για
       ειδοποιήσεις της υπηρεσίας. Η επεξεργασία των μελετών γίνεται εξ ολοκλήρου
-      στη συσκευή σου· κανένα στοιχείο πελάτη δεν αποστέλλεται σε διακομιστή.</div>
+      στη συσκευή σου· κανένα στοιχείο πελάτη δεν αποστέλλεται σε διακομιστή.
+      <br><a href="oroi.html" target="_blank" rel="noopener">Όροι χρήσης</a> ·
+      <a href="aporrito.html" target="_blank" rel="noopener">Πολιτική απορρήτου</a></div>
   </div>
 </div>
 
@@ -1425,8 +1427,10 @@ ol.how li,ul.how li{margin-bottom:9px}
   </div>
   <div class="fdisc">
     <span id="healthFoot"></span>
-    Λειτουργεί εξ ολοκλήρου στη συσκευή σου· κανένα στοιχείο δεν αποστέλλεται σε διακομιστή.<br>
-    Ανεξάρτητο εργαλείο. Δεν αποτελεί υπηρεσία του Δημοσίου και δεν υποκαθιστά την υποβολή στο ΟΠΣΚΕ/ΠΣΚΕ.
+    Οι μελέτες σου μένουν στη συσκευή σου· προς τα έξω πηγαίνει μόνο το email της εισόδου.<br>
+    Ανεξάρτητο εργαλείο. Δεν αποτελεί υπηρεσία του Δημοσίου και δεν υποκαθιστά την υποβολή στο ΟΠΣΚΕ/ΠΣΚΕ.<br>
+    <a href="oroi.html">Όροι χρήσης</a> ·
+    <a href="aporrito.html">Πολιτική απορρήτου</a>
   </div>
 </footer>
 
@@ -1843,6 +1847,87 @@ function gateInit(onOpen){
     }
     step(1);
   })();
+}
+
+/* ── Η μία πόρτα για τα δεδομένα ────────────────────────────────────────
+   ΚΑΘΕ ανάγνωση δεδομένων περνά από εδώ — feed, θέματα, περιοχές,
+   προγράμματα, προσκλήσεις, υγεία. Κανένα `fetch` δεδομένων αλλού.
+
+   Σήμερα τα σερβίρει το GitHub Pages από το ίδιο origin, ελεύθερα.
+   Όταν μπουν πίσω από συνδρομή, αλλάζουν ΔΥΟ γραμμές εδώ — το `base`
+   δείχνει στο API και το `authed` γίνεται true — και τίποτε άλλο σε όλη
+   τη σελίδα. Γι' αυτό υπάρχει αυτή η συνάρτηση: για να μην ψάχνουμε
+   τότε έξι σημεία και να ξεχάσουμε το έβδομο.
+
+   ⚠️ Μην διαβάσεις ποτέ αρχείο δεδομένων απευθείας με fetch — μόνο με
+   dataGet. Εξαίρεση μένει το auth.json, γιατί χρειάζεται πριν υπάρξει
+   ταυτότητα, και η ίδια η ταυτοποίηση. */
+const DATA = {
+  base:   '',      // '' = ίδιο origin. Αργότερα: 'https://…/api'
+  authed: false    // true = τα δεδομένα θέλουν διαπιστευτήριο
+};
+
+/** Γιατί μας έκλεισε την πόρτα ο διακομιστής. Σήμερα δεν καλείται ποτέ. */
+let dataBlock = '';
+function dataDenied(kind){
+  dataBlock = kind;
+  if(kind === 'plan')
+    say2('Η πρόσβαση στα δεδομένα θέλει ενεργή συνδρομή.');
+  else
+    say2('Η σύνδεση έληξε. Μπες ξανά με το email σου.');
+}
+/** Μήνυμα στον χρήστη από χαμηλό επίπεδο, χωρίς εξάρτηση από οθόνη. */
+function say2(msg){
+  try{ if(typeof toast === 'function'){ toast(msg); return; } }catch(e){}
+  console.warn(msg);
+}
+
+async function dataGet(path, opts){
+  const o = opts || {};
+  let url = DATA.base
+    ? DATA.base.replace(/\/+$/,'') + '/' + String(path).replace(/^\/+/,'')
+    : String(path);
+  if(o.bust) url += (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+
+  const head = {};
+  if(DATA.authed){
+    const t = await authToken();
+    if(!t){ dataDenied('session'); throw new Error('Η σύνδεση έληξε.'); }
+    head['Authorization'] = 'Bearer ' + t;
+  }
+  const r = await fetch(url, {cache: o.cache || 'default', headers: head});
+  if(r.status === 401){ dataDenied('session'); throw new Error('Η σύνδεση έληξε.'); }
+  if(r.status === 403){ dataDenied('plan');    throw new Error('Χρειάζεται συνδρομή.'); }
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+/* ── Η μία πόρτα για τις δυνατότητες ────────────────────────────────────
+   Σήμερα η σελίδα είναι ΔΩΡΕΑΝ και ανοιχτή: το `canUse()` επιστρέφει
+   πάντα true. Υπάρχει ώστε, όταν κάτι γίνει συνδρομητικό, να ρωτηθεί
+   ΕΝΑ σημείο — όχι να σπαρθούν έλεγχοι σε όλη τη σελίδα.
+
+   Ο πίνακας FEATS είναι η λίστα του τι μπορεί κάποτε να κλειδωθεί. Μην
+   κλειδώσεις τίποτα χωρίς να το ζητήσει ο χρήστης — και όταν το ζητήσει,
+   άλλαξε ΜΟΝΟ τον πίνακα. */
+const FEATS = {
+  feed:     'Η ροή νέων προσκλήσεων',
+  analyze:  'Ανάλυση πρόσκλησης από το επίσημο αρχείο',
+  sections: 'Ενότητες και αποθήκευση μελετών',
+  docs:     'Παραγωγή εγγράφων',
+  export:   'Εξαγωγή σε αρχείο'
+};
+let ACCESS = {plan:'free', label:'Δωρεάν έκδοση', until:'', src:'local'};
+
+/** Επιτρέπεται αυτή η δυνατότητα; Σήμερα: ναι, όλες, σε όλους. */
+function canUse(feat){
+  return true;
+}
+/** Τι να δείξουμε στην καρτέλα λογαριασμού για το πακέτο. */
+function accessLabel(){
+  if(ACCESS.plan === 'free')
+    return 'Δωρεάν έκδοση — όλες οι δυνατότητες ανοιχτές';
+  return ACCESS.label + (ACCESS.until ? ' — ως ' + grDate(ACCESS.until) : '');
 }
 
 /* ── 1. Βοηθητικά ─────────────────────────────────────────────────────── */
@@ -3783,9 +3868,7 @@ function acBuild(){
 }
 async function loadAreas(){
   try{
-    const r = await fetch('areas.json');
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    AREAS = await r.json();
+    AREAS = await dataGet('areas.json');
     acBuild();
   }catch(e){
     AREAS=null; AC=[];
@@ -3809,9 +3892,7 @@ let THBY   = {};       // id → θέμα
 
 async function loadThemes(){
   try{
-    const r = await fetch('themes.json');
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const d = await r.json();
+    const d = await dataGet('themes.json');
     THEMES = (d.themes||[]).map(t=>Object.assign({}, t, {
       // Οι όροι με τους οποίους μπορεί να το ζητήσει ο χρήστης.
       qf: [lowFlat(t.label)].concat(t.q||[]).filter(Boolean)
@@ -5267,9 +5348,7 @@ let CATALOG = null, catFilter = '';
 
 async function loadPrograms(){
   try{
-    const r = await fetch('programs.json');
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    CATALOG = await r.json();
+    CATALOG = await dataGet('programs.json');
   }catch(e){ CATALOG = {error:String(e.message||e)}; }
   renderHome();
 }
@@ -5768,9 +5847,8 @@ function renderFiles(){
 /* ── Ροή νέων προσκλήσεων ─────────────────────────────────────────────── */
 async function feedLoad(force){
   try{
-    const r = await fetch('feed.json' + (force?('?t='+Date.now()):''), {cache: force?'reload':'default'});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    LIB.feed = await r.json();
+    LIB.feed = await dataGet('feed.json',
+      {bust: !!force, cache: force ? 'reload' : 'default'});
   }catch(e){
     LIB.feed = {error:String(e.message||e)};
   }
@@ -6046,6 +6124,9 @@ function renderAccount(){
   }
   const kept = !!(function(){ try{ return localStorage.getItem(SESS_KEY); }catch(e){ return null; } })();
   el.innerHTML = `
+    <div class="dl-row"><span class="nm">Πακέτο
+      <small>${esc(accessLabel())}</small></span>
+      <span class="tag ok">Ενεργό</span></div>
     <div class="dl-row"><span class="nm">${esc(ME.email)}
       <small>Είσαι συνδεδεμένος με αυτό το email${
         kept ? ' · η συσκευή σε θυμάται' : ' · μόνο για αυτή τη συνεδρία'}</small></span>
@@ -6056,7 +6137,9 @@ function renderAccount(){
     <div class="dl-row"><span class="nm">Διαγραφή λογαριασμού
       <small>Σβήνει το email σου από την υπηρεσία. Οι ενότητές σου είναι
         αποθηκευμένες στη συσκευή σου και δεν επηρεάζονται.</small></span>
-      <button class="btn sm gh" id="acctDel">Ζήτησε διαγραφή</button></div>`;
+      <button class="btn sm gh" id="acctDel">Ζήτησε διαγραφή</button></div>
+    <div class="note"><a href="oroi.html" target="_blank" rel="noopener">Όροι χρήσης</a> ·
+      <a href="aporrito.html" target="_blank" rel="noopener">Πολιτική απορρήτου</a></div>`;
   const o = $('#acctOut');
   if(o) o.addEventListener('click', ()=>{
     if(confirm('Αποσύνδεση από αυτή τη συσκευή;')) authLogout();
@@ -6079,9 +6162,7 @@ function renderAccount(){
 let HEALTH = null;
 async function loadHealth(){
   try{
-    const r = await fetch('health.json', {cache:'no-store'});
-    if(!r.ok) return;
-    HEALTH = await r.json();
+    HEALTH = await dataGet('health.json', {cache:'no-store'});
   }catch(e){ return; }
   renderHealth();
 }
@@ -6257,9 +6338,7 @@ async function feedAnalyze(it){
 async function feedDoc(it){
   const ada = it.id.startsWith('dv:') ? it.id.slice(3) : '';
   if(!ada) throw new Error('άγνωστος ΑΔΑ');
-  const r = await fetch('calls/'+encodeURIComponent(ada)+'.json', {cache:'default'});
-  if(!r.ok) throw new Error('HTTP '+r.status);
-  const d = await r.json();
+  const d = await dataGet('calls/'+encodeURIComponent(ada)+'.json');
   if(!d.text || d.text.length < 400) throw new Error('κενό κείμενο');
   d.ada = d.ada || ada;
   return d;

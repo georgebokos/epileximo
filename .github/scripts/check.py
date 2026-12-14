@@ -151,6 +151,51 @@ def call_files():
         raise AssertionError(f'{len(bad)} χαλασμένα: ' + ' | '.join(bad[:3]))
     return f'{len(fs)} αρχεία, όλα αναγνώσιμα'
 
+def one_door():
+    """Κάθε ανάγνωση δεδομένων περνά από το dataGet().
+
+       Αν γραφτεί κάπου `fetch('κάτι.json')` απευθείας, η σελίδα δουλεύει
+       μια χαρά σήμερα — και σπάει τη μέρα που τα δεδομένα θα μπουν πίσω
+       από συνδρομή, γιατί εκείνο το ένα αίτημα θα φεύγει χωρίς
+       διαπιστευτήριο. Το πιάνουμε τώρα, όχι τότε."""
+    src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    allowed = {
+        "fetch('auth.json', {cache:'no-store'})",   # ρυθμίσεις, πριν την ταυτότητα
+        "fetch(AUTH.url + '/auth/v1' + path, {",    # η ίδια η ταυτοποίηση
+        "fetch(url, {cache: o.cache || 'default', headers: head})",  # η πόρτα
+    }
+    bad = []
+    for m in re.finditer(r'fetch\([^)]*', src):
+        call = m.group(0)
+        if any(call.startswith(a[:len(call)]) or a.startswith(call) for a in allowed):
+            continue
+        line = src[:m.start()].count('\n') + 1
+        bad.append(f'γραμμή {line}: {call[:60]}')
+    if bad:
+        raise AssertionError('fetch έξω από το dataGet() — '
+                             + ' | '.join(bad[:3]))
+    if 'function dataGet(' not in src:
+        raise AssertionError('λείπει η dataGet()')
+    if "base:   ''" not in src or 'authed: false' not in src:
+        raise AssertionError('το DATA δεν είναι σε ελεύθερη κατάσταση')
+    return 'όλες οι αναγνώσεις περνούν από την πόρτα· 3 εξαιρέσεις ρητές'
+
+
+def legal_pages():
+    """Οι νομικές σελίδες υπάρχουν και δεν έμειναν με κενά."""
+    out = []
+    for f, name in [('oroi.html', 'Όροι χρήσης'),
+                    ('aporrito.html', 'Πολιτική απορρήτου')]:
+        path = os.path.join(ROOT, f)
+        if not os.path.exists(path):
+            raise AssertionError(f'λείπει το {f}')
+        html = open(path, encoding='utf-8').read()
+        holes = re.findall(r'\[[^\]<>]{3,40}\]', html)
+        k = len(set(holes))
+        out.append(f'{name}: ' + (f'{k} πεδί{"ο" if k == 1 else "α"} προς συμπλήρωση'
+                                  if k else 'συμπληρωμένη'))
+    return ' · '.join(out)
+
 # ── 3. Συνέπεια feed.json ↔ calls/ ───────────────────────────────────
 def invariants():
     """Οι αμετάβλητες σχέσεις της ροής. Όποια σπάσει, η σελίδα δείχνει
@@ -262,6 +307,8 @@ def main():
     chk('Θεματικά μοτίβα', themes_ok)
     chk('Αρχεία προσκλήσεων', call_files)
     chk('Συνέπεια ροής', invariants)
+    chk('Μία πόρτα για τα δεδομένα', one_door)
+    chk('Νομικές σελίδες', legal_pages)
     chk('Ταυτότητα αναγνώστη προθεσμιών', parity)
     chk('Κάλυψη θεμάτων', themes_hit)
 
