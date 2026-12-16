@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-16T06:05:50+00:00",
+ "updated": "2026-12-16T17:24:52+00:00",
  "days": 21,
- "count": 192,
+ "count": 195,
  "sources": [
   {
    "name": "Μητρώο φορέων Διαύγειας",
@@ -71,12 +71,12 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "22 σχετικές"
+   "note": "25 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
    "ok": true,
-   "note": "5 σχετικές"
+   "note": "4 σχετικές"
   },
   {
    "name": "RSS: ΕΣΠΑ",
@@ -85,8 +85,8 @@
   },
   {
    "name": "RSS: Ανταγωνιστικότητα",
-   "ok": false,
-   "note": "The read operation timed out"
+   "ok": true,
+   "note": "0 σχετικές"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
@@ -95,13 +95,13 @@
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
-   "ok": true,
-   "note": "4 απαντούν, 0 σπασμένοι, 12 δεν απάντησαν στον έλεγχο"
+   "ok": false,
+   "note": "7 απαντούν, 1 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
-  "https://www.antagonistikotita.gr/": "The read operation timed out",
-  "https://www.antagonistikotita.gr/category/proskliseis/": "The read operation timed out",
+  "https://www.antagonistikotita.gr/": 200,
+  "https://www.antagonistikotita.gr/category/proskliseis/": 404,
   "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
@@ -111,8 +111,8 @@
   "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
   "https://www.agrotikianaptixi.gr/": 200,
   "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
-  "https://greece20.gov.gr/": "The read operation timed out",
-  "https://greece20.gov.gr/proskliseis-xrimatodotisis/": "The read operation timed out",
+  "https://greece20.gov.gr/": 200,
+  "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
   "https://www.hdb.gr/": "<urlopen error timed out>"
@@ -183,11 +183,111 @@
    "topicsT": [
     "koinoniki"
    ],
-   "dateTo": "2026-05-14",
    "dateFrom": "2025-10-16",
+   "dateTo": "2026-05-14",
    "ckey": "περιφερεια αττικησ|προσκλησ υποβολησ προτασεων χρηματοδοτικησ ενισχυσησ για τη δραση 4 1 5 1 ενισχυση επιχορηγηση κοινωνικων επιχειρησεων κ αλ ο στο πλαισιο του προγραμματοσ αττικη 2021 2027 κωδ προσκλησ αττ112",
    "groupTo": "2026-05-14",
    "expired": true
+  },
+  {
+   "id": "dv:Ψ3Η246ΝΛΣΞ-ΤΗΖ",
+   "title": "ΠΡΟΣΚΛΗΣΗ ΓΙΑ ΤΗΝ ΥΠΟΒΟΛΗ ΠΡΟΤΑΣΗΣ ΣΤΟ «ΤΠΑ Υπουργείου Ανάπτυξης 2026-2030» ΑΞΟΝΑ ΠΡΟΤΕΡΑΙΟΤΗΤΑΣ: 4.1 «Ενίσχυση έρευνας και Καινοτομίας» ΜΕ ΤΙΤΛΟ «Δημιουργία – Επέκταση – Αναβάθμιση υποδομών του ΕΛ.ΚΕ.Θ.Ε σε Ανάβυσσο και Κρήτη (Γούρνες Ηρακλείου)»",
+   "org": "ΥΠΟΥΡΓΕΙΟ ΑΝΑΠΤΥΞΗΣ",
+   "date": "2026-12-16",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%A83%CE%97246%CE%9D%CE%9B%CE%A3%CE%9E-%CE%A4%CE%97%CE%96",
+   "doc": "https://diavgeia.gov.gr/doc/Ψ3Η246ΝΛΣΞ-ΤΗΖ",
+   "tags": [
+    "Δημόσιοι φορείς",
+    "Νεοφυής"
+   ],
+   "aud": "pub",
+   "firstSeen": "2026-12-16",
+   "hasText": true,
+   "areas": {
+    "regs": [
+     "Αττική",
+     "Κρήτη"
+    ],
+    "units": [
+     "Ηρακλείου"
+    ],
+    "munis": [
+     "Ηρακλείου"
+    ]
+   },
+   "nLinks": 2,
+   "topics": [
+    "erevna"
+   ],
+   "topicsT": [
+    "erevna"
+   ],
+   "dateTo": "2027-03-31",
+   "dateFrom": "2026-10-12",
+   "ckey": "υπουργειο αναπτυξησ|προσκλησ για την υποβολη προτασησ στο τπα υπουργειου αναπτυξησ 2026 2030 αξονα προτεραιοτητασ 4 1 ενισχυση ερευνασ και καινοτομιασ με τιτλο δημιουργια επεκταση αναβαθμιση υποδομων του ελ κε θ ε σε αναβυσσο και κρητη γουρνεσ ηρακλειου",
+   "groupTo": "2027-03-31",
+   "expired": false
+  },
+  {
+   "id": "dv:ΨΡ5Υ46ΝΛΣΞ-ΔΕΚ",
+   "title": "ΠΡΟΣΚΛΗΣΗ ΓΙΑ ΤΗΝ ΥΠΟΒΟΛΗ ΠΡΟΤΑΣΗΣ ΣΤΟ «ΤΠΑ Υπουργείου Ανάπτυξης 2026-2030» ΑΞΟΝΑ ΠΡΟΤΕΡΑΙΟΤΗΤΑΣ: 4.4 «Ενίσχυση της Ανταγωνιστικότητας των Επιχειρήσεων» ΜΕ ΤΙΤΛΟ «Ενίσχυση των επιχειρήσεων του κλάδου γούνας της Περιφέρειας Δυτικής Μακεδονίας για την αναπτυξιακή επανεκκίνησή τους»",
+   "org": "ΥΠΟΥΡΓΕΙΟ ΑΝΑΠΤΥΞΗΣ",
+   "date": "2026-12-16",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%A8%CE%A15%CE%A546%CE%9D%CE%9B%CE%A3%CE%9E-%CE%94%CE%95%CE%9A",
+   "doc": "https://diavgeia.gov.gr/doc/ΨΡ5Υ46ΝΛΣΞ-ΔΕΚ",
+   "tags": [
+    "Δημόσιοι φορείς",
+    "Επιχειρήσεις"
+   ],
+   "aud": "biz",
+   "firstSeen": "2026-12-16",
+   "hasText": true,
+   "areas": {
+    "regs": [
+     "Δυτική Μακεδονία"
+    ]
+   },
+   "nLinks": 2,
+   "topics": [
+    "metapoiisi",
+    "reustotita"
+   ],
+   "dateTo": "2030-12-31",
+   "dateFrom": "2026-05-15",
+   "ckey": "υπουργειο αναπτυξησ|προσκλησ για την υποβολη προτασησ στο τπα υπουργειου αναπτυξησ 2026 2030 αξονα προτεραιοτητασ 4 4 ενισχυση τησ ανταγωνιστικοτητασ των επιχειρησεων με τιτλο ενισχυση των επιχειρησεων του κλαδου γουνασ τησ περιφερειασ δυτικησ μακεδονιασ για την αναπτυξιακη επανεκκινηση τουσ",
+   "groupTo": "2030-12-31",
+   "expired": false
+  },
+  {
+   "id": "dv:936Φ465ΦΥΟ-Π59",
+   "title": "ΠΡΟΣΚΛΗΣΗ ΓΙΑ ΤΗΝ ΥΠΟΒΟΛΗ ΠΡΟΤΑΣΗΣ ΣΤΟ «ΤΠΑ Υπουργείου Υγείας 2026-2030» ΑΞΟΝΑ ΠΡΟΤΕΡΑΙΟΤΗΤΑΣ: 1.8 «Ενίσχυση και αναβάθμιση της Υγείας» ΜΕ ΤΙΤΛΟ «HEALTH-IQ 2.0: Αξιοποιώντας τα ψηφιακά δεδομένα υγείας για ποιοτικότερη και ασφαλέστερη περίθαλψη»",
+   "org": "ΥΠΟΥΡΓΕΙΟ ΥΓΕΙΑΣ ΚΑΙ ΚΟΙΝΩΝΙΚΩΝ ΑΣΦΑΛΙΣΕΩΝ",
+   "date": "2026-12-15",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/936%CE%A6465%CE%A6%CE%A5%CE%9F-%CE%A059",
+   "doc": "https://diavgeia.gov.gr/doc/936Φ465ΦΥΟ-Π59",
+   "tags": [
+    "Δημόσιοι φορείς",
+    "Ψηφιακά"
+   ],
+   "aud": "pub",
+   "firstSeen": "2026-12-16",
+   "hasText": true,
+   "areas": {},
+   "nLinks": 3,
+   "topics": [
+    "psifiaka"
+   ],
+   "topicsT": [
+    "psifiaka"
+   ],
+   "dateTo": "2027-05-31",
+   "dateFrom": "2026-12-14",
+   "ckey": "υπουργειο υγειασ και κοινωνικων ασφαλισεων|προσκλησ για την υποβολη προτασησ στο τπα υπουργειου υγειασ 2026 2030 αξονα προτεραιοτητασ 1 8 ενισχυση και αναβαθμιση τησ υγειασ με τιτλο health iq 2 0 αξιοποιωντασ τα ψηφιακα δεδομενα υγειασ για ποιοτικοτερη και ασφαλεστερη περιθαλψη",
+   "groupTo": "2027-05-31",
+   "expired": false
   },
   {
    "id": "dv:ΡΒΦΑ7Λ9-9ΛΕ",
@@ -780,7 +880,6 @@
    ],
    "aud": "biz",
    "firstSeen": "2026-12-10",
-   "hasText": true,
    "areas": {
     "regs": [
      "Ανατολική Μακεδονία & Θράκη"
@@ -793,7 +892,6 @@
      "Ροδόπης"
     ]
    },
-   "nLinks": 4,
    "topics": [
     "metapoiisi",
     "psifiaka",
@@ -805,8 +903,10 @@
    "dateFrom": "2024-04-22",
    "dateTo": "2024-09-16",
    "ckey": "περιφερεια ανατολικησ μακεδονιασ - θρακησ|ογδοη 8η τροποποιηση τησ προσκλησ υποβολησ επενδυτικων σχεδιων για την ενισχυση υφισταμενων μεταποιητικων επιχειρησεων τησ περιφερειασ ανατολικησ μακεδονιασ και θρακησ για τη βελτιωση τησ ενεργειακησ τουσ αποδοσησ δραση rso1 3 δ",
-   "groupTo": "2024-09-16",
-   "expired": true
+   "expired": true,
+   "hasText": true,
+   "nLinks": 4,
+   "groupTo": "2024-09-16"
   },
   {
    "id": "dv:Ε4Ι346ΜΔΗ0-25Ο",
