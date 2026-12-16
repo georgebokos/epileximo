@@ -3631,10 +3631,18 @@ function qAreas(q){
 /** Τρέχει τώρα, αναμένεται, ή πέρασε; Η έναρξη υποβολών βγαίνει από το
     κείμενο της πρόσκλησης (deadline.py, start) — άρα μια ανάρτηση μπορεί
     να είναι δημοσιευμένη αλλά να μην δέχεται ακόμη αιτήσεις. */
+/** Έληξε; Η ημερομηνία προηγείται της σημαίας του συλλέκτη: η σημαία
+    παγώνει στη συλλογή, η προθεσμία όχι. Παράταση = νέο dateTo ⇒ ενεργή. */
+function callGone(it){
+  const dt = it && it.dateTo;
+  if(dt) return dt < new Date().toISOString().slice(0,10);
+  return !!(it && it.expired);
+}
+
 function callStatus(it){
   const today = new Date().toISOString().slice(0,10);
   if(it.superseded) return {k:'old',  label:'παλιά έκδοση', cls:'bad'};
-  if(it.expired)    return {k:'gone', label:'έληξε',        cls:'bad'};
+  if(callGone(it))  return {k:'gone', label:'έληξε',        cls:'bad'};
   if((it.dateFrom||'') > today)
     return {k:'soon', label:'ανοίγει '+grDate(it.dateFrom), cls:'warn'};
   if((it.tags||[]).indexOf('Προδημοσίευση') >= 0)
@@ -5567,7 +5575,7 @@ function qsMark(txt, q){
    ώστε η αναζήτηση να μην κρύβει ποτέ αποτέλεσμα που υπάρχει. */
 function qsCalls(q){
   const k = normKeep(q.trim());
-  const live = (((LIB.feed||{}).items)||[]).filter(i=>!i.expired && !i.superseded);
+  const live = (((LIB.feed||{}).items)||[]).filter(i=>!callGone(i) && !i.superseded);
   return live.filter(i=>
     normKeep(i.title+' '+(i.org||'')+' '+String(i.id||'').replace(/^dv:/,'')).includes(k));
 }
@@ -5833,7 +5841,7 @@ function renderFeed(){
      που τροποποιήθηκε. Αν δοθεί παράταση, η τροποποίηση φέρνει νέα
      ημερομηνία και η πρόσκληση ξαναεμφανίζεται μόνη της. */
   const all=(f.items||[]);
-  const items = all.filter(i=>!i.expired && !i.superseded);
+  const items = all.filter(i=>!callGone(i) && !i.superseded);
   const nGone = all.length - items.length;
   const tags=[...new Set(items.flatMap(i=>i.tags||[]))].sort();
   if(tb) tb.innerHTML = [['','όλες']].concat(tags.map(t=>[t,t]))
