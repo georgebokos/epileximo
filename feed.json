@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-17T06:02:51+00:00",
+ "updated": "2026-12-17T13:19:52+00:00",
  "days": 21,
  "count": 195,
  "sources": [
   {
    "name": "Μητρώο φορέων Διαύγειας",
    "ok": true,
-   "note": "5441 φορείς"
+   "note": "5443 φορείς"
   },
   {
    "name": "Διαύγεια: «πρόσκληση υποβολής αιτήσεων στήριξης»",
@@ -76,7 +76,7 @@
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
    "ok": true,
-   "note": "4 σχετικές"
+   "note": "3 σχετικές"
   },
   {
    "name": "RSS: ΕΣΠΑ",
@@ -91,7 +91,7 @@
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "HTTP Error 404: Not Found"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
   {
