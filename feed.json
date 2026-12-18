@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T16:24:17+00:00",
+ "updated": "2026-12-18T21:15:35+00:00",
  "days": 21,
  "count": 197,
  "sources": [
@@ -85,23 +85,23 @@
   },
   {
    "name": "RSS: Ανταγωνιστικότητα",
-   "ok": false,
-   "note": "The read operation timed out"
+   "ok": true,
+   "note": "0 σχετικές"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "HTTP Error 404: Not Found"
+   "note": "mismatched tag: line 93, column 2"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
-   "ok": true,
-   "note": "6 απαντούν, 0 σπασμένοι, 10 δεν απάντησαν στον έλεγχο"
+   "ok": false,
+   "note": "7 απαντούν, 1 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
-  "https://www.antagonistikotita.gr/": "The read operation timed out",
-  "https://www.antagonistikotita.gr/category/proskliseis/": "The read operation timed out",
+  "https://www.antagonistikotita.gr/": 200,
+  "https://www.antagonistikotita.gr/category/proskliseis/": 404,
   "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error timed out>"
+  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
  },
  "items": [
   {
@@ -161,8 +161,8 @@
     "agro-metap",
     "katartisi"
    ],
-   "dateTo": "2027-02-18",
    "dateFrom": "2026-12-23",
+   "dateTo": "2027-02-18",
    "ckey": "υπουργειο οικονομικων|προσκλησ υποβολησ αιτησεων χρηματοδοτησησ στη δραση ενισχυση νεων και υπο συσταση μεσαιων και μεγαλων επιχειρησεων σε τομεισ στρατηγικων τεχνολογιων για την ευρωπη step και αμυνασ ασφαλειασ defence 26κε οπσ 26918",
    "groupTo": "2027-02-18",
    "expired": false
@@ -190,8 +190,8 @@
    "topics": [
     "katastrofes"
    ],
-   "dateTo": "2030-11-30",
    "dateFrom": "2026-12-28",
+   "dateTo": "2030-11-30",
    "ckey": "περιφερεια στερεασ ελλαδασ|προσκλησ για την υποβολη προτασησ στο ππα περιφερειασ στερεασ ελλαδασ 2026 2030 αξονα προτεραιοτητασ 3 3 ενισχυση τησ προληψησ ετοιμοτητασ και εγκαιρησ ανταποκρισησ μεσω συντονισμενων μηχανισμων και τεχνολογικων εργαλειων με τιτλο ενισχυση τησ πολιτικησ προστασιασ τησ περιφερειασ στερεασ",
    "groupTo": "2030-11-30",
    "expired": false
