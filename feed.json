@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T21:15:35+00:00",
+ "updated": "2026-12-19T00:40:38+00:00",
  "days": 21,
  "count": 197,
  "sources": [
@@ -71,7 +71,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "25 σχετικές"
+   "note": "24 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
@@ -91,17 +91,17 @@
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "HTTP Error 404: Not Found"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
-   "ok": false,
-   "note": "7 απαντούν, 1 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
+   "ok": true,
+   "note": "6 απαντούν, 0 σπασμένοι, 10 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
-  "https://www.antagonistikotita.gr/": 200,
-  "https://www.antagonistikotita.gr/category/proskliseis/": 404,
+  "https://www.antagonistikotita.gr/": "The read operation timed out",
+  "https://www.antagonistikotita.gr/category/proskliseis/": "The read operation timed out",
   "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
   {
@@ -1899,7 +1899,6 @@
    ],
    "aud": "pub",
    "firstSeen": "2026-12-08",
-   "hasText": true,
    "areas": {
     "regs": [
      "Ήπειρος",
@@ -1916,7 +1915,6 @@
      "Σερβίων"
     ]
    },
-   "nLinks": 2,
    "topics": [
     "politismos",
     "eksygxronismos",
@@ -1929,8 +1927,10 @@
    "dateFrom": "2026-09-01",
    "dateTo": "2026-12-31",
    "ckey": "περιφερεια δυτικησ μακεδονιασ|προσκλησ για την υποβολη προτασησ στο ππα περιφερειασ δυτικησ μακεδονιασ 2026 2030 αξονα προτεραιοτητασ 4 10 προστασια αναπτυξη και προβολη τησ πολιτιστικησ κληρονομιασ με τιτλο ενισχυση τησ πολιτιστικησ κληρονομιασ μεσω αποκαταστασησ και εκσυγχρονισμου πολιτιστικων",
-   "groupTo": "2026-12-31",
-   "expired": false
+   "expired": false,
+   "hasText": true,
+   "nLinks": 2,
+   "groupTo": "2026-12-31"
   },
   {
    "id": "dv:9ΨΕΚ7ΛΨ-ΒΗ5",
@@ -4919,7 +4919,7 @@
    },
    "dateTo": "2026-12-18",
    "ckey": "αναπτυξιακη καβαλασ αναπτυξιακη ανωνυμη εταιρεια οτα|1η προσκλησ για την υποβολη προτασεων στο σσ καπ παρεμβαση π3 77 4 1 στηριξη για τοπικη αναπτυξη μεσω του leader ταπτοκ τοπικη αναπτυξη με πρωτοβουλια τοπικων κοινοτητων για πραξεισ ιδιωτικου χαρακτηρα στο τοπικο προγραμμα ν καβαλασ",
-   "expired": false,
+   "expired": true,
    "topics": [
     "leader",
     "tourismos",
@@ -5953,15 +5953,6 @@
    "areas": {
     "regs": [
      "Ήπειρος"
-    ],
-    "units": [
-     "Άρτας",
-     "Πρέβεζας"
-    ],
-    "munis": [
-     "Γεωργίου Καραϊσκάκη",
-     "Ζηρού",
-     "Πρέβεζας"
     ]
    },
    "dateTo": "2026-09-14",
@@ -5969,15 +5960,12 @@
    "expired": true,
    "topics": [
     "leader",
-    "agrotika",
     "ypodomes"
    ],
    "topicsT": [
     "leader",
     "ypodomes"
    ],
-   "hasText": true,
-   "nLinks": 0,
    "groupTo": "2026-09-14"
   },
   {
@@ -5997,35 +5985,18 @@
    "areas": {
     "regs": [
      "Ήπειρος"
-    ],
-    "units": [
-     "Πρέβεζας"
-    ],
-    "munis": [
-     "Αγίας Παρασκευής",
-     "Αρταίων",
-     "Γεωργίου Καραϊσκάκη",
-     "Ζηρού",
-     "Ηρακλείας",
-     "Κεντρικών Τζουμέρκων",
-     "Νικολάου Σκουφά",
-     "Πάργας",
-     "Πρέβεζας"
     ]
    },
    "ckey": "αναπτυξιακη νοτιου ηπειρου αμβρακικου ανωνυμη εταιρεια αναπτ|1η προσκλησ για την υποβολη προτασεων στο σσ καπ παρεμβαση π3 77 4 1 στηριξη για τοπικη αναπτυξη μεσω του leader ταπτοκ τοπικη αναπτυξη με πρωτοβουλια τοπικων κοινοτητων για πραξεισ δημοσιου χαρακτηρα 3η παραταση ημερομηνιασ υποβολησ προτασεων",
    "expired": false,
    "topics": [
     "leader",
-    "agrotika",
     "ypodomes"
    ],
    "topicsT": [
     "leader",
     "ypodomes"
-   ],
-   "hasText": true,
-   "nLinks": 3
+   ]
   },
   {
    "id": "dv:ΨΠΩΕ46ΜΣΗΞ-97Τ",
