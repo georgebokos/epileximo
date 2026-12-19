@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T13:22:10+00:00",
+ "updated": "2026-12-19T17:48:34+00:00",
  "days": 21,
  "count": 197,
  "sources": [
@@ -85,8 +85,8 @@
   },
   {
    "name": "RSS: Ανταγωνιστικότητα",
-   "ok": true,
-   "note": "0 σχετικές"
+   "ok": false,
+   "note": "The read operation timed out"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
