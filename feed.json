@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T06:28:24+00:00",
+ "updated": "2026-12-19T13:22:10+00:00",
  "days": 21,
  "count": 197,
  "sources": [
@@ -85,23 +85,23 @@
   },
   {
    "name": "RSS: Ανταγωνιστικότητα",
-   "ok": false,
-   "note": "The read operation timed out"
+   "ok": true,
+   "note": "0 σχετικές"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "HTTP Error 404: Not Found"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
-   "ok": true,
-   "note": "6 απαντούν, 0 σπασμένοι, 10 δεν απάντησαν στον έλεγχο"
+   "ok": false,
+   "note": "7 απαντούν, 1 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
-  "https://www.antagonistikotita.gr/": "The read operation timed out",
-  "https://www.antagonistikotita.gr/category/proskliseis/": "The read operation timed out",
+  "https://www.antagonistikotita.gr/": 200,
+  "https://www.antagonistikotita.gr/category/proskliseis/": 404,
   "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
   {
