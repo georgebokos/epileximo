@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-21T09:08:46+00:00",
+ "updated": "2026-12-21T19:14:40+00:00",
  "days": 21,
- "count": 198,
+ "count": 200,
  "sources": [
   {
    "name": "Μητρώο φορέων Διαύγειας",
@@ -26,7 +26,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση υποβολής αιτήσεων»",
    "ok": true,
-   "note": "7 σχετικές"
+   "note": "8 σχετικές"
   },
   {
    "name": "Διαύγεια: «πρόσκληση υποβολής προτάσεων»",
@@ -86,12 +86,12 @@
   {
    "name": "RSS: Ανταγωνιστικότητα",
    "ok": true,
-   "note": "0 σχετικές"
+   "note": "1 σχετικές"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "HTTP Error 404: Not Found"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
@@ -105,17 +105,17 @@
   "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
-  "https://www.ependyseis.gr/": "<urlopen error timed out>",
+  "https://www.ependyseis.gr/": "<urlopen error [Errno -3] Temporary failure in name resoluti",
   "https://www.alieia.gr/": 200,
   "https://www.espa.gr/el/Pages/staticOPList.aspx": "Remote end closed connection without response",
-  "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
+  "https://www.ependyseis.gr/mis/": "<urlopen error [Errno -3] Temporary failure in name resoluti",
   "https://www.agrotikianaptixi.gr/": 200,
   "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
   "https://greece20.gov.gr/": 200,
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
   {
@@ -140,6 +140,54 @@
    "dateTo": "2026-12-28",
    "ckey": "υπουργειο περιβαλλοντοσ και ενεργειασ|υπ αριθ υπεν δπδπ 92590 3879 12 08 2026 προσκλησ για την υποβολη προτασεων εργων πραξεων στο πλαισιο τησ παρεμβασησ π3 73 1 3",
    "groupTo": "2026-12-28",
+   "expired": false
+  },
+  {
+   "id": "dv:98ΒΕΗ-Μ2Μ",
+   "title": "«Τέταρτη (4η) Τροποποίηση της Πρόσκλησης υποβολής αιτήσεων χρηματοδότησης στη Δράση «Εξωστρέφεια ΜμΕ» του Προγράμματος «Ανταγωνιστικότητα» ΕΣΠΑ 2021 – 2027 (16ΚΕ)»",
+   "org": "ΥΠΟΥΡΓΕΙΟ ΟΙΚΟΝΟΜΙΚΩΝ",
+   "date": "2026-12-18",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/98%CE%92%CE%95%CE%97-%CE%9C2%CE%9C",
+   "doc": "https://diavgeia.gov.gr/doc/98ΒΕΗ-Μ2Μ",
+   "tags": [
+    "Επιχειρήσεις",
+    "Τροποποίηση"
+   ],
+   "aud": "biz",
+   "firstSeen": "2026-12-21",
+   "hasText": true,
+   "areas": {
+    "national": true,
+    "regs": [
+     "Ήπειρος",
+     "Ανατολική Μακεδονία & Θράκη",
+     "Αττική",
+     "Βόρειο Αιγαίο",
+     "Δυτική Ελλάδα",
+     "Δυτική Μακεδονία",
+     "Θεσσαλία",
+     "Ιόνια Νησιά",
+     "Κεντρική Μακεδονία",
+     "Κρήτη",
+     "Νότιο Αιγαίο",
+     "Πελοπόννησος",
+     "Στερεά Ελλάδα"
+    ],
+    "units": [
+     "Νήσων"
+    ]
+   },
+   "nLinks": 6,
+   "topics": [
+    "eksostrefeia",
+    "agro-metap",
+    "psifiaka"
+   ],
+   "topicsT": [
+    "eksostrefeia"
+   ],
+   "ckey": "υπουργειο οικονομικων|τεταρτη 4η τροποποιηση τησ προσκλησ υποβολησ αιτησεων χρηματοδοτησησ στη δραση εξωστρεφεια μμε του προγραμματοσ ανταγωνιστικοτητα εσπα 2021 2027 16κε",
    "expired": false
   },
   {
@@ -7729,6 +7777,29 @@
     ]
    },
    "ckey": "υπουργειο οικονομικων|τεταρτη 4η τροποποιηση τησ προσκλησ υποβολησ αιτησεων χρηματοδοτησησ στη δραση ενισχυση επενδυτικων σχεδιων υφισταμενων μμε που υλοποιουνται στο δημο μεγαλοπολησ του εσδιμ μεγαλοπολησ συμφωνα με τον καν εε 2021 1056 για τη θεσπιση του ταμειου δικαιησ μεταβασησ του προγραμματοσ δικαιη",
+   "expired": false
+  },
+  {
+   "id": "rss:d9f8a6ceea019cb8",
+   "title": "4η Τροποποίηση της Πρόσκλησης της Δράσης «Εξωστρέφεια ΜμΕ»",
+   "org": "Ανταγωνιστικότητα",
+   "date": "",
+   "source": "Ανταγωνιστικότητα",
+   "url": "https://21-27.antagonistikotita.gr/17578/",
+   "doc": "",
+   "tags": [
+    "Επιχειρήσεις",
+    "Τροποποίηση"
+   ],
+   "aud": "biz",
+   "firstSeen": "2026-12-21",
+   "topics": [
+    "eksostrefeia"
+   ],
+   "topicsT": [
+    "eksostrefeia"
+   ],
+   "ckey": "ανταγωνιστικοτητα|προσκλησ τησ δρασησ εξωστρεφεια μμε",
    "expired": false
   },
   {
