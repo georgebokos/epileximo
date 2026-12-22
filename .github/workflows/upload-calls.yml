@@ -1,0 +1,35 @@
+# Γεμίζει την ιδιωτική αποθήκη με τα πλήρη κείμενα των προσκλήσεων.
+#
+# Τρέχει ΜΟΝΟ με το χέρι: Actions → «Επιλέξιμο — γέμισμα αποθήκης» → Run
+# workflow. Το ωριαίο feed.yml ανεβάζει ήδη ό,τι καινούριο μαζεύει· αυτό
+# εδώ είναι για την πρώτη φορά, ή αν χρειαστεί να ξανανέβουν όλα.
+name: Επιλέξιμο — γέμισμα αποθήκης
+
+on:
+  workflow_dispatch:
+    inputs:
+      ola:
+        description: 'Να ανέβουν ΟΛΑ τα κείμενα (όχι μόνο όσα άλλαξαν);'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  anevasma:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ανέβασμα στην ιδιωτική αποθήκη
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_KEY" ]; then
+            echo "::error::Λείπουν τα secrets SUPABASE_URL ή SUPABASE_SERVICE_KEY."
+            echo "Settings → Secrets and variables → Actions → New repository secret"
+            exit 1
+          fi
+          python3 .github/scripts/upload_calls.py ${{ inputs.ola && '--all' || '' }}
