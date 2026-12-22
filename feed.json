@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-22T01:38:34+00:00",
+ "updated": "2026-12-22T09:05:04+00:00",
  "days": 21,
- "count": 200,
+ "count": 201,
  "sources": [
   {
    "name": "Μητρώο φορέων Διαύγειας",
    "ok": true,
-   "note": "5445 φορείς"
+   "note": "5446 φορείς"
   },
   {
    "name": "Διαύγεια: «πρόσκληση υποβολής αιτήσεων στήριξης»",
@@ -56,7 +56,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση χρηματοδότησης»",
    "ok": true,
-   "note": "11 σχετικές"
+   "note": "12 σχετικές"
   },
   {
    "name": "Διαύγεια: «προκήρυξη προγράμματος»",
@@ -85,39 +85,75 @@
   },
   {
    "name": "RSS: Ανταγωνιστικότητα",
-   "ok": false,
-   "note": "The read operation timed out"
+   "ok": true,
+   "note": "1 σχετικές"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "HTTP Error 404: Not Found"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
    "ok": false,
-   "note": "4 απαντούν, 1 σπασμένοι, 11 δεν απάντησαν στον έλεγχο"
+   "note": "7 απαντούν, 2 σπασμένοι, 7 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
   "https://www.antagonistikotita.gr/": 200,
   "https://www.antagonistikotita.gr/category/proskliseis/": 404,
-  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
+  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": 403,
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
   "https://www.ependyseis.gr/": "<urlopen error timed out>",
-  "https://www.alieia.gr/": "The read operation timed out",
+  "https://www.alieia.gr/": 200,
   "https://www.espa.gr/el/Pages/staticOPList.aspx": "Remote end closed connection without response",
   "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
   "https://www.agrotikianaptixi.gr/": 200,
   "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
-  "https://greece20.gov.gr/": "The read operation timed out",
-  "https://greece20.gov.gr/proskliseis-xrimatodotisis/": "The read operation timed out",
+  "https://greece20.gov.gr/": 200,
+  "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
+  {
+   "id": "dv:ΨΑ9Ν7ΛΚ-56Π",
+   "title": "3η ΤΡΟΠΟΠΟΙΗΣΗ ΠΡΟΣΚΛΗΣΗΣ ΧΡΗΜΑΤΟΔΟΤΗΣΗΣ Π178-20",
+   "org": "ΠΕΡΙΦΕΡΕΙΑ ΚΡΗΤΗΣ",
+   "date": "2026-12-22",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%A8%CE%919%CE%9D7%CE%9B%CE%9A-56%CE%A0",
+   "doc": "https://diavgeia.gov.gr/doc/ΨΑ9Ν7ΛΚ-56Π",
+   "tags": [
+    "Τροποποίηση"
+   ],
+   "aud": "pub",
+   "firstSeen": "2026-12-22",
+   "hasText": true,
+   "areas": {
+    "regs": [
+     "Κρήτη"
+    ],
+    "units": [
+     "Χανίων"
+    ],
+    "munis": [
+     "Αποκορώνου"
+    ]
+   },
+   "nLinks": 2,
+   "topics": [
+    "politismos",
+    "agro-metap"
+   ],
+   "dateTo": "2030-06-30",
+   "dateFrom": "2026-05-13",
+   "ckey": "περιφερεια κρητησ|προσκλησ χρηματοδοτησησ π178 20",
+   "groupTo": "2030-06-30",
+   "expired": false
+  },
   {
    "id": "dv:ΨΛ1Σ4653Π8-ΓΑΑ",
    "title": "2η Τροποποίηση της υπ’ αριθ. ΥΠΕΝ/ΔΠΔΠ/92590/3879/12.08.2026 Πρόσκλησης για την υποβολή προτάσεων έργων (πράξεων) στο πλαίσιο της Παρέμβασης Π3-73-1.3",
