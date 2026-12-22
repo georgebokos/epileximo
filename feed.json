@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T19:14:40+00:00",
+ "updated": "2026-12-22T01:38:34+00:00",
  "days": 21,
  "count": 200,
  "sources": [
@@ -26,7 +26,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση υποβολής αιτήσεων»",
    "ok": true,
-   "note": "8 σχετικές"
+   "note": "7 σχετικές"
   },
   {
    "name": "Διαύγεια: «πρόσκληση υποβολής προτάσεων»",
@@ -71,7 +71,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "25 σχετικές"
+   "note": "23 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
@@ -85,18 +85,18 @@
   },
   {
    "name": "RSS: Ανταγωνιστικότητα",
-   "ok": true,
-   "note": "1 σχετικές"
+   "ok": false,
+   "note": "The read operation timed out"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "HTTP Error 404: Not Found"
+   "note": "mismatched tag: line 93, column 2"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
    "ok": false,
-   "note": "7 απαντούν, 1 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
+   "note": "4 απαντούν, 1 σπασμένοι, 11 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
@@ -105,17 +105,17 @@
   "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
-  "https://www.ependyseis.gr/": "<urlopen error [Errno -3] Temporary failure in name resoluti",
-  "https://www.alieia.gr/": 200,
+  "https://www.ependyseis.gr/": "<urlopen error timed out>",
+  "https://www.alieia.gr/": "The read operation timed out",
   "https://www.espa.gr/el/Pages/staticOPList.aspx": "Remote end closed connection without response",
-  "https://www.ependyseis.gr/mis/": "<urlopen error [Errno -3] Temporary failure in name resoluti",
+  "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
   "https://www.agrotikianaptixi.gr/": 200,
   "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
-  "https://greece20.gov.gr/": 200,
-  "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
+  "https://greece20.gov.gr/": "The read operation timed out",
+  "https://greece20.gov.gr/proskliseis-xrimatodotisis/": "The read operation timed out",
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error timed out>"
+  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
  },
  "items": [
   {
@@ -1820,7 +1820,6 @@
    "tags": [],
    "aud": "pub",
    "firstSeen": "2026-12-08",
-   "hasText": true,
    "areas": {
     "national": true,
     "regs": [
@@ -1834,15 +1833,16 @@
      "Θεσσαλονίκης"
     ]
    },
-   "nLinks": 0,
    "topics": [
     "anergoi",
     "katartisi"
    ],
    "dateTo": "2027-01-29",
    "ckey": "υπουργειο κοινωνικησ συνοχησ και οικογενειασ|προσκλησ υποβολησ αιτησεων χρηματοδοτησησ για το προγραμμα στεγαση και εργασια για τουσ αστεγουσ iv",
-   "groupTo": "2027-01-29",
-   "expired": false
+   "expired": false,
+   "hasText": true,
+   "nLinks": 0,
+   "groupTo": "2027-01-29"
   },
   {
    "id": "dv:Ψ32Ι4653Π8-ΑΣΣ",
@@ -1883,7 +1883,6 @@
    ],
    "aud": "pub",
    "firstSeen": "2026-12-08",
-   "hasText": true,
    "areas": {
     "regs": [
      "Θεσσαλία"
@@ -1917,7 +1916,6 @@
      "Φαρσάλων"
     ]
    },
-   "nLinks": 1,
    "topics": [
     "eksygxronismos",
     "ypodomes"
@@ -1925,8 +1923,10 @@
    "dateFrom": "2026-11-09",
    "dateTo": "2027-04-30",
    "ckey": "περιφερεια θεσσαλιασ|προσκλησ για την υποβολη προτασησ στο ππα περιφερειασ θεσσαλιασ 2026 2030 αξονα προτεραιοτητασ 1 12 ενισχυση και αναβαθμιση του αθλητισμου με τιτλο βελτιωση αθλητικων εγκαταστασεων δημων εκδοση 2 0",
-   "groupTo": "2027-04-30",
-   "expired": false
+   "expired": false,
+   "hasText": true,
+   "nLinks": 1,
+   "groupTo": "2027-04-30"
   },
   {
    "id": "dv:9Η1946ΝΚΠΔ-ΩΛΛ",
@@ -1941,21 +1941,21 @@
    ],
    "aud": "pub",
    "firstSeen": "2026-12-08",
-   "hasText": true,
    "areas": {
     "regs": [
      "Αττική"
     ]
    },
-   "nLinks": 3,
    "topics": [
     "katartisi"
    ],
    "dateFrom": "2026-12-01",
    "dateTo": "2027-02-26",
    "ckey": "υπουργειο παιδειασ, θρησκευματων και αθλητισμου|προσκλησ για την υποβολη προτασησ στο τπα υπουργειου παιδειασ θρησκευματων και αθλητισμου 2026 2030 υποπρογραμμα α τομεων παιδειασ και θρησκευματων με τιτλο επειγουσεσ παρεμβασεισ σε εκπαιδευτικα κτηρια στισ εγκαταστασεισ του εκπα στην πανεπιστημιουπολη ζωγραφου κωδικοσ προσκλησ",
-   "groupTo": "2027-02-26",
-   "expired": false
+   "expired": false,
+   "hasText": true,
+   "nLinks": 3,
+   "groupTo": "2027-02-26"
   },
   {
    "id": "dv:6ΜΥΔ7ΛΨ-Ε71",
