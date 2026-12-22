@@ -239,6 +239,52 @@ const done = (ok, note, extra) =>
       if (got !== want) add(`HTTP ${code} δεν κρίθηκε «${want}» αλλά «${got}»`);
     }
 
+    /* 7β. Τα πλήρη κείμενα πίσω από την είσοδο.
+           Η σελίδα ξαναστήνεται με callsBase στον εικονικό, ώστε να
+           ελεγχθεί ότι φεύγει διαπιστευτήριο και ότι ο ασύνδετος
+           δεν περνά. */
+    const STORE = MOCK + '/storage/v1/object/calls';
+    const hit = [];
+    const spy2 = r => {
+      if (/\/object\/calls\//.test(r.url()))
+        hit.push({ a: r.headers()['authorization'] || '', k: r.headers()['apikey'] || '' });
+    };
+    await p.unroute('**/auth.json');
+    await p.route('**/auth.json', r => r.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ url: MOCK, anonKey: 'mock-anon-key', callsBase: STORE }) }));
+    p.on('request', spy2);
+    // Η συσκευή θυμάται ήδη τον χρήστη από το βήμα 1· καθαρίζουμε ώστε
+    // να ξαναπεράσουμε από την πύλη με τη νέα ρύθμιση.
+    await p.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} });
+    await p.goto(BASE, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#gateEmailForm:not([hidden])', { timeout: 20000 });
+    await p.fill('#gateEmail', EMAIL);
+    await p.click('#gateSend');
+    await p.waitForSelector('#gateCodeForm:not([hidden])', { timeout: 20000 });
+    await p.fill('#gateCode', CODE);
+    await p.waitForFunction(() => document.getElementById('gate').classList.contains('off'),
+      null, { timeout: 20000 });
+    await p.waitForTimeout(2500);
+
+    const doc = await p.evaluate(async () => {
+      const it = ((LIB.feed || {}).items || []).find(i => i.hasText);
+      if (!it) return { err: 'καμία ανάρτηση με κείμενο' };
+      try { const d = await feedDoc(it); return { n: (d.text || '').length }; }
+      catch (e) { return { err: e.message, block: dataBlock }; }
+    });
+    if (doc.err || !(doc.n > 1000))
+      add('ο συνδεδεμένος δεν πήρε το κείμενο από την αποθήκη: ' + (doc.err || doc.n));
+    if (!hit.length || !hit.every(h => /^Bearer .+/.test(h.a) && h.k))
+      add('το κείμενο ζητήθηκε χωρίς διαπιστευτήριο ή χωρίς apikey');
+
+    const shut2 = await p.evaluate(async () => {
+      sessClear(); dataBlock = '';
+      const it = ((LIB.feed || {}).items || []).find(i => i.hasText);
+      try { await feedDoc(it); return 'πέρασε'; } catch (e) { return dataBlock; }
+    });
+    if (shut2 !== 'session') add('χωρίς συνεδρία το κείμενο δεν μπλοκαρίστηκε: ' + shut2);
+    p.off('request', spy2);
     quiet = false;
 
     /* 8. Οι νομικές σελίδες υπάρχουν και φαίνονται πριν δοθεί email. */

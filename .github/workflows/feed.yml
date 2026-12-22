@@ -73,6 +73,16 @@ jobs:
               print(f"- {m} `{i['date']}` **{i['title'][:110]}** — {i['org'][:60]}")
           PY
 
+      - name: Ανέβασμα κειμένων στην ιδιωτική αποθήκη
+        # Τα πλήρη κείμενα είναι το προϊόν. Σε δημόσιο repository τα
+        # κατεβάζει όποιος ξέρει τη διεύθυνση, οπότε πάνε σε bucket που
+        # ελέγχει ποιος ζητά. Χωρίς τα secrets το βήμα δεν κάνει τίποτα
+        # και δεν αποτυγχάνει — τα κείμενα μένουν στο repository.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 .github/scripts/upload_calls.py
+
       - name: Commit αν άλλαξε
         run: |
           if [ -n "$(git status --porcelain feed.json calls)" ]; then

@@ -305,6 +305,8 @@ details.acc .body{padding:0 13px 13px;font-size:13px}
 .gatebox .sub{font-size:13px;color:var(--ink2);margin-bottom:20px}
 .gatebox input{text-align:center;font-size:16px;letter-spacing:.5px;padding:12px;width:100%}
 .gatebox .gsub{font-size:13px;color:var(--ink2);line-height:1.55;margin:0 0 14px}
+.gfound{background:#eaf2fd;border:1px solid #c7ddf7;border-radius:10px;
+  padding:10px 12px;margin:14px 0 0;font-size:12.5px;line-height:1.5;color:#1a4f7a}
 #gateCode{font-size:26px!important;letter-spacing:10px!important;font-weight:700;
   padding:14px 12px!important;text-indent:10px}
 .gacts{display:flex;gap:14px;justify-content:center;margin-top:12px;flex-wrap:wrap}
@@ -730,6 +732,8 @@ ol.how li,ul.how li{margin-bottom:9px}
     </form>
 
     <div id="gateMsg" role="status" aria-live="polite"></div>
+    <div class="gfound">🎁 <b>Δωρεάν στη δοκιμαστική περίοδο.</b> Όταν προστεθεί
+      συνδρομή, όσοι μπήκαν σε αυτή τη φάση κρατούν την <b>ιδρυτική τιμή</b>.</div>
     <div class="gatefoot">Κρατάμε <b>μόνο το email σου</b>, για να μπαίνεις και για
       ειδοποιήσεις της υπηρεσίας. Η επεξεργασία των μελετών γίνεται εξ ολοκλήρου
       στη συσκευή σου· κανένα στοιχείο πελάτη δεν αποστέλλεται σε διακομιστή.
@@ -1595,6 +1599,10 @@ async function authConfig(){
     const c = await r.json();
     AUTH.url = String(c.url||'').replace(/\/+$/,'');
     AUTH.key = String(c.anonKey||'');
+    /* Όσο το callsBase είναι κενό, τα κείμενα διαβάζονται από το repo
+       όπως πάντα. Μόλις συμπληρωθεί, περνούν στην ιδιωτική αποθήκη και
+       θέλουν διαπιστευτήριο — χωρίς καμία αλλαγή κώδικα. */
+    DATA.priv.base = String(c.callsBase||'').replace(/\/+$/,'');
     AUTH.ready = !!(AUTH.url && AUTH.key);
     if(!AUTH.ready) AUTH.err = 'Το auth.json δεν έχει συμπληρωθεί.';
   }catch(e){
@@ -1864,8 +1872,24 @@ function gateInit(onOpen){
    ταυτότητα, και η ίδια η ταυτοποίηση. */
 const DATA = {
   base:   '',      // '' = ίδιο origin. Αργότερα: 'https://…/api'
-  authed: false    // true = τα δεδομένα θέλουν διαπιστευτήριο
+  authed: false,   // true = ΟΛΑ τα δεδομένα θέλουν διαπιστευτήριο
+  /* Τα πλήρη κείμενα των προσκλήσεων είναι το ακριβό κομμάτι: 54 MB,
+     και χωρίς αυτά δεν γίνεται καμία ανάλυση. Πάνε σε ιδιωτική αποθήκη
+     που ελέγχει ποιος ζητά. Η λίστα (feed.json) μένει δημόσια. */
+  priv: {
+    base:  '',                 // π.χ. https://…/storage/v1/object/calls
+    match: /^calls\//          // ποιες διαδρομές αφορά
+  }
 };
+
+/** Πού ζει αυτό το αρχείο και αν χρειάζεται διαπιστευτήριο. */
+function dataRoute(path){
+  const p = String(path).replace(/^\/+/,'');
+  if(DATA.priv.base && DATA.priv.match.test(p))
+    return {url: DATA.priv.base + '/' + p.replace(DATA.priv.match,''), auth:true, sb:true};
+  return {url: DATA.base ? DATA.base.replace(/\/+$/,'') + '/' + p : String(path),
+          auth: DATA.authed, sb:false};
+}
 
 /** Γιατί μας έκλεισε την πόρτα ο διακομιστής. Σήμερα δεν καλείται ποτέ. */
 let dataBlock = '';
@@ -1884,16 +1908,16 @@ function say2(msg){
 
 async function dataGet(path, opts){
   const o = opts || {};
-  let url = DATA.base
-    ? DATA.base.replace(/\/+$/,'') + '/' + String(path).replace(/^\/+/,'')
-    : String(path);
+  const rt = dataRoute(path);
+  let url = rt.url;
   if(o.bust) url += (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
 
   const head = {};
-  if(DATA.authed){
+  if(rt.auth){
     const t = await authToken();
     if(!t){ dataDenied('session'); throw new Error('Η σύνδεση έληξε.'); }
     head['Authorization'] = 'Bearer ' + t;
+    if(rt.sb && AUTH.key) head['apikey'] = AUTH.key;   // το ζητά το Supabase
   }
   const r = await fetch(url, {cache: o.cache || 'default', headers: head});
   if(r.status === 401){ dataDenied('session'); throw new Error('Η σύνδεση έληξε.'); }
@@ -6127,6 +6151,10 @@ function renderAccount(){
     <div class="dl-row"><span class="nm">Πακέτο
       <small>${esc(accessLabel())}</small></span>
       <span class="tag ok">Ενεργό</span></div>
+    <div class="note">🎁 Μπήκες στη <b>δοκιμαστική περίοδο</b>, όσο η υπηρεσία
+      είναι δωρεάν. Όταν προστεθεί συνδρομή θα ειδοποιηθείς εγκαίρως στο email
+      σου, και κρατάς την <b>ιδρυτική τιμή</b> ως πρώτος χρήστης. Καμία χρέωση
+      δεν γίνεται χωρίς να το ζητήσεις ο ίδιος.</div>
     <div class="dl-row"><span class="nm">${esc(ME.email)}
       <small>Είσαι συνδεδεμένος με αυτό το email${
         kept ? ' · η συσκευή σε θυμάται' : ' · μόνο για αυτή τη συνεδρία'}</small></span>

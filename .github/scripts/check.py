@@ -15,7 +15,7 @@
 τελευταίος έλεγχος. Αν κάτι αποτύχει, βγαίνει με κωδικό 1 ώστε να φανεί
 κόκκινο στο GitHub — δεν σβήνει και δεν «διορθώνει» τίποτα μόνο του.
 """
-import ast, glob, json, os, re, subprocess, sys, tempfile
+import ast, base64, glob, json, os, re, subprocess, sys, tempfile
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -196,6 +196,59 @@ def legal_pages():
                                   if k else 'συμπληρωμένη'))
     return ' · '.join(out)
 
+def private_store():
+    """Η πόρτα για τα πλήρη κείμενα είναι στη θέση της.
+
+       Δεν ελέγχει αν έχει ενεργοποιηθεί — αυτό είναι απόφαση του χρήστη
+       και γίνεται στο auth.json. Ελέγχει ότι ο μηχανισμός υπάρχει και
+       ότι κανένα μυστικό δεν ξέφυγε σε αρχείο."""
+    src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    for need, what in [('function dataRoute(', 'η δρομολόγηση ανά διαδρομή'),
+                       ('priv: {', 'η ρύθμιση της ιδιωτικής αποθήκης'),
+                       ("c.callsBase", 'η ανάγνωση του callsBase')]:
+        if need not in src:
+            raise AssertionError('λείπει ' + what)
+
+    up = os.path.join(ROOT, '.github', 'scripts', 'upload_calls.py')
+    if not os.path.exists(up):
+        raise AssertionError('λείπει ο upload_calls.py')
+    ast.parse(open(up, encoding='utf-8').read())
+
+    # Το service_role key ζει μόνο ως secret του GitHub. Δεν ψάχνουμε τη
+    # λέξη — ψάχνουμε το ίδιο το κλειδί: ο anon key είναι κι αυτός JWT και
+    # είναι θεμιτό να βρίσκεται εδώ· ξεχωρίζουν από τον ρόλο μέσα τους.
+    def role_of(tok):
+        """Ο ρόλος μέσα σε ένα JWT του Supabase, ή '' αν δεν είναι JWT."""
+        parts = tok.split('.')
+        if len(parts) != 3:
+            return ''
+        try:
+            pad = parts[1] + '=' * (-len(parts[1]) % 4)
+            body = json.loads(base64.urlsafe_b64decode(pad).decode('utf-8'))
+        except Exception:
+            return ''
+        return str(body.get('role') or '')
+
+    leaked = []
+    for f in ['auth.json', 'index.html', 'oroi.html', 'aporrito.html']:
+        path = os.path.join(ROOT, f)
+        if not os.path.exists(path):
+            continue
+        txt = open(path, encoding='utf-8').read()
+        if 'sb_secret_' in txt:
+            leaked.append(f'{f}: κλειδί μορφής sb_secret_')
+        for tok in re.findall(r'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.'
+                              r'[A-Za-z0-9_-]{10,}', txt):
+            if role_of(tok) == 'service_role':
+                leaked.append(f'{f}: service_role JWT')
+    if leaked:
+        raise AssertionError('ΜΥΣΤΙΚΟ ΣΕ ΑΡΧΕΙΟ! ' + ' | '.join(sorted(set(leaked))))
+
+    cfg = json.load(open(os.path.join(ROOT, 'auth.json'), encoding='utf-8'))
+    on = bool(str(cfg.get('callsBase') or '').strip())
+    return ('τα κείμενα είναι στην ιδιωτική αποθήκη' if on else
+            'έτοιμη αλλά ανενεργή — τα κείμενα διαβάζονται ακόμη από το repository')
+
 # ── 3. Συνέπεια feed.json ↔ calls/ ───────────────────────────────────
 def invariants():
     """Οι αμετάβλητες σχέσεις της ροής. Όποια σπάσει, η σελίδα δείχνει
@@ -309,6 +362,7 @@ def main():
     chk('Συνέπεια ροής', invariants)
     chk('Μία πόρτα για τα δεδομένα', one_door)
     chk('Νομικές σελίδες', legal_pages)
+    chk('Ιδιωτική αποθήκη κειμένων', private_store)
     chk('Ταυτότητα αναγνώστη προθεσμιών', parity)
     chk('Κάλυψη θεμάτων', themes_hit)
 
