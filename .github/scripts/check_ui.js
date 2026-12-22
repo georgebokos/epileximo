@@ -3,15 +3,14 @@
  * Τρέχει στο workflow, πάνω στο ίδιο index.html που θα δει ο χρήστης, και
  * δεν διορθώνει τίποτα: ή όλα καθαρά, ή λέει τι έσπασε.
  *
- * Ο κωδικός της πύλης ΔΕΝ γράφεται εδώ — έρχεται από τη μεταβλητή
- * GATE_PW, που ορίζεται ως secret του repository. Χωρίς αυτήν ο έλεγχος
- * σταματά και το λέει· δεν επιχειρεί να παρακάμψει την πύλη.
+ * Η σελίδα είναι ανοιχτή και δωρεάν: δεν υπάρχει κωδικός, δεν υπάρχει
+ * λογαριασμός. Ο έλεγχος το επιβεβαιώνει σε κάθε τρέξιμο, ώστε να μη
+ * γυρίσει ποτέ κρυφά κάποιο κλείδωμα.
  *
  *   node .github/scripts/check_ui.js http://127.0.0.1:8777/
  */
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:8777/';
-const PW   = process.env.GATE_PW || '';
 
 /* Σενάρια που ΠΡΕΠΕΙ να απαντούν: αντικείμενο, αντικείμενο+περιοχή,
    σκέτη περιοχή. Το «βρέθηκαν 0» δεν είναι σφάλμα — σφάλμα είναι να μην
@@ -33,10 +32,6 @@ const done = (ok, note, extra) =>
   console.log('__RESULT__' + JSON.stringify(Object.assign({ ok, note }, extra || {})));
 
 (async () => {
-  if (!PW) {
-    done(false, 'δεν ορίστηκε το secret GATE_PW — ο έλεγχος στον browser δεν έτρεξε');
-    process.exit(1);
-  }
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 1400, height: 950 } })).newPage();
   const errs = [];
@@ -49,16 +44,13 @@ const done = (ok, note, extra) =>
   try {
     await p.goto(BASE, { waitUntil: 'networkidle', timeout: 60000 });
 
-    /* 1. Η πύλη ανοίγει με τον κωδικό και μόνο με αυτόν. */
-    await p.fill('#gatePass', 'λάθος-κωδικός-ελέγχου');
-    await p.click('#gateForm button[type=submit]');
-    await p.waitForTimeout(800);
-    if (await p.evaluate(() => document.getElementById('gate').classList.contains('off')))
-      add('η πύλη άνοιξε με λάθος κωδικό');
-    await p.fill('#gatePass', PW);
-    await p.click('#gateForm button[type=submit]');
-    await p.waitForFunction(() => document.getElementById('gate').classList.contains('off'),
-      null, { timeout: 20000 }).catch(() => add('η πύλη δεν άνοιξε με τον σωστό κωδικό'));
+    /* 1. Η σελίδα ανοίγει ελεύθερα — κανένα εμπόδιο πριν το περιεχόμενο. */
+    for (const sel of ['#gate', '#gatePass', '#gateEmail', '#gateCode'])
+      if (await p.$(sel)) add('βρέθηκε εμπόδιο εισόδου στη σελίδα: ' + sel);
+    if (await p.evaluate(() => document.body.style.overflow === 'hidden'))
+      add('το σώμα της σελίδας είναι κλειδωμένο στο σκρολ');
+    if (!await p.isVisible('header.top'))
+      add('η κεφαλίδα δεν φάνηκε αμέσως');
     await p.waitForTimeout(1800);
 
     /* 2. Τα δεδομένα φτάνουν στη σελίδα. */

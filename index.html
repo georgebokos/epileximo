@@ -290,30 +290,6 @@ details.acc>summary::before{content:"▸";color:var(--ink2);transition:.15s}
 details.acc[open]>summary::before{transform:rotate(90deg)}
 details.acc .body{padding:0 13px 13px;font-size:13px}
 
-/* ── Πύλη εισόδου ───────────────────────────────────────── */
-#gate{
-  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;
-  background:linear-gradient(135deg,var(--hdr1),var(--hdr2))
-}
-#gate.off{display:none}
-.gatebox{
-  width:100%;max-width:400px;background:var(--card);border-radius:18px;padding:28px 24px;
-  box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center
-}
-.gatebox .em{font-size:34px;line-height:1;display:flex;gap:7px;justify-content:center}
-.gatebox h1{font-size:23px;margin:10px 0 2px;letter-spacing:.6px;text-transform:none;font-weight:800}
-.gatebox .sub{font-size:13px;color:var(--ink2);margin-bottom:20px}
-.gatebox input[type=password]{text-align:center;font-size:16px;letter-spacing:.5px;padding:12px}
-.gatebox .btn{width:100%;margin-top:12px;padding:12px}
-.gatebox label.rem{
-  display:flex;align-items:center;gap:8px;justify-content:center;
-  font-size:12.5px;color:var(--ink2);margin-top:12px;cursor:pointer
-}
-.gatebox label.rem input{width:16px;height:16px;accent-color:var(--acc)}
-#gateMsg{font-size:13px;margin-top:12px;min-height:18px}
-#gateMsg.err{color:var(--bad);font-weight:600}
-.gatefoot{font-size:11.5px;color:var(--ink2);margin-top:18px;line-height:1.5}
-
 /* ── Βιβλιοθήκη & ροή νέων προσκλήσεων ──────────────────── */
 .secs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
 .sec{
@@ -694,22 +670,6 @@ ol.how li,ul.how li{margin-bottom:9px}
 </head>
 <body>
 
-<div id="gate">
-  <div class="gatebox">
-    <div class="em">🇬🇷<span>🇪🇺</span></div>
-    <h1>epileximo</h1>
-    <div class="sub">Σύστημα επιδοτούμενων προγραμμάτων</div>
-    <div class="sub" style="margin-bottom:16px">Πρόσβαση συνδρομητών</div>
-    <form id="gateForm" autocomplete="on">
-      <input type="password" id="gatePass" placeholder="Κωδικός πρόσβασης" autocomplete="current-password" aria-label="Κωδικός πρόσβασης">
-      <button class="btn pri" type="submit">Είσοδος</button>
-      <label class="rem"><input type="checkbox" id="gateRemember" checked> Να με θυμάσαι σε αυτή τη συσκευή</label>
-    </form>
-    <div id="gateMsg"></div>
-    <div class="gatefoot">Η επεξεργασία γίνεται εξ ολοκλήρου στη συσκευή σου.<br>Κανένα στοιχείο πελάτη δεν αποστέλλεται σε διακομιστή.</div>
-  </div>
-</div>
-
 <a class="skip" href="#main">Μετάβαση στο κύριο περιεχόμενο</a>
 
 <header class="top">
@@ -726,7 +686,6 @@ ol.how li,ul.how li{margin-bottom:9px}
               aria-expanded="false">♿</button>
       <button class="hdr-theme" id="btnTheme" aria-label="Εναλλαγή φωτεινού / σκοτεινού θέματος"
               title="Εναλλαγή φωτεινού / σκοτεινού">🌙</button>
-      <button class="hdr-out" id="btnLogout" title="Αποσύνδεση">Έξοδος</button>
     </div>
   </div>
 </header>
@@ -1395,7 +1354,9 @@ ol.how li,ul.how li{margin-bottom:9px}
   <div class="fdisc">
     <span id="healthFoot"></span>
     Λειτουργεί εξ ολοκλήρου στη συσκευή σου· κανένα στοιχείο δεν αποστέλλεται σε διακομιστή.<br>
-    Ανεξάρτητο εργαλείο. Δεν αποτελεί υπηρεσία του Δημοσίου και δεν υποκαθιστά την υποβολή στο ΟΠΣΚΕ/ΠΣΚΕ.
+    Ανεξάρτητο εργαλείο. Δεν αποτελεί υπηρεσία του Δημοσίου και δεν υποκαθιστά την υποβολή στο ΟΠΣΚΕ/ΠΣΚΕ.<br>
+    <a href="oroi.html">Όροι χρήσης</a> ·
+    <a href="aporrito.html">Πολιτική απορρήτου</a>
   </div>
 </footer>
 
@@ -1521,72 +1482,6 @@ function a11yOpen(on){
           const b=document.getElementById('btnA11y'); if(b) b.focus(); }
   const b=document.getElementById('btnA11y');
   if(b) b.setAttribute('aria-expanded', on?'true':'false');
-}
-
-/* ── 0. Πύλη εισόδου ──────────────────────────────────────────────────────
-   ΣΗΜΑΝΤΙΚΟ, και γραμμένο εδώ για να μην ξεχαστεί: αυτό είναι στατικό site.
-   Ο έλεγχος γίνεται στον browser, άρα είναι ΑΠΟΤΡΟΠΗ, όχι ασφάλεια. Όποιος
-   ξέρει τη διεύθυνση του αρχείου μπορεί να διαβάσει τον κώδικα. Προστατεύει
-   από τον περαστικό, όχι από κάποιον που θέλει πραγματικά να μπει. Για αληθινή
-   προστασία συνδρομητών χρειάζεται έλεγχος στον διακομιστή (π.χ. Cloudflare
-   Access ή πάροχος ταυτοποίησης) — δες το espa/CLAUDE.md.
-   Ο κωδικός ΔΕΝ αποθηκεύεται πουθενά· μόνο το PBKDF2 αποτύπωμά του. */
-const GATE = {
-  salt:  'espa-voithos-gate-v1',
-  iters: 250000,
-  hash:  '5d8b351b33d3f1e315b859954660e13636f5f66807aabc58645c4faab98a1a99',
-  days:  30
-};
-async function gateHash(pw){
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits(
-    {name:'PBKDF2', salt:enc.encode(GATE.salt), iterations:GATE.iters, hash:'SHA-256'}, key, 256);
-  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-function gateOpen(){
-  const g = document.getElementById('gate');
-  if(g) g.classList.add('off');
-  document.body.style.overflow='';
-  if(typeof inertBehind==='function') inertBehind(false);
-}
-function gateRemembered(){
-  try{
-    const t = JSON.parse(localStorage.getItem('espa_auth')||'null');
-    return !!(t && t.h===GATE.hash && t.exp>Date.now());
-  }catch(e){ return false; }
-}
-function gateInit(onOpen){
-  const g=document.getElementById('gate'), f=document.getElementById('gateForm'),
-        i=document.getElementById('gatePass'), m=document.getElementById('gateMsg');
-  if(!g) return onOpen();
-  if(gateRemembered()){ gateOpen(); onOpen(); return; }
-  document.body.style.overflow='hidden';
-  inertBehind(true);
-  setTimeout(()=>i&&i.focus(),120);
-  f.addEventListener('submit', async e=>{
-    e.preventDefault();
-    const pw=i.value;
-    if(!pw) return;
-    m.className=''; m.textContent='Έλεγχος…';
-    let h;
-    try{ h = await gateHash(pw); }
-    catch(err){ m.className='err'; m.textContent='Ο browser δεν υποστηρίζει τον έλεγχο (χρειάζεται https).'; return; }
-    if(h!==GATE.hash){
-      m.className='err'; m.textContent='Λάθος κωδικός.';
-      i.value=''; i.focus(); return;
-    }
-    if(document.getElementById('gateRemember').checked){
-      try{ localStorage.setItem('espa_auth', JSON.stringify(
-        {h:GATE.hash, exp:Date.now()+GATE.days*864e5})); }catch(e){}
-    }
-    m.className=''; m.textContent='';
-    gateOpen(); onOpen();
-  });
-}
-function gateLogout(){
-  try{ localStorage.removeItem('espa_auth'); }catch(e){}
-  location.reload();
 }
 
 /* ── 1. Βοηθητικά ─────────────────────────────────────────────────────── */
@@ -6871,9 +6766,6 @@ function bind(){
       }else show();
     }
   });
-  $('#btnLogout').addEventListener('click', ()=>{
-    if(confirm('Αποσύνδεση από αυτή τη συσκευή;')) gateLogout();
-  });
   $('#feedAud').addEventListener('keydown', e=>{
     if(e.key!=='Enter' && e.key!==' ') return;
     const c=e.target.closest('[data-faud]'); if(!c) return;
@@ -7093,7 +6985,6 @@ function renderAll(){
 
 /* ── 19. Εκκίνηση ─────────────────────────────────────────────────────── */
 (async function init(){
-  await new Promise(res=>gateInit(res));
   const had = load();
   // Ό,τι έχει προεπιλογή στη φόρμα μπαίνει και στην κατάσταση, ώστε να
   // εμφανίζεται σωστά στην αίτηση χωρίς να το αγγίξει ο χρήστης.

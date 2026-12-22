@@ -12,7 +12,6 @@
 # το workflow βγαίνει κόκκινο και η σελίδα το λέει.
 #
 # ⚠ Ο κωδικός της πύλης ΔΕΝ γράφεται σε κανένα αρχείο — το repository
-#   είναι δημόσιο. Ορίζεται ως secret με όνομα GATE_PW:
 #   Settings → Secrets and variables → Actions → New repository secret.
 #   Χωρίς αυτό, οι έλεγχοι Python τρέχουν κανονικά και ο έλεγχος στον
 #   browser αναφέρεται ως «δεν έτρεξε».
@@ -68,7 +67,6 @@ jobs:
       - name: Έλεγχος στον browser
         id: ui
         env:
-          GATE_PW: ${{ secrets.GATE_PW }}
         # Το αποτέλεσμα περνά στο check.py, που το βάζει στο health.json
         # μαζί με τους υπόλοιπους ελέγχους. Το «|| true» αφήνει το βήμα να
         # περάσει: την τελική κρίση τη δίνει το check.py.
