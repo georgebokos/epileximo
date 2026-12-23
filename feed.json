@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T17:30:16+00:00",
+ "updated": "2026-12-23T23:08:45+00:00",
  "days": 21,
  "count": 212,
  "sources": [
@@ -95,14 +95,14 @@
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
-   "ok": false,
-   "note": "8 απαντούν, 1 σπασμένοι, 7 δεν απάντησαν στον έλεγχο"
+   "ok": true,
+   "note": "8 απαντούν, 0 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
   "https://www.antagonistikotita.gr/": 200,
   "https://www.antagonistikotita.gr/category/proskliseis/": 200,
-  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": 403,
+  "https://www.espa.gr/el/Pages/staticPDigitalTransformation.aspx": "Remote end closed connection without response",
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
   "https://www.ependyseis.gr/": "<urlopen error timed out>",
