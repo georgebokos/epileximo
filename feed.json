@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T11:39:31+00:00",
+ "updated": "2026-12-24T18:55:21+00:00",
  "days": 21,
  "count": 213,
  "sources": [
@@ -96,7 +96,7 @@
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
    "ok": true,
-   "note": "8 απαντούν, 0 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
+   "note": "7 απαντούν, 0 σπασμένοι, 9 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
@@ -106,7 +106,7 @@
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
   "https://www.ependyseis.gr/": "<urlopen error timed out>",
-  "https://www.alieia.gr/": 200,
+  "https://www.alieia.gr/": "<urlopen error timed out>",
   "https://www.espa.gr/el/Pages/staticOPList.aspx": "Remote end closed connection without response",
   "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
   "https://www.agrotikianaptixi.gr/": 200,
@@ -159,8 +159,8 @@
     "eksygxronismos",
     "politismos"
    ],
-   "dateTo": "2027-02-26",
    "dateFrom": "2026-09-01",
+   "dateTo": "2027-02-26",
    "ckey": "περιφερεια δυτικησ μακεδονιασ|προσκλησ για την υποβολη προτασησ στο ππα περιφερειασ δυτικησ μακεδονιασ 2026 2030 αξονα προτεραιοτητασ 4 10 προστασια αναπτυξη και προβολη τησ πολιτιστικησ κληρονομιασ με τιτλο ενισχυση τησ πολιτιστικησ κληρονομιασ μεσω αποκαταστασησ και εκσυγχρονισμου",
    "groupTo": "2027-02-26",
    "expired": false
