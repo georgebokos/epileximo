@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T23:08:45+00:00",
+ "updated": "2026-12-24T03:26:10+00:00",
  "days": 21,
  "count": 212,
  "sources": [
@@ -71,7 +71,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "31 σχετικές"
+   "note": "30 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
@@ -96,7 +96,7 @@
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
    "ok": true,
-   "note": "8 απαντούν, 0 σπασμένοι, 8 δεν απάντησαν στον έλεγχο"
+   "note": "7 απαντούν, 0 σπασμένοι, 9 δεν απάντησαν στον έλεγχο"
   }
  ],
  "links": {
@@ -106,7 +106,7 @@
   "https://empedu.gov.gr/": 200,
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
   "https://www.ependyseis.gr/": "<urlopen error timed out>",
-  "https://www.alieia.gr/": 200,
+  "https://www.alieia.gr/": "The read operation timed out",
   "https://www.espa.gr/el/Pages/staticOPList.aspx": "Remote end closed connection without response",
   "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
   "https://www.agrotikianaptixi.gr/": 200,
@@ -2315,17 +2315,17 @@
    ],
    "aud": "pub",
    "firstSeen": "2026-12-08",
-   "hasText": true,
    "areas": {},
-   "nLinks": 0,
    "topics": [
     "energeia",
     "kykliki"
    ],
    "dateTo": "2026-12-31",
    "ckey": "υπουργειο περιβαλλοντοσ και ενεργειασ|προσκλησ για την υποβολη αιτησεων χρηματοδοτησησ στο προγραμμα παρεμβασεισ με στοχο την βελτιωση του δημοσιου χωρου",
-   "groupTo": "2026-12-31",
-   "expired": false
+   "expired": false,
+   "hasText": true,
+   "nLinks": 0,
+   "groupTo": "2026-12-31"
   },
   {
    "id": "dv:ΡΡΝΞ7ΛΡ-ΓΓΗ",
@@ -6254,8 +6254,6 @@
     "amea"
    ],
    "dateFrom": "2024-03-15",
-   "hasText": true,
-   "nLinks": 6,
    "groupTo": "2024-06-28"
   },
   {
@@ -6302,8 +6300,6 @@
     "amea"
    ],
    "dateFrom": "2024-03-15",
-   "hasText": true,
-   "nLinks": 6,
    "groupTo": "2024-06-28"
   },
   {
@@ -6354,8 +6350,6 @@
     "amea",
     "energeia"
    ],
-   "hasText": true,
-   "nLinks": 7,
    "groupTo": "2024-06-28"
   },
   {
@@ -6406,8 +6400,6 @@
     "amea",
     "energeia"
    ],
-   "hasText": true,
-   "nLinks": 8,
    "groupTo": "2024-06-28"
   },
   {
