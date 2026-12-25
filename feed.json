@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T06:17:02+00:00",
+ "updated": "2026-12-25T14:01:05+00:00",
  "days": 21,
  "count": 213,
  "sources": [
@@ -107,7 +107,7 @@
   "https://epper.gr/": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls ",
   "https://www.ependyseis.gr/": "<urlopen error timed out>",
   "https://www.alieia.gr/": "<urlopen error timed out>",
-  "https://www.espa.gr/el/Pages/staticOPList.aspx": "Remote end closed connection without response",
+  "https://www.espa.gr/el/Pages/staticOPList.aspx": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occur",
   "https://www.ependyseis.gr/mis/": "<urlopen error timed out>",
   "https://www.agrotikianaptixi.gr/": 200,
   "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/epikeimenes-proskliseis/": 200,
