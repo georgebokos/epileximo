@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T00:11:02+00:00",
+ "updated": "2026-12-26T13:20:00+00:00",
  "days": 21,
  "count": 213,
  "sources": [
@@ -86,12 +86,12 @@
   {
    "name": "RSS: Ανταγωνιστικότητα",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "not well-formed (invalid token): line 6, column 68"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "HTTP Error 404: Not Found"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
   {
