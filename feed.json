@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T22:00:50+00:00",
+ "updated": "2026-12-27T01:40:11+00:00",
  "days": 21,
  "count": 213,
  "sources": [
@@ -71,7 +71,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "27 σχετικές"
+   "note": "26 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error timed out>"
+  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
  },
  "items": [
   {
@@ -1920,7 +1920,6 @@
    ],
    "aud": "pub",
    "firstSeen": "2026-12-08",
-   "hasText": true,
    "areas": {
     "regs": [
      "Θεσσαλία"
@@ -1936,7 +1935,6 @@
      "Καρδίτσας"
     ]
    },
-   "nLinks": 1,
    "topics": [
     "ypodomes",
     "agro-metap"
@@ -1947,8 +1945,10 @@
    "dateFrom": "2026-07-20",
    "dateTo": "2027-12-31",
    "ckey": "περιφερεια θεσσαλιασ|προσκλησ για την υποβολη προτασησ στο ππα περιφερειασ θεσσαλιασ 2026 2030 αξονα προτεραιοτητασ 2 6 οδικη ασφαλεια με τιτλο ενισχυση τησ ασφαλειασ του οδικου δικτυου τησ περιφερειασ θεσσαλιασ",
-   "groupTo": "2027-12-31",
-   "expired": false
+   "expired": false,
+   "hasText": true,
+   "nLinks": 1,
+   "groupTo": "2027-12-31"
   },
   {
    "id": "dv:ΕΟΣΓ7ΛΚ-ΜΤΩ",
