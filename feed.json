@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T16:16:42+00:00",
+ "updated": "2026-12-30T22:16:38+00:00",
  "days": 21,
  "count": 222,
  "sources": [
@@ -86,12 +86,12 @@
   {
    "name": "RSS: Ανταγωνιστικότητα",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "not well-formed (invalid token): line 6, column 68"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "HTTP Error 404: Not Found"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
   {
@@ -195,8 +195,8 @@
    "hasText": true,
    "areas": {},
    "nLinks": 3,
-   "dateTo": "2027-09-30",
    "dateFrom": "2027-01-04",
+   "dateTo": "2027-09-30",
    "ckey": "υπουργειο υγειασ και κοινωνικων ασφαλισεων|προσκλησ για την υποβολη προτασησ στο τπα υπουργειου υγειασ 2026 2030 αξονα προτεραιοτητασ 1 8 ενισχυση και αναβαθμιση τησ υγειασ με τιτλο δημιουργια και εξοπλισμοσ δωδεκα 12 κεντρων αναφορασ για τη νοσοκομειακη φροντιδα στο σπιτι νοσπι",
    "groupTo": "2027-09-30",
    "expired": false
