@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-31T11:14:39+00:00",
+ "updated": "2026-12-31T18:55:13+00:00",
  "days": 21,
- "count": 230,
+ "count": 231,
  "sources": [
   {
    "name": "Μητρώο φορέων Διαύγειας",
@@ -71,7 +71,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "28 σχετικές"
+   "note": "29 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
@@ -86,12 +86,12 @@
   {
    "name": "RSS: Ανταγωνιστικότητα",
    "ok": false,
-   "note": "not well-formed (invalid token): line 6, column 68"
+   "note": "mismatched tag: line 93, column 2"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "HTTP Error 404: Not Found"
+   "note": "mismatched tag: line 93, column 2"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error timed out>"
+  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
  },
  "items": [
   {
@@ -428,10 +428,36 @@
     "eksygxronismos",
     "ypodomes"
    ],
-   "dateTo": "2027-04-30",
    "dateFrom": "2026-11-09",
+   "dateTo": "2027-04-30",
    "ckey": "περιφερεια θεσσαλιασ|προσκλησ για την υποβολη προτασησ στο ππα περιφερειασ θεσσαλιασ 2026 2030 αξονα προτεραιοτητασ 1 12 ενισχυση και αναβαθμιση του αθλητισμου με τιτλο βελτιωση αθλητικων εγκαταστασεων δημων εκδοση 3 0",
    "groupTo": "2027-04-30",
+   "expired": false
+  },
+  {
+   "id": "dv:Ρ18Λ4653Π8-Ι6Κ",
+   "title": "5η ΤΡΟΠΟΠΟΙΗΣΗ ΠΡΟΣΚΛΗΣΗΣ ΓΙΑ ΤΗΝ ΥΠΟΒΟΛΗ ΑΙΤΗΣΕΩΝ ΧΡΗΜΑΤΟΔΟΤΗΣΗΣ ΣΤΟ ΠΡΟΓΡΑΜΜΑ «ΠΑΡΕΜΒΑΣΕΙΣ ΜΕ ΣΤΟΧΟ ΤΗΝ ΒΕΛΤΙΩΣΗ ΤΟΥ ΔΗΜΟΣΙΟΥ ΧΩΡΟΥ»",
+   "org": "ΥΠΟΥΡΓΕΙΟ ΠΕΡΙΒΑΛΛΟΝΤΟΣ ΚΑΙ ΕΝΕΡΓΕΙΑΣ",
+   "date": "2026-12-31",
+   "source": "Διαύγεια",
+   "url": "https://diavgeia.gov.gr/decision/view/%CE%A118%CE%9B4653%CE%A08-%CE%996%CE%9A",
+   "doc": "https://diavgeia.gov.gr/doc/Ρ18Λ4653Π8-Ι6Κ",
+   "tags": [
+    "Τροποποίηση"
+   ],
+   "aud": "pub",
+   "firstSeen": "2026-12-31",
+   "hasText": true,
+   "areas": {},
+   "nLinks": 0,
+   "topics": [
+    "energeia",
+    "kykliki"
+   ],
+   "dateTo": "2027-02-28",
+   "ckey": "υπουργειο περιβαλλοντοσ και ενεργειασ|προσκλησ για την υποβολη αιτησεων χρηματοδοτησησ στο προγραμμα παρεμβασεισ με στοχο την βελτιωση του δημοσιου χωρου",
+   "groupTo": "2027-02-28",
+   "versions": 2,
    "expired": false
   },
   {
@@ -468,8 +494,8 @@
    "topicsT": [
     "psifiaka"
    ],
-   "dateTo": "2030-12-13",
    "dateFrom": "2026-10-23",
+   "dateTo": "2030-12-13",
    "ckey": "υπουργειο υποδομων και μεταφορων|προσκλησ για την υποβολη προτασησ στο ειδικο προγραμμα συμπραξεων δημοσιου και ιδιωτικου τομεα 2026 2030 αξονα προτεραιοτητασ 1 10 ενισχυση και αναβαθμιση τησ εκπαιδευσησ 2 2 σιδηροδρομικο δικτυο 2 3 οδικεσ υποδομεσ 5 2 αναβαθμιση ψηφιακων υποδομων και τπε με τιτλο ενταξη εργων σδιτ",
    "groupTo": "2030-12-13",
    "expired": false
@@ -3080,7 +3106,8 @@
    "expired": false,
    "hasText": true,
    "nLinks": 0,
-   "groupTo": "2026-12-31"
+   "superseded": "dv:Ρ18Λ4653Π8-Ι6Κ",
+   "groupTo": "2027-02-28"
   },
   {
    "id": "dv:ΡΡΝΞ7ΛΡ-ΓΓΗ",
