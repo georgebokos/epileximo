@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T17:34:25+00:00",
+ "updated": "2027-01-01T23:50:57+00:00",
  "days": 21,
  "count": 231,
  "sources": [
@@ -86,12 +86,12 @@
   {
    "name": "RSS: Ανταγωνιστικότητα",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "not well-formed (invalid token): line 6, column 68"
   },
   {
    "name": "RSS: Αγροτική Ανάπτυξη",
    "ok": false,
-   "note": "mismatched tag: line 93, column 2"
+   "note": "HTTP Error 404: Not Found"
   },
   {
    "name": "Σύνδεσμοι καταλόγου προγραμμάτων",
