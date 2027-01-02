@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T23:50:57+00:00",
+ "updated": "2027-01-02T06:37:16+00:00",
  "days": 21,
  "count": 231,
  "sources": [
@@ -56,7 +56,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση χρηματοδότησης»",
    "ok": true,
-   "note": "9 σχετικές"
+   "note": "7 σχετικές"
   },
   {
    "name": "Διαύγεια: «προκήρυξη προγράμματος»",
@@ -71,7 +71,7 @@
   {
    "name": "Διαύγεια: «πρόσκληση για την υποβολή»",
    "ok": true,
-   "note": "27 σχετικές"
+   "note": "26 σχετικές"
   },
   {
    "name": "Διαύγεια: «ΠΡΟΣΚΛΗΣΗ ΥΠΟΒΟΛΗΣ»",
@@ -115,7 +115,7 @@
   "https://greece20.gov.gr/proskliseis-xrimatodotisis/": 200,
   "https://www.dypa.gov.gr/": "<urlopen error timed out>",
   "https://www.dypa.gov.gr/proghrammata-apascholisis": "<urlopen error timed out>",
-  "https://www.hdb.gr/": "<urlopen error [Errno 113] No route to host>"
+  "https://www.hdb.gr/": "<urlopen error timed out>"
  },
  "items": [
   {
@@ -1992,7 +1992,6 @@
    ],
    "aud": "pub",
    "firstSeen": "2026-12-12",
-   "hasText": true,
    "areas": {
     "regs": [
      "Κρήτη"
@@ -2016,7 +2015,6 @@
      "Φαιστού"
     ]
    },
-   "nLinks": 2,
    "topics": [
     "ypodomes",
     "ktinotrofia"
@@ -2027,8 +2025,10 @@
    "dateFrom": "2026-07-27",
    "dateTo": "2027-01-31",
    "ckey": "περιφερεια κρητησ|προσκλησ χρηματοδοτησησ π178 34 με τιτλο βελτιωση αγροτικησ οδοποιιασ δημων κρητησ",
-   "groupTo": "2027-01-31",
-   "expired": false
+   "expired": false,
+   "hasText": true,
+   "nLinks": 2,
+   "groupTo": "2027-01-31"
   },
   {
    "id": "dv:ΡΙΠΝ465ΧΘΞ-ΘΗ4",
@@ -2043,7 +2043,6 @@
    ],
    "aud": "pub",
    "firstSeen": "2026-12-12",
-   "hasText": true,
    "areas": {
     "regs": [
      "Κρήτη"
@@ -2056,15 +2055,16 @@
      "Καρύστου"
     ]
    },
-   "nLinks": 2,
    "topics": [
     "agro-metap"
    ],
    "dateFrom": "2026-12-11",
    "dateTo": "2027-03-31",
    "ckey": "υπουργειο υποδομων και μεταφορων|προσκλησ για την υποβολη προτασησ στο τπα υπουργειου υποδομων και μεταφορων 2026 2030 αξονα προτεραιοτητασ 2 4 υποδομεσ αερομεταφορων με τιτλο αποζημιωσεισ που προκυπτουν απο τη συμβαση του εργου μελετη κατασκευη χρηματοδοτηση λειτουργια συντηρηση και εκμεταλλευση του νεου διεθνουσ",
-   "groupTo": "2027-03-31",
-   "expired": false
+   "expired": false,
+   "hasText": true,
+   "nLinks": 2,
+   "groupTo": "2027-03-31"
   },
   {
    "id": "dv:ΨΕ277ΛΚ-Θ7Χ",
@@ -2079,7 +2079,6 @@
    ],
    "aud": "pub",
    "firstSeen": "2026-12-11",
-   "hasText": true,
    "areas": {
     "regs": [
      "Κρήτη"
@@ -2094,7 +2093,6 @@
      "Ηρακλείου"
     ]
    },
-   "nLinks": 2,
    "topics": [
     "ypodomes",
     "agrotika",
@@ -2104,8 +2102,10 @@
    "dateFrom": "2026-04-13",
    "dateTo": "2030-06-30",
    "ckey": "περιφερεια κρητησ|προσκλησ χρηματοδοτησησ π178 10 με τιτλο εκπονηση μελετων ωριμανσησ εργων",
-   "groupTo": "2030-06-30",
-   "expired": false
+   "expired": false,
+   "hasText": true,
+   "nLinks": 2,
+   "groupTo": "2030-06-30"
   },
   {
    "id": "dv:Ψ1ΥΝΗ-321",
